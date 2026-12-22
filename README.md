@@ -3,7 +3,23 @@
 Student, teacher and HOD portal for the Institute of CS & IT, The Women University Multan.
 Separate project from the public website. **All data in `data/` is dummy data.**
 
-Status: **Phase 6 (files) done.** NSCT practice, FYP hub, teacher evaluation and email alerts come in Phase 7.
+Status: **Phase 7 (extra features) done.** Phase 8 is the final check.
+
+**Phase 7:**
+- *NSCT practice* (students): one question at a time, the answer and explanation after each, then a
+  score by topic and a history. Answers can't be read in advance: `nsct_answer()` checks each one.
+- *Final year project hub*: the HOD forms groups and picks a supervisor (`/admin/projects`). Members
+  send the proposal (with an optional file) and upload milestone work; the supervisor approves or
+  returns with a note and adds milestones (`/teacher/project`). When the HOD marks a project completed it
+  goes to the archive, which everyone signed in can read (title, abstract, supervisor, member names).
+- *Anonymous teacher evaluation*: 5 questions (1 to 5) and an optional comment, once per class.
+  Who answered and what they answered are stored apart with nothing linking them, and results show
+  only once 5 or more students have answered (teachers see their own classes, the HOD sees all).
+- *Email alerts*: low attendance (at most once a week per class) and assignments due within 2 days
+  that are not uploaded. The HOD sees and sends them at `/admin/alerts`; a daily run is set in
+  `vercel.json`. Needs on the server: `RESEND_API_KEY` and `ALERT_FROM` (a sender on your own domain,
+  from resend.com), and for the daily run also `SUPABASE_SERVICE_ROLE_KEY` and `CRON_SECRET`
+  (16+ random characters). Test addresses such as example.edu are never emailed.
 
 **Files** (Phase 6): students upload assignment work and can replace it until the deadline; teachers see
 who submitted, download each file, and upload course materials. Files live in the private storage
@@ -107,6 +123,8 @@ To test password reset, set `TEST_ADMIN_EMAIL` in `.env.local` to an inbox you o
 - The advisor also lists `login_failed` / `login_locked_seconds` as callable without signing in, and
   `app.login_attempts` as having no policies. Both are on purpose: the login page must call the first two
   before anyone is signed in, and the counter table must not be readable by anyone.
+  The Phase 7 functions (`nsct_answer`, `fyp_*`, `submit_evaluation`, `evaluation_results`) are listed
+  for the same reason, and `evaluation_answers` has no policy on purpose: nobody may read single answers.
   `import_workbook()` is listed too: it checks inside that the caller is the HOD before doing anything.
   `class_averages()` and `advisee_attendance()` are also listed: they check inside who is asking and
   return only averages or counts, never another student's records.
