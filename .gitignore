@@ -1,0 +1,8 @@
+node_modules/
+.next/
+.env
+.env.local
+.env.*.local
+test-accounts.local.md
+*.log
+coverage/
