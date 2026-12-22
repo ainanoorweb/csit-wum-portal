@@ -18,17 +18,15 @@ export const getMe = cache(async (): Promise<Me | null> => {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;
-  const { data: p } = await supabase.from('profiles').select('role, reg_no, employee_id, active').eq('user_id', user.id).maybeSingle();
+  // role and name in one request (the name comes through the student or teacher link)
+  const { data: p } = await supabase.from('profiles')
+    .select('role, reg_no, employee_id, active, student:students(name), teacher:teachers(name)')
+    .eq('user_id', user.id).maybeSingle<{ role: Role; reg_no: string | null; employee_id: string | null; active: boolean; student: { name: string } | null; teacher: { name: string } | null }>();
   if (!p || !p.active) return null;
 
   let name = 'HOD / Admin';
-  if (p.role === 'student' && p.reg_no) {
-    const { data } = await supabase.from('students').select('name').eq('reg_no', p.reg_no).maybeSingle();
-    name = data?.name ?? p.reg_no;
-  } else if (p.role === 'teacher' && p.employee_id) {
-    const { data } = await supabase.from('teachers').select('name').eq('employee_id', p.employee_id).maybeSingle();
-    name = data?.name ?? p.employee_id;
-  }
+  if (p.role === 'student' && p.reg_no) name = p.student?.name ?? p.reg_no;
+  else if (p.role === 'teacher' && p.employee_id) name = p.teacher?.name ?? p.employee_id;
   return { userId: user.id, email: user.email ?? '', role: p.role, regNo: p.reg_no, employeeId: p.employee_id, name };
 });
 

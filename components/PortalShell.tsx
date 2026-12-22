@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { Crest } from './Crest.tsx';
+import { Suspense } from 'react';
 import { AreaNav, type NavItem } from './AreaNav.tsx';
+import { NavProgress } from './NavProgress.tsx';
 import { ROLE_LABEL } from '@/lib/auth/roles.ts';
 import type { Me } from '@/lib/auth/session.ts';
 
@@ -9,6 +11,7 @@ export function PortalShell({ me, nav, children }: { me: Me; nav?: NavItem[]; ch
   const initials = me.name.replace(/^(Dr|Mr|Ms|Mrs|Prof)\.?\s+/i, '').split(/\s+/).filter((w) => /^[a-z]/i.test(w)).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
   return (
     <div className="min-h-dvh">
+      <Suspense><NavProgress /></Suspense>
       <header className="sticky top-0 z-20 px-3 pt-3 sm:px-5">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 rounded-full border border-white/70 bg-white/85 pl-2 pr-2 shadow-[0_8px_30px_-12px_rgb(10_16_48/.3)] backdrop-blur-xl sm:pr-3">
           <Link href="/" className="flex min-w-0 items-center gap-2.5 rounded-full pr-2">
@@ -23,7 +26,7 @@ export function PortalShell({ me, nav, children }: { me: Me; nav?: NavItem[]; ch
               <b className="block max-w-[14rem] truncate text-sm">{me.name}</b>
               <small className="text-xs text-muted">{ROLE_LABEL[me.role]}{me.regNo ? ` · ${me.regNo}` : me.employeeId ? ` · ${me.employeeId}` : ''}</small>
             </div>
-            <span aria-hidden className="grid size-10 place-items-center rounded-full bg-blue font-bold text-white">{initials || '?'}</span>
+            <span aria-hidden className="avatar grid size-10 place-items-center rounded-full bg-blue font-bold text-white">{initials || '?'}</span>
             <form action="/logout" method="post">
               <button className="btn-ghost min-h-10 px-4 text-sm" type="submit">Sign out</button>
             </form>
