@@ -3,7 +3,15 @@
 Student, teacher and HOD portal for the Institute of CS & IT, The Women University Multan.
 Separate project from the public website. **All data in `data/` is dummy data.**
 
-Status: **Phase 5 (HOD portal and import) done.** Files come in Phase 6.
+Status: **Phase 6 (files) done.** NSCT practice, FYP hub, teacher evaluation and email alerts come in Phase 7.
+
+**Files** (Phase 6): students upload assignment work and can replace it until the deadline; teachers see
+who submitted, download each file, and upload course materials. Files live in the private storage
+bucket `portal-files` (10 MB limit; PDF, DOCX, PPTX, XLSX, ZIP, JPG, PNG only). The browser sends a file
+straight to storage through a one-time upload link, because hosting limits server requests to a few MB.
+The server then checks the file's first bytes and deletes it if it is not really that type. Files open
+only through links that work for 60 seconds, made for someone the storage rules allow: the student
+herself, the class teacher or the HOD. Workbook imports keep uploaded materials.
 
 HOD pages (`/admin/...`): overview (attendance and marks by class, students below the minimum, sheets
 waiting), approvals (approve and lock, or return with a note), requests (approve or decline with a
