@@ -13,7 +13,7 @@ export default async function Notices({ searchParams }: { searchParams: Promise<
   const c = pick(classes, sp.class);
   const [{ data: notices }, { data: materials }] = await Promise.all([
     supabase.from('announcements').select('id, date, title, message, posted_by').eq('section_id', c.section_id).order('date', { ascending: false }),
-    supabase.from('materials').select('id, week, title, type, link').eq('section_id', c.section_id).order('week'),
+    supabase.from('materials').select('id, week, title, type, link, file_path').eq('section_id', c.section_id).order('week'),
   ]);
   return (
     <>
@@ -41,13 +41,12 @@ export default async function Notices({ searchParams }: { searchParams: Promise<
               {materials.map((m) => (
                 <li key={m.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
                   <span className="min-w-0"><b className="block">Week {m.week}: {m.title}</b>
-                    <small className="text-muted">{m.type}{m.link && /^https?:\/\//.test(m.link) ? <> · <a href={m.link} target="_blank" rel="noopener noreferrer" className="text-blue-hover hover:underline">link</a></> : ''}</small></span>
+                    <small className="text-muted">{m.type}{m.file_path ? <> · <a href={`/files/material/${m.id}`} className="text-blue-hover hover:underline">file</a></> : ''}{m.link && /^https?:\/\//.test(m.link) ? <> · <a href={m.link} target="_blank" rel="noopener noreferrer" className="text-blue-hover hover:underline">link</a></> : ''}</small></span>
                   <DeleteButton kind="material" id={String(m.id)} label={m.title} />
                 </li>
               ))}
             </ul>
           ) : <Empty>No materials yet.</Empty>}
-          <p className="mt-3 text-xs text-muted">Uploading files (slides, PDFs) comes with Phase 6. For now you can add a topic with an https link.</p>
         </Section>
       </div>
     </>

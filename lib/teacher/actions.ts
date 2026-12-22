@@ -2,6 +2,7 @@
 // Server actions for the teacher pages. Each one checks the role here, and the database checks
 // again (row level security + the save_* functions), so a hidden button is never the only lock.
 import { revalidatePath } from 'next/cache';
+import { BUCKET } from '@/lib/files/rules.ts';
 import { loadBasics } from './load.ts';
 
 export type ActionState = { error?: string; ok?: string } | undefined;
@@ -116,6 +117,8 @@ export async function deleteAssessment(_p: ActionState, form: FormData): Promise
   const id = String(form.get('assessment_id') ?? '');
   const { count } = await supabase.from('marks').select('*', { count: 'exact', head: true }).eq('assessment_id', id);
   if (count) return { error: 'This assessment already has marks, so it can\'t be deleted.' };
+  const { count: files } = await supabase.from('submissions').select('*', { count: 'exact', head: true }).eq('assessment_id', id);
+  if (files) return { error: 'Students have uploaded work for this assessment, so it can\'t be deleted.' };
   const { data, error } = await supabase.from('assessments').delete().eq('assessment_id', id).select('assessment_id');
   if (error || !data?.length) return { error: error ? friendly(error.message) : 'You can only change your own classes.' };
   revalidatePath('/teacher', 'layout');
@@ -160,8 +163,9 @@ export async function addMaterial(_p: ActionState, form: FormData): Promise<Acti
 
 export async function deleteMaterial(_p: ActionState, form: FormData): Promise<ActionState> {
   const { supabase } = await loadBasics();
-  const { data, error } = await supabase.from('materials').delete().eq('id', Number(form.get('id'))).select('id');
+  const { data, error } = await supabase.from('materials').delete().eq('id', Number(form.get('id'))).select('id, file_path');
   if (error || !data?.length) return { error: 'You can only delete materials in your own classes.' };
+  if (data[0].file_path) await supabase.storage.from(BUCKET).remove([data[0].file_path]);
   revalidatePath('/teacher/notices');
   return { ok: 'Deleted.' };
 }

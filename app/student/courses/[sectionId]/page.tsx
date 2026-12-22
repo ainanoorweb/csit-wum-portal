@@ -15,7 +15,7 @@ export default async function Course({ params }: { params: Promise<{ sectionId: 
   if (!c) notFound(); // not enrolled: same answer as a class that doesn't exist
 
   const { supabase } = await loadBasics();
-  const { data: materials } = await supabase.from('materials').select('id, week, title, type, link').eq('section_id', c.section.section_id).order('week');
+  const { data: materials } = await supabase.from('materials').select('id, week, title, type, link, file_path').eq('section_id', c.section.section_id).order('week');
   const t = c.section.teacher;
 
   return (
@@ -74,6 +74,7 @@ export default async function Course({ params }: { params: Promise<{ sectionId: 
               <li key={m.id} className="card flex items-center gap-4 p-4">
                 <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-yellow-tint text-center leading-none"><small className="text-[10px] font-semibold text-muted">WEEK</small><b className="font-display text-xl">{m.week}</b></span>
                 <span className="min-w-0"><b className="block">{m.title}</b><small className="text-muted">{m.type}</small>
+                  {m.file_path && <a href={`/files/material/${m.id}`} className="ml-2 text-sm font-semibold text-blue-hover hover:underline">Download</a>}
                   {m.link && /^https?:\/\//.test(m.link) && <a href={m.link} target="_blank" rel="noopener noreferrer" className="ml-2 text-sm font-semibold text-blue-hover hover:underline">Open</a>}</span>
               </li>
             ))}

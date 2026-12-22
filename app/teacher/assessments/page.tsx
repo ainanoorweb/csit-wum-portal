@@ -16,7 +16,7 @@ export default async function Assessments({ searchParams }: { searchParams: Prom
   const c = pick(classes, sp.class);
   const w = weightCheck(c.assessments);
   const locked = c.marks_status === 'submitted' || c.marks_status === 'approved';
-  const { data: subs } = await supabase.from('submissions').select('assessment_id, reg_no, file_name, file_size, submitted_at').in('assessment_id', c.assessments.map((a) => a.assessment_id)).order('submitted_at');
+  const { data: subs } = await supabase.from('submissions').select('id, assessment_id, reg_no, file_name, file_size, submitted_at').in('assessment_id', c.assessments.map((a) => a.assessment_id)).order('submitted_at');
   const nameOf = (reg: string) => c.roster.find((s) => s.reg_no === reg)?.name ?? reg;
 
   return (
@@ -49,12 +49,13 @@ export default async function Assessments({ searchParams }: { searchParams: Prom
               {(a.type === 'Assignment' || list.length > 0) && (
                 <details className="mt-3">
                   <summary className="cursor-pointer text-sm font-semibold">Submissions ({list.length} of {c.roster.length})</summary>
+                  {list.length > 0 && list.length < c.roster.length && <p className="mt-2 text-sm text-muted">Not submitted: {c.roster.filter((st) => !list.some((x) => x.reg_no === st.reg_no)).map((st) => st.name).join(', ')}</p>}
                   {list.length ? (
                     <ul className="mt-2 divide-y divide-line text-sm">
                       {list.map((s) => <li key={s.reg_no} className="flex flex-wrap justify-between gap-2 py-2"><span>{nameOf(s.reg_no)} <small className="text-muted">{s.reg_no}</small></span>
-                        <span className="text-muted">{s.file_name} · {Math.round(s.file_size / 1024)} KB · {niceDate(s.submitted_at.slice(0, 10), { day: 'numeric', month: 'short' })}</span></li>)}
+                        <span className="text-muted"><a href={`/files/submission/${s.id}`} className="font-semibold text-blue-hover hover:underline">{s.file_name}</a> · {Math.max(1, Math.round(s.file_size / 1024))} KB · {new Date(s.submitted_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Karachi' })}</span></li>)}
                     </ul>
-                  ) : <p className="mt-2 text-sm text-muted">No submissions yet. Students can upload files once Phase 6 (files) is built; download will be here.</p>}
+                  ) : <p className="mt-2 text-sm text-muted">No submissions yet.</p>}
                 </details>
               )}
             </li>

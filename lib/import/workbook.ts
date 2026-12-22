@@ -27,7 +27,7 @@ export const SHEETS: Sheet[] = [
   { sheet: 'Marks', table: 'marks', key: ['assessment_id', 'reg_no'], cols: [c('assessment_id'), c('reg_no'), c('obtained', 'num'), c('remarks', 'text', false)] },
   { sheet: 'Past_Results', table: 'past_results', key: ['reg_no', 'term', 'course_code'], cols: [c('reg_no'), c('term'), c('course_code'), c('grade')] },
   { sheet: 'Fees', table: 'fees', key: ['challan_no'], cols: [c('reg_no'), c('term'), c('challan_no'), c('amount', 'num'), c('due_date', 'date'), c('status', 'text', true, ['Paid', 'Unpaid'])] },
-  { sheet: 'Materials', table: 'materials', key: [], cols: [c('section_id'), c('week', 'int'), c('title'), c('type', 'text', true, ['Slides', 'PDF', 'Video', 'Link']), c('link', 'text', false)] },
+  { sheet: 'Materials', table: 'materials', key: [], cols: [c('section_id'), c('week', 'int'), c('title'), c('type', 'text', true, ['Slides', 'PDF', 'Video', 'Link', 'File']), c('link', 'text', false)] },
   { sheet: 'Announcements', table: 'announcements', key: ['id'], cols: [c('id'), c('date', 'date'), c('title'), c('message'), c('section_id', 'text', false), c('posted_by')] },
   { sheet: 'NSCT_Questions', table: 'nsct_questions', key: ['id'], cols: [c('id'), c('topic'), c('question'), c('option_a'), c('option_b'), c('option_c'), c('option_d'), c('answer', 'text', true, ['A', 'B', 'C', 'D']), c('explanation', 'text', false)] },
 ];
