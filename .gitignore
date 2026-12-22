@@ -6,3 +6,4 @@ node_modules/
 test-accounts.local.md
 *.log
 coverage/
+tsconfig.tsbuildinfo

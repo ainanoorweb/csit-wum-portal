@@ -8,18 +8,33 @@
     "db:seed": "tsx scripts/seed.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "db:seed-sql": "tsx scripts/make-seed-sql.ts"
+    "db:seed-sql": "tsx scripts/make-seed-sql.ts",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "users:create": "tsx scripts/create-test-users.ts"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "supabase": "^3.7.0",
+    "tailwindcss": "^4.3.5",
     "tsx": "^4.23.16",
-    "typescript": "^7.1.2",
+    "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
     "dotenv": "^18.0.10",
     "exceljs": "^4.4.0",
-    "pg": "^8.23.1"
+    "next": "^15.5.31",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1"
   }
 }

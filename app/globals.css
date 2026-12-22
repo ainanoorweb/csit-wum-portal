@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+/* Same colours and fonts as the department website (cs-wum src/styles/tokens.css) */
+@theme {
+  --color-surface: #eeeeee;
+  --color-raised: #f7f7f7;
+  --color-sunk: #e2e2e2;
+  --color-blue: #356bff;
+  --color-blue-hover: #2457e6;
+  --color-blue-deep: #1a3fbf;
+  --color-blue-tint: #e6edff;
+  --color-navy: #0a1030;
+  --color-yellow: #ffd80b;
+  --color-yellow-hi: #ffe75a;
+  --color-yellow-lo: #f0b400;
+  --color-yellow-tint: #fff6c2;
+  --color-ink: #000;
+  --color-text: #111;
+  --color-muted: #4b4f5a;
+  --color-line: rgb(0 0 0 / 0.12);
+  --color-danger: #b42318;
+  --color-danger-tint: #fdecea;
+  --color-ok: #146c43;
+  --color-ok-tint: #e3f4ea;
+  --font-display: var(--font-anton), "Anton", Impact, "Arial Narrow", sans-serif;
+  --font-sans: var(--font-grotesk), "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+}
+
+html { background: var(--color-surface); color: var(--color-text); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+
+@utility btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 font-semibold transition
+      focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+/* yellow call-to-action, like the website's "Contact Us" button */
+@utility btn-primary {
+    @apply btn border-2 border-ink text-ink shadow-[3px_3px_0_var(--color-ink)]
+      bg-[linear-gradient(180deg,var(--color-yellow-hi),var(--color-yellow))]
+      hover:-translate-y-px hover:shadow-[4px_4px_0_var(--color-ink)] active:translate-y-0 active:shadow-[1px_1px_0_var(--color-ink)];
+  }
+
+@utility btn-ghost { @apply btn border-2 border-ink/15 bg-white text-ink hover:border-ink/40; }
+
+@utility field { @apply grid gap-1.5; }
+
+@utility label { @apply text-sm font-semibold; }
+
+@utility input {
+    @apply min-h-12 w-full rounded-xl border-2 border-ink/15 bg-white px-4 text-base outline-none transition
+      placeholder:text-muted/60 focus:border-blue focus:ring-4 focus:ring-blue/15 aria-invalid:border-danger;
+  }
+
+@utility card { @apply rounded-3xl border border-line bg-white p-6 shadow-[0_1px_0_rgb(0_0_0/.04),0_12px_32px_-18px_rgb(10_16_48/.25)]; }
+
+@utility alert-error { @apply rounded-xl border border-danger/25 bg-danger-tint px-4 py-3 text-sm text-danger; }
+
+@utility alert-ok { @apply rounded-xl border border-ok/25 bg-ok-tint px-4 py-3 text-sm text-ok; }
