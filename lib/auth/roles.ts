@@ -5,7 +5,7 @@ export type Role = 'student' | 'teacher' | 'admin';
 export const HOME: Record<Role, string> = { student: '/student', teacher: '/teacher', admin: '/admin' };
 export const ROLE_LABEL: Record<Role, string> = { student: 'Student', teacher: 'Teacher', admin: 'HOD / Admin' };
 
-export const PUBLIC_PATHS = ['/login', '/forgot-password', '/auth/callback'];
+export const PUBLIC_PATHS = ['/login', '/forgot-password', '/auth/callback', '/api/alerts']; // /api/alerts checks its own secret
 
 export function isPublic(path: string) {
   return PUBLIC_PATHS.some((p) => path === p || path.startsWith(p + '/'));

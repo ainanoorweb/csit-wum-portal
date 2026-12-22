@@ -9,6 +9,9 @@ const NAV = [
   { href: '/admin/requests', label: 'Requests' },
   { href: '/admin/people', label: 'People & classes' },
   { href: '/admin/import', label: 'Import data' },
+  { href: '/admin/projects', label: 'Projects' },
+  { href: '/admin/evaluation', label: 'Evaluation' },
+  { href: '/admin/alerts', label: 'Email alerts' },
   { href: '/admin/audit', label: 'Audit log' },
 ];
 

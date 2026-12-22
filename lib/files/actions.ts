@@ -120,3 +120,60 @@ export async function finishMaterial(sectionId: string, path: string, name: stri
   revalidatePath('/teacher/notices');
   return { ok: 'Uploaded.' };
 }
+
+// ---------------------------------------------------------------- project groups: proposal and milestone files
+async function groupMember(groupId: number) {
+  const me = await getMe();
+  if (!me || me.role !== 'student') return { error: 'Please sign in as a student.' } as const;
+  const supabase = await createClient();
+  const { data } = await supabase.from('fyp_groups').select('id, status').eq('id', groupId).maybeSingle(); // RLS: only members (and supervisor) see it
+  if (!data) return { error: 'You are not in this project group.' } as const;
+  if (data.status !== 'active') return { error: 'This project is closed.' } as const;
+  return { supabase, folder: `fyp/${groupId}/` };
+}
+
+export async function startGroupFile(groupId: number, name: string, size: number): Promise<StartResult> {
+  const problem = fileProblem(String(name), Number(size));
+  if (problem) return { error: problem };
+  const g = await groupMember(Number(groupId));
+  if ('error' in g) return { error: g.error! };
+  return uploadLink(g.supabase, g.folder, String(name));
+}
+
+const fypError = (msg: string) => msg.replace(/^.*?ERROR:\s*/, '').split('\n')[0];
+
+// proposal: path is optional (no new file keeps the old one)
+export async function sendProposal(groupId: number, title: string, abstract: string, path: string | null, name: string | null): Promise<FinishResult> {
+  const g = await groupMember(Number(groupId));
+  if ('error' in g) return { error: g.error };
+  const { supabase, folder } = g;
+  let fileName: string | null = null;
+  if (path) {
+    fileName = cleanName(String(name ?? 'proposal'));
+    if (!pathOk(String(path), folder, fileName)) return { error: 'Upload not recognised. Please try again.' };
+    const check = await inspect(supabase, path, fileName);
+    if ('error' in check) { await drop(supabase, path); return check; }
+  }
+  const { data: old } = await supabase.from('fyp_groups').select('proposal_file').eq('id', groupId).maybeSingle();
+  const { error } = await supabase.rpc('fyp_submit_proposal', { p_group: Number(groupId), p_title: String(title ?? ''), p_abstract: String(abstract ?? ''), p_file: path || null, p_file_name: fileName });
+  if (error) { if (path) await drop(supabase, path); return { error: fypError(error.message) }; }
+  if (path && old?.proposal_file && old.proposal_file !== path) await drop(supabase, old.proposal_file);
+  revalidatePath('/student/project');
+  return { ok: 'Proposal sent to your supervisor.' };
+}
+
+export async function sendMilestone(groupId: number, milestoneId: number, path: string, name: string): Promise<FinishResult> {
+  const g = await groupMember(Number(groupId));
+  if ('error' in g) return { error: g.error };
+  const { supabase, folder } = g;
+  name = cleanName(String(name));
+  if (!pathOk(String(path), folder, name)) return { error: 'Upload not recognised. Please try again.' };
+  const check = await inspect(supabase, path, name);
+  if ('error' in check) { await drop(supabase, path); return check; }
+  const { data: old } = await supabase.from('fyp_milestones').select('file_path').eq('id', milestoneId).maybeSingle();
+  const { error } = await supabase.rpc('fyp_submit_milestone', { p_milestone: Number(milestoneId), p_file: path, p_file_name: name });
+  if (error) { await drop(supabase, path); return { error: fypError(error.message) }; }
+  if (old?.file_path && old.file_path !== path) await drop(supabase, old.file_path);
+  revalidatePath('/student/project');
+  return { ok: 'Submitted to your supervisor.' };
+}

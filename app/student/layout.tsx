@@ -14,6 +14,9 @@ const NAV = [
   { href: '/student/fees', label: 'Fees' },
   { href: '/student/requests', label: 'Requests' },
   { href: '/student/notices', label: 'Notices' },
+  { href: '/student/nsct', label: 'NSCT practice' },
+  { href: '/student/project', label: 'Final year project' },
+  { href: '/student/evaluation', label: 'Rate teachers' },
 ];
 
 // Every page under /student checks the role on the server before rendering.

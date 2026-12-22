@@ -11,6 +11,8 @@ const NAV = [
   { href: '/teacher/attention', label: 'Needs attention' },
   { href: '/teacher/advisees', label: 'Advisees' },
   { href: '/teacher/notices', label: 'Materials & notices' },
+  { href: '/teacher/project', label: 'Projects' },
+  { href: '/teacher/evaluation', label: 'Evaluation' },
 ];
 
 // Every page under /teacher checks the role on the server before rendering.

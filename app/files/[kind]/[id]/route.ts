@@ -20,6 +20,12 @@ export async function GET(req: Request, { params }: { params: Promise<{ kind: st
   } else if (kind === 'material') {
     const { data } = await supabase.from('materials').select('file_path, title').eq('id', n).maybeSingle();
     if (data?.file_path) { path = data.file_path; name = `${data.title}.${extOf(data.file_path)}`; }
+  } else if (kind === 'proposal') {
+    const { data } = await supabase.from('fyp_groups').select('proposal_file, proposal_file_name').eq('id', n).maybeSingle();
+    if (data?.proposal_file) { path = data.proposal_file; name = data.proposal_file_name ?? 'proposal'; }
+  } else if (kind === 'milestone') {
+    const { data } = await supabase.from('fyp_milestones').select('file_path, file_name').eq('id', n).maybeSingle();
+    if (data?.file_path) { path = data.file_path; name = data.file_name ?? 'milestone'; }
   }
   if (!path) return new NextResponse('Not found', { status: 404 });
 
