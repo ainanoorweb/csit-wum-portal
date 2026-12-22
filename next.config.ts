@@ -2,6 +2,8 @@ import type { NextConfig } from 'next';
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // exceljs is loaded from node_modules at run time, not bundled (its zip helper has optional add-ons)
+  serverExternalPackages: ['exceljs'],
   // Form uploads: 1 MB marks files, 5 MB workbook imports. Assignment and material files (10 MB) go straight
   // from the browser to private storage, so they never pass through here.
   experimental: { serverActions: { bodySizeLimit: '6mb' } },

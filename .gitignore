@@ -9,3 +9,6 @@ coverage/
 tsconfig.tsbuildinfo
 test-users.local.sql
 supabase/seed-compact/
+
+# backups hold real data once the portal is in use
+backups/
