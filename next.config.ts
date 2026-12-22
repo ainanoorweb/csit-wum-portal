@@ -2,8 +2,10 @@ import type { NextConfig } from 'next';
 
 const config: NextConfig = {
   poweredByHeader: false,
-  // Uploads through forms: 1 MB marks files now, 10 MB files in Phase 6 (checked again in each action)
-  experimental: { serverActions: { bodySizeLimit: '2mb' } },
+  // Uploads through forms: 1 MB marks files, 5 MB workbook imports; Phase 6 raises this for 10 MB files (checked again in each action)
+  experimental: { serverActions: { bodySizeLimit: '6mb' } },
+  // the blank template is served to the HOD from data/, so include it in the deployed build
+  outputFileTracingIncludes: { '/admin/import/template': ['./data/Portal_Blank_Template.xlsx'] },
   async headers() {
     return [{
       source: '/:path*',

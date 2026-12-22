@@ -5,6 +5,7 @@ import { cache } from 'react';
 import { createClient } from '@/lib/supabase/server.ts';
 import { requireRole } from '@/lib/auth/session.ts';
 import { today as todayOf, type GradeRow, type Settings } from '@/lib/calc/index.ts';
+import { fetchAll } from '@/lib/supabase/fetch-all.ts';
 import { studentRow, type Assessment, type Mark, type Att, type Student } from './summary.ts';
 
 export const loadBasics = cache(async () => {
@@ -30,15 +31,15 @@ export const loadClasses = cache(async () => {
   const sections = (secs ?? []) as unknown as { section_id: string; course_code: string; class_name: string; planned_classes: number; marks_status: string; course: { title: string; credit_hours: number } }[];
   const ids = sections.map((s) => s.section_id);
   if (!ids.length) return { classes: [], settings, grading, today, term };
-  const [{ data: enr }, { data: asm }, { data: att }, { data: tt }] = await Promise.all([
+  const [{ data: enr }, { data: asm }, att, { data: tt }] = await Promise.all([
     supabase.from('enrolments').select('section_id, student:students(reg_no, name)').in('section_id', ids),
     supabase.from('assessments').select('assessment_id, section_id, type, title, total_marks, weightage, due_date, status').in('section_id', ids).order('due_date'),
-    supabase.from('attendance').select('section_id, date, reg_no, status').in('section_id', ids),
+    fetchAll((a, b) => supabase.from('attendance').select('section_id, date, reg_no, status').in('section_id', ids).order('section_id').order('date').order('reg_no').range(a, b)),
     supabase.from('timetable').select('section_id, day, start_time, end_time, room').in('section_id', ids).order('start_time'),
   ]);
   const assessments = ((asm ?? []) as Assessment[]).map((a) => ({ ...a, total_marks: Number(a.total_marks), weightage: Number(a.weightage) }));
-  const { data: mk } = await supabase.from('marks').select('assessment_id, reg_no, obtained, remarks').in('assessment_id', assessments.map((a) => a.assessment_id));
-  const marks = ((mk ?? []) as Mark[]).map((m) => ({ ...m, obtained: Number(m.obtained) }));
+  const mk = await fetchAll((a, b) => supabase.from('marks').select('assessment_id, reg_no, obtained, remarks').in('assessment_id', assessments.map((x) => x.assessment_id)).order('assessment_id').order('reg_no').range(a, b));
+  const marks = (mk as Mark[]).map((m) => ({ ...m, obtained: Number(m.obtained) }));
   const records = (att ?? []) as Att[];
   const classes = sections.map((s) => {
     const roster = ((enr ?? []) as unknown as { section_id: string; student: Student }[])

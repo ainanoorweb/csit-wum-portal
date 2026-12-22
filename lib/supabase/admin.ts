@@ -9,3 +9,7 @@ export function createAdminClient() {
   if (!key) throw new Error('SUPABASE_SERVICE_ROLE_KEY is missing from .env.local');
   return createClient(supabaseEnv().url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
+
+export function hasServiceKey() {
+  return !!process.env.SUPABASE_SERVICE_ROLE_KEY;
+}

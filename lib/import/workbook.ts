@@ -134,7 +134,7 @@ export async function readWorkbook(buf: ArrayBuffer | Buffer): Promise<Parsed> {
     counts[def.sheet] = data[def.table].length;
   }
 
-  if (!problems.length) checkLinks(data, problems);
+  checkLinks(data, problems); // always, so the HOD sees every problem in one go
   return { data, problems, counts };
 }
 
@@ -220,4 +220,29 @@ export async function saveWorkbook(client: { query: (q: string, v?: unknown[]) =
     await client.query('rollback');
     throw e;
   }
+}
+
+// What the HOD import sends to import_workbook(): every sheet, only its real columns
+// (no __row), in the same order as SHEETS.
+export function toImportPayload(data: Record<string, Row[]>) {
+  return Object.fromEntries(SHEETS.map((def) => [
+    def.table,
+    (data[def.table] ?? []).map((r) => Object.fromEntries(def.cols.map((col) => [col.name, r[col.name] ?? null]))),
+  ]));
+}
+
+// Checks one row typed into a HOD form with the same rules as the workbook import.
+// Returns the converted values, or the problems in plain words.
+export function checkRow(table: string, input: Record<string, unknown>) {
+  const def = SHEETS.find((s) => s.table === table);
+  if (!def) throw new Error(`Unknown table ${table}`);
+  const values: Row = {};
+  const problems: string[] = [];
+  for (const col of def.cols) {
+    const raw = input[col.name];
+    const { value, error } = convert(typeof raw === 'string' ? raw.trim() : raw, col);
+    values[col.name] = value;
+    if (error) problems.push(error.replace(/_/g, ' '));
+  }
+  return { values, problems };
 }

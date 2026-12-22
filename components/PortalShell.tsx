@@ -6,7 +6,7 @@ import type { Me } from '@/lib/auth/session.ts';
 
 // Header for every signed-in page: logo, who is signed in, sign out.
 export function PortalShell({ me, nav, children }: { me: Me; nav?: NavItem[]; children: React.ReactNode }) {
-  const initials = me.name.replace(/^(Dr|Mr|Ms|Mrs|Prof)\.?\s+/i, '').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+  const initials = me.name.replace(/^(Dr|Mr|Ms|Mrs|Prof)\.?\s+/i, '').split(/\s+/).filter((w) => /^[a-z]/i.test(w)).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
   return (
     <div className="min-h-dvh">
       <header className="sticky top-0 z-20 px-3 pt-3 sm:px-5">

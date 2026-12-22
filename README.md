@@ -3,7 +3,24 @@
 Student, teacher and HOD portal for the Institute of CS & IT, The Women University Multan.
 Separate project from the public website. **All data in `data/` is dummy data.**
 
-Status: **Phase 4 (teacher portal) done.** HOD pages come in Phase 5.
+Status: **Phase 5 (HOD portal and import) done.** Files come in Phase 6.
+
+HOD pages (`/admin/...`): overview (attendance and marks by class, students below the minimum, sheets
+waiting), approvals (approve and lock, or return with a note), requests (approve or decline with a
+reply), people and classes (add and edit students, teachers, courses, classes and enrolments; turn
+login accounts off and on; create logins), import data (check, preview counts, then save everything or
+nothing; every problem with its sheet and row; blank template download) and the audit log.
+
+**Creating login accounts from the portal** needs the Supabase secret key on the server, as
+`SUPABASE_SERVICE_ROLE_KEY` in `.env.local` (or the hosting settings). It never goes to the browser.
+Without it the page says so, and accounts can be made in the Supabase dashboard
+(Authentication -> Users), with `{"portal_invited": true}` in the user's app metadata and a row in
+`profiles`.
+
+**Import** goes through `import_workbook()`, one database transaction that only the HOD can run. Rows
+in the file are added or updated and rows missing from the file are removed, but login accounts,
+requests and submitted files are kept: if the file would remove a student, teacher, class or
+assessment one of them still needs, nothing is saved and the page says which.
 
 Teacher pages (`/teacher/...`): dashboard (week timetable, today's classes with attendance still to
 mark, marks sheet status, students who need attention), mark attendance (everyone present, tap A or L,
@@ -82,6 +99,7 @@ To test password reset, set `TEST_ADMIN_EMAIL` in `.env.local` to an inbox you o
 - The advisor also lists `login_failed` / `login_locked_seconds` as callable without signing in, and
   `app.login_attempts` as having no policies. Both are on purpose: the login page must call the first two
   before anyone is signed in, and the counter table must not be readable by anyone.
+  `import_workbook()` is listed too: it checks inside that the caller is the HOD before doing anything.
   `class_averages()` and `advisee_attendance()` are also listed: they check inside who is asking and
   return only averages or counts, never another student's records.
 
