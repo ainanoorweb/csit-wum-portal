@@ -13,7 +13,7 @@ export async function setupDb() {
   await resetLocal(URL);
   const c = new pg.Client({ connectionString: URL });
   await c.connect();
-  await c.query(`insert into auth.users (id, email) values ($1,'s@test'),($2,'t1@test'),($3,'t2@test'),($4,'a@test')`,
+  await c.query(`insert into auth.users (id, email, raw_app_meta_data) select id, e, '{"portal_invited": true}' from unnest(array[$1,$2,$3,$4]::uuid[], array['s@test','t1@test','t2@test','a@test']) x(id, e)`,
     [IDS.student, IDS.teacher1, IDS.teacher2, IDS.admin]);
   await c.query(`insert into public.profiles (user_id, role, reg_no, employee_id) values
     ($1,'student','BSCS-F24-001',null),($2,'teacher',null,'T-01'),($3,'teacher',null,'T-02'),($4,'admin',null,null)`,

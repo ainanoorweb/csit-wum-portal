@@ -3,7 +3,6 @@
 import { redirect } from 'next/navigation';
 import { headers } from 'next/headers';
 import { createClient } from '@/lib/supabase/server.ts';
-import { createAdminClient } from '@/lib/supabase/admin.ts';
 import { HOME, canOpen, safeNext, type Role } from './roles.ts';
 import { validateEmail, validateNewPassword, lockedMessage } from './validate.ts';
 
@@ -19,21 +18,21 @@ export async function signIn(_prev: FormState, form: FormData): Promise<FormStat
   if (emailError) return { error: emailError, email };
   if (!password) return { error: 'Enter your password.', email };
 
-  let admin, supabase;
-  try { admin = createAdminClient(); supabase = await createClient(); }
+  let supabase;
+  try { supabase = await createClient(); }
   catch { return { error: 'The portal is not set up yet (missing Supabase keys).', email }; }
 
-  const { data: lockedFor, error: lockErr } = await admin.rpc('login_locked_seconds', { p_email: email });
+  const { data: lockedFor, error: lockErr } = await supabase.rpc('login_locked_seconds', { p_email: email });
   if (lockErr) return { error: UNREACHABLE, email };
   if (lockedFor > 0) return { error: lockedMessage(lockedFor), email };
 
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error || !data.user) {
     if (error && (error.status === undefined || error.status >= 500)) return { error: UNREACHABLE, email };
-    const { data: nowLocked } = await admin.rpc('login_failed', { p_email: email });
+    const { data: nowLocked } = await supabase.rpc('login_failed', { p_email: email });
     return { error: nowLocked > 0 ? lockedMessage(nowLocked) : 'Email or password is incorrect.', email };
   }
-  await admin.rpc('login_succeeded', { p_email: email });
+  await supabase.rpc('login_succeeded'); // clears only this user's own counter
 
   const { data: profile } = await supabase.from('profiles').select('role, active').eq('user_id', data.user.id).maybeSingle();
   if (!profile || !profile.active) {

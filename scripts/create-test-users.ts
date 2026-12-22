@@ -46,13 +46,12 @@ for (const a of accounts) {
   const pw = password();
   const existing = await findUser(a.email);
   const res = existing
-    ? await sb.auth.admin.updateUserById(existing.id, { password: pw, email_confirm: true })
-    : await sb.auth.admin.createUser({ email: a.email, password: pw, email_confirm: true });
+    ? await sb.auth.admin.updateUserById(existing.id, { password: pw, email_confirm: true, app_metadata: { portal_invited: true } })
+    : await sb.auth.admin.createUser({ email: a.email, password: pw, email_confirm: true, app_metadata: { portal_invited: true } });
   if (res.error || !res.data.user) { console.error(`Could not set up ${a.role}: ${res.error?.message}`); process.exit(1); }
   const { error } = await sb.from('profiles').upsert(
     { user_id: res.data.user.id, role: a.role, reg_no: a.reg_no, employee_id: a.employee_id, active: true }, { onConflict: 'user_id' });
   if (error) { console.error(`Could not link ${a.role}: ${error.message}`); process.exit(1); }
-  await sb.rpc('login_succeeded', { p_email: a.email }); // clear any lockout
   lines.push(`| ${a.role} | ${a.who} | ${a.email} | \`${pw}\` |`);
   console.log(`${existing ? 'Reset' : 'Created'} ${a.role}: ${a.email}`);
 }

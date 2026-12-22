@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type pg from 'pg';
-import { setupDb } from './helpers.ts';
+import { setupDb, IDS } from './helpers.ts';
 import { canOpen, safeNext, areaOf } from '../lib/auth/roles.ts';
 import { validateEmail, validateNewPassword, lockedMessage } from '../lib/auth/validate.ts';
 
@@ -42,35 +42,57 @@ describe('login lockout (database)', () => {
   beforeAll(async () => { c = await setupDb(); }, 60000);
   afterAll(async () => { await c?.end(); });
 
-  const call = async (fn: string, email: string) => {
-    await c.query('set role service_role');
-    try { return (await c.query(`select public.${fn}($1) v`, [email])).rows[0].v; }
-    finally { await c.query('reset role'); }
+  const call = async (sql: string, args: unknown[], role = 'anon', sub = '') => {
+    await c.query('begin');
+    try {
+      await c.query(`set local role ${role}`);
+      await c.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify({ sub })]);
+      return (await c.query(sql, args)).rows[0]?.v;
+    } finally { await c.query('commit'); }
   };
+  const failed = (e: string) => call('select public.login_failed($1) v', [e]);
+  const locked = (e: string) => call('select public.login_locked_seconds($1) v', [e]);
 
-  it('locks after 5 failed tries and a success clears it', async () => {
-    const email = 'Someone@Example.edu';
-    for (let i = 1; i <= 4; i++) expect(await call('login_failed', email)).toBe(0);
-    expect(await call('login_failed', email)).toBeGreaterThan(800); // about 15 minutes
-    expect(await call('login_locked_seconds', 'someone@example.edu')).toBeGreaterThan(800);
-    await call('login_succeeded', email);
-    expect(await call('login_locked_seconds', email)).toBe(0);
+  it('locks after 5 failed tries (limits are fixed, not chosen by the caller)', async () => {
+    for (let i = 1; i <= 4; i++) expect(await failed('S@Test')).toBe(0);
+    expect(await failed('s@test')).toBeGreaterThan(800); // about 15 minutes
+    expect(await locked('s@test')).toBeLessThanOrEqual(900);
+    await expect(c.query(`select public.login_failed('s@test', 1, 99999)`)).rejects.toThrow(/does not exist/);
+  });
+
+  it('a signed-in user clears only their own lock', async () => {
+    for (let i = 0; i < 5; i++) await failed('t1@test');
+    await call('select public.login_succeeded() v', [], 'authenticated', IDS.student); // student is s@test
+    expect(await locked('t1@test')).toBeGreaterThan(0);   // someone else's lock stays
+    expect(await locked('s@test')).toBe(0);               // own lock cleared
+  });
+
+  it('signed-out visitors cannot clear locks', async () => {
+    await c.query('set role anon');
+    await expect(c.query(`select public.login_succeeded()`)).rejects.toThrow(/permission denied/);
+    await c.query('reset role');
   });
 
   it('an expired lock starts counting from 1 again', async () => {
     const email = 'again@example.edu';
-    for (let i = 0; i < 5; i++) await call('login_failed', email);
+    for (let i = 0; i < 5; i++) await failed(email);
     await c.query(`update app.login_attempts set locked_until = now() - interval '1 second' where email = $1`, [email]);
-    expect(await call('login_locked_seconds', email)).toBe(0);
-    expect(await call('login_failed', email)).toBe(0);
+    expect(await locked(email)).toBe(0);
+    expect(await failed(email)).toBe(0);
     expect((await c.query(`select failed from app.login_attempts where email = $1`, [email])).rows[0].failed).toBe(1);
   });
+});
 
-  it('signed-in users and visitors cannot call the lockout functions', async () => {
-    for (const role of ['authenticated', 'anon']) {
-      await c.query(`set role ${role}`);
-      await expect(c.query(`select public.login_succeeded('x@example.edu')`)).rejects.toThrow(/permission denied/);
-      await c.query('reset role');
-    }
+describe('no public sign-up (database)', () => {
+  let c: pg.Client;
+  beforeAll(async () => { c = await setupDb(); }, 60000);
+  afterAll(async () => { await c?.end(); });
+  it('refuses a login user the admin did not create', async () => {
+    await expect(c.query(`insert into auth.users (email) values ('stranger@example.edu')`)).rejects.toThrow(/Sign-up is closed/);
+    await expect(c.query(`insert into auth.users (email, raw_app_meta_data) values ('x@example.edu', '{"portal_invited": "yes"}')`)).rejects.toThrow(/Sign-up is closed/);
+  });
+  it('accepts one the admin created', async () => {
+    const r = await c.query(`insert into auth.users (email, raw_app_meta_data) values ('invited@example.edu', '{"portal_invited": true}') returning id`);
+    expect(r.rowCount).toBe(1);
   });
 });

@@ -1,5 +1,5 @@
 // Service-role client: skips row level security. Server only, never sent to the browser.
-// Used only for login lockout counters and admin account creation.
+// Used only for admin tasks such as creating accounts (Phase 5). Not used by login.
 import 'server-only';
 import { createClient } from '@supabase/supabase-js';
 import { supabaseEnv } from './env.ts';

@@ -3,7 +3,12 @@
 Student, teacher and HOD portal for the Institute of CS & IT, The Women University Multan.
 Separate project from the public website. **All data in `data/` is dummy data.**
 
-Status: **Phase 2 (login) done.** Student, teacher and HOD pages come in Phases 3 to 5.
+Status: **Phase 2 (login) done and live on Supabase.** Student, teacher and HOD pages come in Phases 3 to 5.
+
+**Supabase project:** `csit-wum-portal` (ref `zmopyrmaumsctxebrqsq`, region Mumbai `ap-south-1`).
+All migrations in `supabase/migrations/` are applied and the dummy data is loaded (checked table by
+table against the workbook). Test accounts exist for Ayesha Khan (student), Dr. Sana Mahmood (teacher)
+and a test HOD; their passwords are only in `test-accounts.local.md` on the machine that created them.
 
 ## What is here
 
@@ -41,12 +46,28 @@ npm run users:create   # test student, teacher and HOD; passwords go to test-acc
 npm run dev            # http://localhost:3000
 ```
 
-Login rules: 5 wrong passwords in 15 minutes locks that email for 15 minutes. Password reset is by
+Login rules: 5 wrong passwords in 15 minutes locks that email for 15 minutes (fixed in the database;
+the login page needs only the publishable key). Note: anyone can still call Supabase's sign-in API
+directly, which skips this counter; Supabase's own per-IP rate limits apply there. A stricter lock at
+the Auth level needs Supabase's "password verification" hook, which is on paid plans.
+Sign-up is closed twice: turn it off in the dashboard, and the database also refuses any login user
+the admin didn't create (`app_metadata.portal_invited`). Password reset is by
 email, and the answer is the same whether or not the email has an account. Signed-out visitors are
 sent to the login page, and each role can open only its own area (checked on the server and in the database).
 
 The dummy emails end in `example.edu`, so reset emails to them can't actually be received.
 To test password reset, set `TEST_ADMIN_EMAIL` in `.env.local` to an inbox you own before `npm run users:create`.
+
+### Still to do in the Supabase dashboard (one-time)
+
+- **Authentication -> Sign In / Providers:** turn off "Allow new users to sign up" (the database already blocks it).
+- **Authentication -> URL Configuration:** set the Site URL and add `<portal address>/auth/callback` once the portal is deployed.
+- **Leaked password protection** (advisor warning) is a dashboard setting; it is only offered on paid plans.
+- The advisor also lists `login_failed` / `login_locked_seconds` as callable without signing in, and
+  `app.login_attempts` as having no policies. Both are on purpose: the login page must call the first two
+  before anyone is signed in, and the counter table must not be readable by anyone.
+
+`npm run check:live` signs in as each test account and checks what each can see and change (16 checks).
 
 ## Run the tests (local PostgreSQL 16)
 

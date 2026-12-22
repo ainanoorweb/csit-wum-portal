@@ -7,3 +7,5 @@ test-accounts.local.md
 *.log
 coverage/
 tsconfig.tsbuildinfo
+test-users.local.sql
+supabase/seed-compact/
