@@ -2,6 +2,8 @@ import type { NextConfig } from 'next';
 
 const config: NextConfig = {
   poweredByHeader: false,
+  // Uploads through forms: 1 MB marks files now, 10 MB files in Phase 6 (checked again in each action)
+  experimental: { serverActions: { bodySizeLimit: '2mb' } },
   async headers() {
     return [{
       source: '/:path*',

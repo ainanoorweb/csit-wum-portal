@@ -3,7 +3,16 @@
 Student, teacher and HOD portal for the Institute of CS & IT, The Women University Multan.
 Separate project from the public website. **All data in `data/` is dummy data.**
 
-Status: **Phase 3 (student portal) done.** Teacher and HOD pages come in Phases 4 and 5.
+Status: **Phase 4 (teacher portal) done.** HOD pages come in Phase 5.
+
+Teacher pages (`/teacher/...`): dashboard (week timetable, today's classes with attendance still to
+mark, marks sheet status, students who need attention), mark attendance (everyone present, tap A or L,
+save once; a saved date needs a reason), gradebook (live % and grade, grade distribution, Excel download
+and upload, change log, submit for approval), assessments (add, edit, publish, delete, weight check,
+submissions list), needs attention (below the attendance minimum or below 55% so far, with the reason),
+advisees (CGPA, credits, attendance in every course) and materials and notices for their own classes.
+Saving goes through `save_attendance()` and `save_marks()` (all or nothing, run as the teacher so
+row level security applies). File upload comes in Phase 6.
 
 Student pages (`/student/...`): dashboard, my courses (marks with class average, teacher, weekly
 materials), timetable with today highlighted and the final exam date sheet, attendance with
@@ -73,6 +82,8 @@ To test password reset, set `TEST_ADMIN_EMAIL` in `.env.local` to an inbox you o
 - The advisor also lists `login_failed` / `login_locked_seconds` as callable without signing in, and
   `app.login_attempts` as having no policies. Both are on purpose: the login page must call the first two
   before anyone is signed in, and the counter table must not be readable by anyone.
+  `class_averages()` and `advisee_attendance()` are also listed: they check inside who is asking and
+  return only averages or counts, never another student's records.
 
 `npm run check:live` signs in as each test account and checks what each can see and change (16 checks).
 

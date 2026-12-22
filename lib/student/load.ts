@@ -64,11 +64,4 @@ export const loadNotices = cache(async (limit?: number) => {
   return (data ?? []) as unknown as { id: string; date: string; title: string; message: string; section_id: string | null; posted_by: string; section: { course: { title: string } } | null }[];
 });
 
-export const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'] as const;
-export function weekdayOf(isoDate: string) {
-  return new Date(`${isoDate}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', timeZone: 'UTC' });
-}
-export function niceDate(isoDate: string, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }) {
-  return new Date(`${isoDate}T12:00:00Z`).toLocaleDateString('en-GB', { ...opts, timeZone: 'UTC' });
-}
-export const hm = (t: string) => t.slice(0, 5);
+export { DAYS, weekdayOf, niceDate, hm } from '@/lib/dates.ts';
