@@ -3,7 +3,14 @@
 Student, teacher and HOD portal for the Institute of CS & IT, The Women University Multan.
 Separate project from the public website. **All data in `data/` is dummy data.**
 
-Status: **Phase 2 (login) done and live on Supabase.** Student, teacher and HOD pages come in Phases 3 to 5.
+Status: **Phase 3 (student portal) done.** Teacher and HOD pages come in Phases 4 and 5.
+
+Student pages (`/student/...`): dashboard, my courses (marks with class average, teacher, weekly
+materials), timetable with today highlighted and the final exam date sheet, attendance with
+"can miss / must attend" forecasts, assignments (upload comes in Phase 6), GPA planner, results with
+CGPA, credit progress and an unofficial transcript PDF, fees, requests, and notices. Every query runs
+as the signed-in student through row level security. Class averages come from
+`class_averages()`, which only returns averages of 3 or more marks for a class you are in.
 
 **Supabase project:** `csit-wum-portal` (ref `zmopyrmaumsctxebrqsq`, region Mumbai `ap-south-1`).
 All migrations in `supabase/migrations/` are applied and the dummy data is loaded (checked table by

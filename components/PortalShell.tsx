@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import { Crest } from './Crest.tsx';
+import { AreaNav, type NavItem } from './AreaNav.tsx';
 import { ROLE_LABEL } from '@/lib/auth/roles.ts';
 import type { Me } from '@/lib/auth/session.ts';
 
 // Header for every signed-in page: logo, who is signed in, sign out.
-export function PortalShell({ me, children }: { me: Me; children: React.ReactNode }) {
+export function PortalShell({ me, nav, children }: { me: Me; nav?: NavItem[]; children: React.ReactNode }) {
   const initials = me.name.replace(/^(Dr|Mr|Ms|Mrs|Prof)\.?\s+/i, '').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
   return (
     <div className="min-h-dvh">
@@ -29,7 +30,8 @@ export function PortalShell({ me, children }: { me: Me; children: React.ReactNod
           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">{children}</main>
+      {nav && <AreaNav items={nav} />}
+      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">{children}</main>
     </div>
   );
 }
@@ -56,4 +58,25 @@ export function Stat({ label, value, hint }: { label: string; value: React.React
 
 export function Notice({ show, children }: { show: boolean; children: React.ReactNode }) {
   return show ? <p className="alert-ok mb-6" role="status">{children}</p> : null;
+}
+
+export function Section({ title, action, children }: { title: string; action?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <section className="mt-10 first:mt-0">
+      <div className="mb-3 flex items-baseline justify-between gap-3">
+        <h2 className="text-lg font-bold">{title}</h2>
+        {action}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+export function Empty({ children }: { children: React.ReactNode }) {
+  return <p className="rounded-2xl border border-dashed border-ink/20 bg-white/50 px-5 py-6 text-center text-muted">{children}</p>;
+}
+
+const TONES = { blue: 'bg-blue-tint text-blue-deep', yellow: 'bg-yellow-tint text-ink', red: 'bg-danger-tint text-danger', green: 'bg-ok-tint text-ok', grey: 'bg-sunk text-muted' } as const;
+export function Badge({ tone = 'grey', children }: { tone?: keyof typeof TONES; children: React.ReactNode }) {
+  return <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${TONES[tone]}`}>{children}</span>;
 }
