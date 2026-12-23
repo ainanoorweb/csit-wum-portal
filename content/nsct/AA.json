@@ -1,0 +1,2005 @@
+{
+ "course": "AA",
+ "notes": {
+  "AA01": {
+   "oneLine": "An **algorithm** is a finite, well-defined procedure that turns input into output. We analyse algorithms to predict their **running time** and **memory** as a function of the **input size n**, independent of the machine.",
+   "points": [
+    "Correctness: an algorithm must stop and give the right output for **every** valid input. Prove it with **loop invariants** (initialisation, maintenance, termination) or induction.",
+    "**Input size** depends on the problem: number of items (sorting), number of bits (arithmetic on big numbers), vertices and edges (graphs).",
+    "The **RAM model**: each simple operation (add, compare, assign, array access) costs one step.",
+    "Count the **basic operation** (e.g. comparisons in sorting) as a function of n.",
+    "**Worst case** gives a guarantee; **average case** needs an input distribution; **best case** is rarely useful.",
+    "Efficient algorithms matter more than faster hardware: an O(n log n) algorithm on a slow computer beats an O(n²) one on a fast computer for large n.",
+    "Problem-solving strategies (coming topics): brute force, divide and conquer, greedy, dynamic programming, backtracking."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "def find_max(a):\n    best = a[0]                 # invariant: best = max of a[0..i-1]\n    comparisons = 0\n    for i in range(1, len(a)):\n        comparisons += 1\n        if a[i] > best:\n            best = a[i]\n    return best, comparisons    # always n - 1 comparisons\n\nprint(find_max([12, 45, 7, 33, 90, 21]))",
+    "output": "(90, 5)",
+    "title": "Counting the basic operation"
+   },
+   "table": {
+    "head": [
+     "Problem",
+     "Natural input size"
+    ],
+    "rows": [
+     [
+      "Sorting a list",
+      "Number of items n"
+     ],
+     [
+      "Multiplying two big integers",
+      "Number of digits/bits"
+     ],
+     [
+      "Graph search",
+      "Vertices V and edges E"
+     ],
+     [
+      "Matrix multiplication",
+      "Matrix dimension n"
+     ]
+    ]
+   },
+   "trap": "For a number-theory algorithm on an integer N (e.g. trial division up to √N), the input size is the number of **bits** (≈ log N), so √N steps is actually **exponential** in the input size.",
+   "remember": "Analyse the basic operation as a function of input size, usually in the worst case.",
+   "mistakes": [
+    "Measuring speed in seconds on one machine instead of growth.",
+    "Treating the value N as the input size for arithmetic problems."
+   ],
+   "summary": [
+    "Algorithms and correctness (loop invariants).",
+    "Input size and the RAM model.",
+    "Worst, average, best case."
+   ]
+  },
+  "AA02": {
+   "oneLine": "**Asymptotic notation** describes how a function grows for large n: **O** (upper bound), **Ω** (lower bound), **Θ** (tight bound), plus strict **o** and **ω**.",
+   "points": [
+    "f(n) = **O(g(n))** if there are constants c > 0 and n₀ with **f(n) ≤ c·g(n)** for all n ≥ n₀.",
+    "f(n) = **Ω(g(n))** if f(n) ≥ c·g(n) for all n ≥ n₀.",
+    "f(n) = **Θ(g(n))** if it is both O(g(n)) and Ω(g(n)).",
+    "**Little-o**: f grows strictly slower (f/g → 0). **Little-ω**: strictly faster (f/g → ∞).",
+    "Limit test: if lim f/g = constant > 0, then Θ; if 0, then o (and O); if ∞, then ω (and Ω).",
+    "Growth order: 1 < log log n < log n < √n < n < n log n < n² < n³ < 2ⁿ < n! < nⁿ.",
+    "Logarithm bases do not matter inside O (log₂ n = Θ(log₁₀ n)), but exponential bases do: 2ⁿ = O(3ⁿ), yet 3ⁿ is not O(2ⁿ).",
+    "Polynomials: aₖnᵏ + … = Θ(nᵏ)."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "Show 3n² + 10n + 5 = O(n²):\n  for n >= 1: 3n² + 10n + 5 <= 3n² + 10n² + 5n² = 18n²\n  so c = 18, n0 = 1 works.\n\nShow it is also Ω(n²): 3n² + 10n + 5 >= 3n² for n >= 1 (c = 3)\nTherefore 3n² + 10n + 5 = Θ(n²).",
+    "title": "Finding c and n0"
+   },
+   "table": {
+    "head": [
+     "Notation",
+     "Meaning",
+     "Like"
+    ],
+    "rows": [
+     [
+      "O(g)",
+      "Grows no faster than g",
+      "≤"
+     ],
+     [
+      "Ω(g)",
+      "Grows no slower than g",
+      "≥"
+     ],
+     [
+      "Θ(g)",
+      "Grows at the same rate",
+      "="
+     ],
+     [
+      "o(g)",
+      "Grows strictly slower",
+      "<"
+     ],
+     [
+      "ω(g)",
+      "Grows strictly faster",
+      ">"
+     ]
+    ]
+   },
+   "trap": "Big-O is an **upper bound**: n = O(n²) is **true** (just not tight). Θ is the tight statement.",
+   "remember": "O ≤, Ω ≥, Θ =, o <, ω >.",
+   "mistakes": [
+    "Saying O means 'worst case' and Ω means 'best case' (they are bounds on any function).",
+    "Thinking 3ⁿ = O(2ⁿ)."
+   ],
+   "summary": [
+    "Formal definitions with c and n₀.",
+    "Limit test.",
+    "Growth ordering."
+   ]
+  },
+  "AA03": {
+   "oneLine": "A **recurrence** expresses running time in terms of smaller inputs, e.g. T(n) = 2T(n/2) + n. Solve it with the **substitution method**, the **recursion tree** or the **Master theorem**.",
+   "points": [
+    "**Master theorem** for T(n) = a·T(n/b) + f(n), a ≥ 1, b > 1. Compare f(n) with **n^(log_b a)**:",
+    "Case 1: f(n) = O(n^(log_b a − ε)) → **T(n) = Θ(n^(log_b a))** (leaves dominate).",
+    "Case 2: f(n) = Θ(n^(log_b a)) → **T(n) = Θ(n^(log_b a) log n)** (balanced).",
+    "Case 3: f(n) = Ω(n^(log_b a + ε)) and the regularity condition a·f(n/b) ≤ c·f(n) holds → **T(n) = Θ(f(n))** (root dominates).",
+    "**Recursion tree**: add the cost of each level, multiply by the number of levels.",
+    "**Substitution**: guess the answer and prove it by induction.",
+    "Non-master forms: T(n) = T(n − 1) + n → Θ(n²); T(n) = T(n − 1) + 1 → Θ(n); T(n) = 2T(n − 1) + 1 → Θ(2ⁿ).",
+    "The Master theorem does **not** apply to forms like T(n) = T(n − 1) + n or when f(n) falls between cases (e.g. n^(log_b a)/log n)."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "T(n) = 2T(n/2) + n       a=2, b=2, n^(log2 2) = n,   f = n       -> case 2 -> Θ(n log n)   (merge sort)\nT(n) = 8T(n/2) + n²      n^(log2 8) = n³,  f = n² smaller        -> case 1 -> Θ(n³)\nT(n) = T(n/2) + 1        n^(log2 1) = 1,   f = 1                 -> case 2 -> Θ(log n)    (binary search)\nT(n) = 2T(n/2) + n²      n^(log2 2) = n,   f = n² larger         -> case 3 -> Θ(n²)\nT(n) = 7T(n/2) + n²      n^(log2 7) ≈ n^2.81, f = n² smaller     -> case 1 -> Θ(n^2.81)   (Strassen)",
+    "title": "Master theorem in action"
+   },
+   "table": {
+    "head": [
+     "Recurrence",
+     "Solution",
+     "Algorithm"
+    ],
+    "rows": [
+     [
+      "T(n) = T(n/2) + 1",
+      "Θ(log n)",
+      "Binary search"
+     ],
+     [
+      "T(n) = 2T(n/2) + n",
+      "Θ(n log n)",
+      "Merge sort"
+     ],
+     [
+      "T(n) = T(n − 1) + n",
+      "Θ(n²)",
+      "Selection sort / worst quicksort"
+     ],
+     [
+      "T(n) = 2T(n − 1) + 1",
+      "Θ(2ⁿ)",
+      "Tower of Hanoi"
+     ],
+     [
+      "T(n) = 7T(n/2) + n²",
+      "Θ(n^log₂7)",
+      "Strassen"
+     ]
+    ]
+   },
+   "trap": "The Master theorem needs the form **a·T(n/b) + f(n)**. Subtract-type recurrences like T(n − 1) + n need other methods (they give Θ(n²)).",
+   "remember": "Compare f(n) with n^(log_b a): smaller → leaves win; equal → add log n; bigger → f(n) wins.",
+   "mistakes": [
+    "Computing log_b a upside down (it is log of a with base b).",
+    "Forgetting the extra log n factor in case 2."
+   ],
+   "summary": [
+    "Recurrences describe recursive algorithms.",
+    "Three Master theorem cases.",
+    "Recursion trees, substitution, non-master forms."
+   ]
+  },
+  "AA04": {
+   "oneLine": "**Brute force** tries every possibility directly from the problem statement. It is simple and always correct when finite, but often slow (O(n²), O(2ⁿ), O(n!)). **Exhaustive search** applies it to combinatorial problems.",
+   "points": [
+    "Examples: selection sort, bubble sort, sequential search, naive string matching, closest pair by checking all pairs (Θ(n²)), convex hull by checking all pairs of points.",
+    "**Exhaustive search**: travelling salesperson (try all (n − 1)!/2 tours), **knapsack** (try all 2ⁿ subsets), assignment problem (n! permutations).",
+    "**Backtracking** improves exhaustive search by abandoning partial solutions that cannot work (n-queens, subset sum, sudoku).",
+    "**Branch and bound** also prunes using bounds on the best possible value (optimisation problems).",
+    "Brute force is useful as a correctness baseline, for small inputs, and when nothing better is known.",
+    "A **state-space tree** organises the choices; pruning cuts subtrees."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "from itertools import combinations\nitems = [(2, 3), (3, 4), (4, 5), (5, 6)]   # (weight, value)\ncap = 5\nbest = max(\n    (sum(v for w, v in s), s)\n    for r in range(len(items) + 1)\n    for s in combinations(items, r)\n    if sum(w for w, v in s) <= cap\n)\nprint(best)                                 # tries all 2^4 = 16 subsets",
+    "output": "(7, ((2, 3), (3, 4)))",
+    "title": "0/1 knapsack by exhaustive search"
+   },
+   "table": {
+    "head": [
+     "Problem",
+     "Brute-force cost"
+    ],
+    "rows": [
+     [
+      "Closest pair of points",
+      "Θ(n²)"
+     ],
+     [
+      "Naive string matching",
+      "O(n·m)"
+     ],
+     [
+      "0/1 knapsack (all subsets)",
+      "Θ(2ⁿ)"
+     ],
+     [
+      "Travelling salesperson (all tours)",
+      "Θ(n!)"
+     ],
+     [
+      "Assignment problem",
+      "Θ(n!)"
+     ]
+    ]
+   },
+   "trap": "Backtracking is still **exponential in the worst case**; pruning only helps in practice.",
+   "remember": "Brute force: correct and simple, but count the possibilities before using it.",
+   "mistakes": [
+    "Thinking backtracking always gives polynomial time.",
+    "Forgetting that TSP brute force grows factorially."
+   ],
+   "summary": [
+    "Brute force examples.",
+    "Exhaustive search for combinatorial problems.",
+    "Backtracking and branch and bound."
+   ]
+  },
+  "AA05": {
+   "oneLine": "**Divide and conquer** splits a problem into smaller subproblems, solves them recursively and combines the results. **Merge sort** and **quick sort** are the classic examples, both O(n log n) on average.",
+   "points": [
+    "**Merge sort**: divide in half, sort each half, **merge** in Θ(n). T(n) = 2T(n/2) + Θ(n) = **Θ(n log n)** in all cases. Stable; needs Θ(n) extra space.",
+    "**Quick sort**: choose a **pivot**, **partition** (smaller left, larger right), recurse. Average **Θ(n log n)**; worst **Θ(n²)** when partitions are very unbalanced (e.g. sorted input with first-element pivot). In place, not stable.",
+    "Pivot choices: first/last, random (expected Θ(n log n)), median-of-three.",
+    "Partition schemes: **Lomuto** (simpler) and **Hoare** (fewer swaps).",
+    "Other D&C algorithms: binary search, Karatsuba multiplication (Θ(n^1.585)), Strassen (Θ(n^2.81)), closest pair (Θ(n log n)), maximum subarray.",
+    "**Lower bound**: any comparison-based sort needs **Ω(n log n)** comparisons in the worst case (decision-tree argument), so merge sort is asymptotically optimal."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "def merge_sort(a):\n    if len(a) <= 1: return a\n    mid = len(a) // 2\n    left, right = merge_sort(a[:mid]), merge_sort(a[mid:])\n    out, i, j = [], 0, 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]: out.append(left[i]); i += 1\n        else: out.append(right[j]); j += 1\n    return out + left[i:] + right[j:]\n\nprint(merge_sort([38, 27, 43, 3, 9, 82, 10]))",
+    "output": "[3, 9, 10, 27, 38, 43, 82]",
+    "title": "Merge sort"
+   },
+   "table": {
+    "head": [
+     "",
+     "Merge sort",
+     "Quick sort"
+    ],
+    "rows": [
+     [
+      "Best / average",
+      "Θ(n log n)",
+      "Θ(n log n)"
+     ],
+     [
+      "Worst",
+      "Θ(n log n)",
+      "Θ(n²)"
+     ],
+     [
+      "Extra space",
+      "Θ(n)",
+      "Θ(log n) stack (average)"
+     ],
+     [
+      "Stable",
+      "Yes",
+      "No"
+     ],
+     [
+      "Work done in",
+      "Combine (merge)",
+      "Divide (partition)"
+     ]
+    ]
+   },
+   "trap": "Merge sort does its main work in the **combine** step (merging); quick sort does it in the **divide** step (partitioning).",
+   "remember": "No comparison sort beats Ω(n log n) in the worst case.",
+   "mistakes": [
+    "Saying quick sort is O(n log n) in the worst case.",
+    "Thinking merge sort sorts in place."
+   ],
+   "summary": [
+    "Divide, conquer, combine.",
+    "Merge sort vs quick sort.",
+    "Other D&C algorithms; the Ω(n log n) lower bound."
+   ]
+  },
+  "AA06": {
+   "oneLine": "A **greedy algorithm** makes the locally best choice at each step and never reconsiders it. It is optimal only when the problem has the **greedy-choice property** and **optimal substructure**.",
+   "points": [
+    "Proving greedy correct: show an optimal solution can be changed to include the greedy choice (**exchange argument**).",
+    "**Activity selection**: pick the activity that **finishes earliest**, repeat with the compatible ones: optimal.",
+    "**Fractional knapsack**: take items by highest **value/weight ratio**, splitting the last one: optimal. (Greedy is **not** optimal for **0/1 knapsack**.)",
+    "**Huffman coding**: repeatedly merge the two least frequent symbols: optimal prefix code.",
+    "**Minimum spanning tree**: **Kruskal** (add cheapest edge that makes no cycle; uses union–find; O(E log E)) and **Prim** (grow a tree from a vertex; O(E log V) with a heap).",
+    "**Dijkstra** shortest paths (non-negative weights) is greedy.",
+    "**Coin change**: greedy works for Pakistani/US coin systems like {1, 2, 5, 10} but fails for {1, 3, 4} with amount 6 (greedy 4+1+1, optimal 3+3)."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "def frac_knapsack(items, cap):\n    total = 0\n    for v, w in sorted(items, key=lambda x: x[0] / x[1], reverse=True):\n        take = min(w, cap)\n        total += v * take / w\n        cap -= take\n        if cap == 0: break\n    return total\n\nprint(frac_knapsack([(60, 10), (100, 20), (120, 30)], 50))   # (value, weight)",
+    "output": "240.0",
+    "title": "Fractional knapsack"
+   },
+   "table": {
+    "head": [
+     "Problem",
+     "Greedy choice",
+     "Optimal?"
+    ],
+    "rows": [
+     [
+      "Activity selection",
+      "Earliest finish time",
+      "Yes"
+     ],
+     [
+      "Fractional knapsack",
+      "Highest value/weight",
+      "Yes"
+     ],
+     [
+      "0/1 knapsack",
+      "Highest value/weight",
+      "No (use DP)"
+     ],
+     [
+      "Huffman coding",
+      "Merge two smallest frequencies",
+      "Yes"
+     ],
+     [
+      "MST (Kruskal/Prim)",
+      "Cheapest safe edge",
+      "Yes"
+     ],
+     [
+      "Coin change {1, 3, 4}",
+      "Largest coin first",
+      "No"
+     ]
+    ]
+   },
+   "trap": "Greedy by value/weight is optimal for the **fractional** knapsack but can fail for the **0/1** knapsack.",
+   "remember": "Greedy works when a local best choice is always part of some global best solution.",
+   "mistakes": [
+    "Choosing activities by earliest start or shortest length (not always optimal).",
+    "Using Dijkstra with negative edge weights."
+   ],
+   "summary": [
+    "Greedy-choice property and optimal substructure.",
+    "Activity selection, fractional knapsack, Huffman.",
+    "Kruskal, Prim, Dijkstra; where greedy fails."
+   ]
+  },
+  "AA07": {
+   "oneLine": "**Dynamic programming (DP)** solves problems with **overlapping subproblems** and **optimal substructure** by solving each subproblem **once** and storing the answer: **top-down with memoisation** or **bottom-up tabulation**.",
+   "points": [
+    "Steps: define the subproblem → write the **recurrence** → choose an order → compute the table → rebuild the solution.",
+    "**Fibonacci**: Θ(n) with DP vs exponential naive recursion.",
+    "**0/1 knapsack**: K[i][w] = max(K[i−1][w], vᵢ + K[i−1][w − wᵢ]); time **Θ(nW)** (pseudo-polynomial).",
+    "**Longest common subsequence (LCS)**: L[i][j] = L[i−1][j−1] + 1 if characters match, else max(L[i−1][j], L[i][j−1]); Θ(mn).",
+    "**Matrix chain multiplication**: Θ(n³); **edit distance**; **coin change** (minimum coins); **Floyd–Warshall** all-pairs shortest paths Θ(V³); **Bellman–Ford**.",
+    "DP vs divide and conquer: D&C subproblems are **independent**; DP subproblems **overlap**.",
+    "DP vs greedy: greedy commits to one choice; DP considers all choices for each subproblem."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "def lcs(a, b):\n    m, n = len(a), len(b)\n    L = [[0] * (n + 1) for _ in range(m + 1)]\n    for i in range(1, m + 1):\n        for j in range(1, n + 1):\n            L[i][j] = L[i-1][j-1] + 1 if a[i-1] == b[j-1] else max(L[i-1][j], L[i][j-1])\n    return L[m][n]\n\ndef min_coins(coins, amount):\n    best = [0] + [float('inf')] * amount\n    for x in range(1, amount + 1):\n        best[x] = min((best[x - c] + 1 for c in coins if c <= x), default=float('inf'))\n    return best[amount]\n\nprint(lcs(\"ABCBDAB\", \"BDCABA\"), min_coins([1, 3, 4], 6))",
+    "output": "4 2",
+    "title": "LCS and coin change with DP"
+   },
+   "table": {
+    "head": [
+     "Problem",
+     "DP time",
+     "Note"
+    ],
+    "rows": [
+     [
+      "Fibonacci",
+      "Θ(n)",
+      "Naive recursion is exponential"
+     ],
+     [
+      "0/1 knapsack",
+      "Θ(nW)",
+      "Pseudo-polynomial in capacity W"
+     ],
+     [
+      "LCS",
+      "Θ(mn)",
+      "Table of prefixes"
+     ],
+     [
+      "Matrix chain",
+      "Θ(n³)",
+      "Best parenthesisation"
+     ],
+     [
+      "Floyd–Warshall",
+      "Θ(V³)",
+      "All pairs shortest paths"
+     ]
+    ]
+   },
+   "trap": "0/1 knapsack's Θ(nW) is **pseudo-polynomial**: W is a number, so the time is exponential in the number of bits of W.",
+   "remember": "Overlapping subproblems + optimal substructure → DP.",
+   "mistakes": [
+    "Using DP for problems whose subproblems do not overlap (plain D&C is enough).",
+    "Forgetting the base cases in the table."
+   ],
+   "summary": [
+    "Memoisation vs tabulation.",
+    "Knapsack, LCS, coin change, matrix chain.",
+    "DP vs D&C vs greedy."
+   ]
+  },
+  "AA08": {
+   "oneLine": "Search trees, heaps and hash tables are the data structures behind many efficient algorithms. Their costs decide algorithm complexity: **balanced BSTs O(log n)**, **heaps O(log n) insert/extract**, **hash tables O(1) average**.",
+   "points": [
+    "**BST** operations take O(h); h = log n if balanced, n if skewed. **AVL** and **red-black** trees guarantee O(log n).",
+    "**Binary heap**: insert and extract-min/max **O(log n)**, find-min O(1), **build-heap O(n)**. **Heap sort**: Θ(n log n), in place.",
+    "**Priority queues** (heaps) power Dijkstra, Prim, Huffman and event simulation.",
+    "**Hashing**: average O(1) search/insert/delete with a good hash function and low **load factor**; worst O(n). Collisions: chaining or open addressing.",
+    "**Universal hashing** picks a hash function at random from a family to avoid bad worst cases.",
+    "**Amortised analysis**: dynamic array doubling makes append **O(1) amortised** even though some appends cost O(n).",
+    "**Union–find** with union by rank and path compression: nearly O(1) per operation (inverse Ackermann α(n)), used in Kruskal."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "Dynamic array that doubles when full, starting at capacity 1.\nAppending n = 8 items copies: 1 + 2 + 4 = 7 elements in total\nTotal work ≈ n + (n - 1) < 2n   ->   O(1) amortised per append",
+    "title": "Amortised cost of doubling"
+   },
+   "table": {
+    "head": [
+     "Structure",
+     "Search",
+     "Insert",
+     "Delete",
+     "Notes"
+    ],
+    "rows": [
+     [
+      "Balanced BST (AVL/RB)",
+      "O(log n)",
+      "O(log n)",
+      "O(log n)",
+      "Keeps order"
+     ],
+     [
+      "Binary heap",
+      "O(n)",
+      "O(log n)",
+      "O(log n) (root)",
+      "Min/max in O(1)"
+     ],
+     [
+      "Hash table",
+      "O(1) avg",
+      "O(1) avg",
+      "O(1) avg",
+      "No order; O(n) worst"
+     ],
+     [
+      "Sorted array",
+      "O(log n)",
+      "O(n)",
+      "O(n)",
+      "Binary search"
+     ]
+    ]
+   },
+   "trap": "**Build-heap** on n items is **O(n)**, not O(n log n), even though one insert is O(log n).",
+   "remember": "Need order → balanced BST. Need min/max fast → heap. Need key lookup fast → hash table.",
+   "mistakes": [
+    "Thinking a heap supports fast search for any key.",
+    "Saying hash tables are O(1) in the worst case."
+   ],
+   "summary": [
+    "BSTs and balanced trees.",
+    "Heaps and priority queues.",
+    "Hashing, amortised analysis, union–find."
+   ]
+  },
+  "AA09": {
+   "oneLine": "**Graph algorithms** solve problems on networks: traversal (**BFS, DFS**), **topological sort**, **minimum spanning trees** (Kruskal, Prim) and **shortest paths** (Dijkstra, Bellman–Ford, Floyd–Warshall).",
+   "points": [
+    "**BFS** O(V + E): shortest paths by number of edges in unweighted graphs. **DFS** O(V + E): cycle detection, topological sort, strongly connected components.",
+    "**Topological sort** (DAGs only): DFS finishing order reversed, or Kahn's algorithm (remove in-degree 0 vertices). O(V + E).",
+    "**MST**: connects all vertices with minimum total weight. **Kruskal** O(E log E); **Prim** O(E log V) with a heap.",
+    "**Dijkstra**: single source, **non-negative weights**, O((V + E) log V) with a binary heap.",
+    "**Bellman–Ford**: single source, allows **negative weights**, detects **negative cycles**, O(VE); relaxes all edges V − 1 times.",
+    "**Floyd–Warshall**: all pairs, Θ(V³), DP.",
+    "**Relaxation**: if d[u] + w(u, v) < d[v], set d[v] = d[u] + w(u, v)."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "import heapq\ng = {'S': [('A', 4), ('B', 1)], 'B': [('A', 2), ('C', 5)], 'A': [('C', 1)], 'C': []}\n\ndef dijkstra(src):\n    dist = {v: float('inf') for v in g}; dist[src] = 0\n    pq = [(0, src)]\n    while pq:\n        d, u = heapq.heappop(pq)\n        if d > dist[u]: continue\n        for v, w in g[u]:\n            if d + w < dist[v]:           # relaxation\n                dist[v] = d + w\n                heapq.heappush(pq, (dist[v], v))\n    return dist\n\nprint(dijkstra('S'))",
+    "output": "{'S': 0, 'B': 1, 'A': 3, 'C': 4}",
+    "title": "Dijkstra's algorithm"
+   },
+   "table": {
+    "head": [
+     "Algorithm",
+     "Problem",
+     "Negative weights?",
+     "Time"
+    ],
+    "rows": [
+     [
+      "BFS",
+      "Unweighted shortest paths",
+      "n/a",
+      "O(V + E)"
+     ],
+     [
+      "Dijkstra",
+      "Single-source shortest paths",
+      "No",
+      "O((V + E) log V)"
+     ],
+     [
+      "Bellman–Ford",
+      "Single-source; detects negative cycles",
+      "Yes",
+      "O(VE)"
+     ],
+     [
+      "Floyd–Warshall",
+      "All-pairs shortest paths",
+      "Yes (no negative cycles)",
+      "Θ(V³)"
+     ],
+     [
+      "Kruskal / Prim",
+      "Minimum spanning tree",
+      "Yes (MST still fine)",
+      "O(E log V)"
+     ]
+    ]
+   },
+   "trap": "A **minimum spanning tree** minimises the **total** weight; it does **not** give the shortest path between two vertices.",
+   "remember": "Negative edges → Bellman–Ford. All pairs → Floyd–Warshall. Non-negative single source → Dijkstra.",
+   "mistakes": [
+    "Running topological sort on a graph with a cycle.",
+    "Thinking an MST contains every shortest path."
+   ],
+   "summary": [
+    "BFS, DFS, topological sort.",
+    "Kruskal and Prim.",
+    "Dijkstra, Bellman–Ford, Floyd–Warshall, relaxation."
+   ]
+  },
+  "AA10": {
+   "oneLine": "**String matching** finds all places a **pattern** P (length m) occurs in a **text** T (length n). The naive method is O(nm); **Rabin–Karp** uses rolling hashes; **KMP** and **finite automata** achieve O(n + m).",
+   "points": [
+    "**Naive**: try every shift; worst case O((n − m + 1)·m).",
+    "**Rabin–Karp**: compare **hash values** of the pattern and each window; update the window hash in O(1) (**rolling hash**); check characters only on a hash match. Average O(n + m); worst O(nm) with many spurious hits.",
+    "**KMP (Knuth–Morris–Pratt)**: pre-computes the **prefix function (failure/LPS table)**: the length of the longest proper prefix that is also a suffix. On a mismatch it shifts using this table, never moving back in the text: **O(n + m)**.",
+    "**Finite-automaton matcher**: O(n) matching after building the transition table (O(m·|Σ|)).",
+    "**Boyer–Moore**: compares right to left with bad-character and good-suffix rules; often sub-linear in practice.",
+    "Applications: text editors (find), DNA sequence search, plagiarism detection, intrusion detection."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "def lps(p):\n    t, k = [0] * len(p), 0\n    for i in range(1, len(p)):\n        while k and p[i] != p[k]:\n            k = t[k - 1]\n        if p[i] == p[k]:\n            k += 1\n        t[i] = k\n    return t\n\nprint(lps(\"ABABCABAB\"))",
+    "output": "[0, 0, 1, 2, 0, 1, 2, 3, 4]",
+    "title": "KMP prefix (LPS) table"
+   },
+   "table": {
+    "head": [
+     "Algorithm",
+     "Preprocessing",
+     "Matching (worst)",
+     "Idea"
+    ],
+    "rows": [
+     [
+      "Naive",
+      "None",
+      "O(nm)",
+      "Try every shift"
+     ],
+     [
+      "Rabin–Karp",
+      "O(m)",
+      "O(nm) (average O(n + m))",
+      "Rolling hash"
+     ],
+     [
+      "KMP",
+      "O(m)",
+      "O(n)",
+      "Prefix function avoids rechecking"
+     ],
+     [
+      "Finite automaton",
+      "O(m·|Σ|)",
+      "O(n)",
+      "One transition per character"
+     ]
+    ]
+   },
+   "trap": "In the LPS table, the prefix must be **proper** (shorter than the whole string): for 'AAAA' the values are 0, 1, 2, 3.",
+   "remember": "KMP never moves backwards in the text.",
+   "mistakes": [
+    "Thinking a Rabin–Karp hash match is always a real match (spurious hits need a character check).",
+    "Including the whole string when computing LPS."
+   ],
+   "summary": [
+    "Naive matching.",
+    "Rabin–Karp rolling hashes.",
+    "KMP prefix function, automata, Boyer–Moore."
+   ]
+  },
+  "AA11": {
+   "oneLine": "**Complexity theory** groups problems by how hard they are. **P**: solvable in polynomial time. **NP**: solutions can be **verified** in polynomial time. **NP-complete**: the hardest problems in NP. **NP-hard**: at least as hard as NP-complete (may not be in NP).",
+   "points": [
+    "**P ⊆ NP**. Whether **P = NP** is the most famous open question in computer science.",
+    "**Reduction** A ≤p B: transform instances of A into B in polynomial time; if B is easy, A is easy; if A is hard, B is hard.",
+    "A problem is **NP-complete** if it is in NP **and** every NP problem reduces to it. **Cook–Levin theorem**: **SAT** is NP-complete.",
+    "Classic NP-complete problems: SAT, **3-SAT**, vertex cover, clique, independent set, Hamiltonian cycle, **TSP (decision version)**, subset sum, 0/1 knapsack (decision), graph colouring (k ≥ 3).",
+    "To prove a new problem X is NP-complete: show X ∈ NP, then reduce a **known** NP-complete problem **to X**.",
+    "**NP-hard** but not in NP: e.g. the **halting problem** (undecidable), optimisation versions of TSP.",
+    "Coping with hardness: approximation algorithms (e.g. 2-approximation for vertex cover), heuristics, exact algorithms for small n, special cases."
+   ],
+   "table": {
+    "head": [
+     "Class",
+     "Meaning",
+     "Example"
+    ],
+    "rows": [
+     [
+      "P",
+      "Solvable in polynomial time",
+      "Sorting, shortest paths, MST"
+     ],
+     [
+      "NP",
+      "Yes-answers verifiable in polynomial time",
+      "SAT, subset sum (and everything in P)"
+     ],
+     [
+      "NP-complete",
+      "In NP and NP-hard",
+      "3-SAT, vertex cover, Hamiltonian cycle"
+     ],
+     [
+      "NP-hard",
+      "At least as hard as NP-complete",
+      "Halting problem, TSP optimisation"
+     ]
+    ]
+   },
+   "trap": "To show X is hard, reduce **a known hard problem to X** (known ≤p X), not X to the known problem.",
+   "remember": "NP = easy to check, not 'not polynomial'.",
+   "mistakes": [
+    "Reading NP as 'non-polynomial'.",
+    "Thinking NP-hard problems must be in NP."
+   ],
+   "summary": [
+    "P, NP, NP-complete, NP-hard.",
+    "Polynomial-time reductions and Cook–Levin.",
+    "Proving NP-completeness and coping strategies."
+   ]
+  }
+ },
+ "questions": [
+  {
+   "id": "AA01-01",
+   "topic": "AA01",
+   "d": 1,
+   "skill": "understand",
+   "q": "Why is worst-case analysis commonly used?",
+   "o": [
+    "It ignores the input size",
+    "It is always equal to the average case",
+    "It gives an upper bound that holds for every input",
+    "It is the easiest to measure with a stopwatch"
+   ],
+   "a": "C",
+   "why": "A guarantee on the maximum time."
+  },
+  {
+   "id": "AA01-02",
+   "topic": "AA01",
+   "d": 1,
+   "skill": "apply",
+   "q": "How many comparisons does finding the maximum of n numbers with a simple loop make?",
+   "o": [
+    "n − 1",
+    "log n",
+    "n",
+    "n/2"
+   ],
+   "a": "A",
+   "why": "Each element after the first is compared once."
+  },
+  {
+   "id": "AA01-03",
+   "topic": "AA01",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which three properties must a loop invariant proof show?",
+   "o": [
+    "Base, step, result only",
+    "Input, output, size",
+    "Best, average, worst",
+    "Initialisation, maintenance, termination"
+   ],
+   "a": "D",
+   "why": "These show the invariant holds and gives correctness at the end."
+  },
+  {
+   "id": "AA01-04",
+   "topic": "AA01",
+   "d": 2,
+   "skill": "understand",
+   "q": "For an algorithm that multiplies two very large integers, the input size is best measured as:",
+   "o": [
+    "The number of digits (or bits)",
+    "The value of the numbers",
+    "Always 2",
+    "The number of operations"
+   ],
+   "a": "A",
+   "why": "Size is the length of the representation."
+  },
+  {
+   "id": "AA01-05",
+   "topic": "AA01",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Computer A runs an O(n²) algorithm 100 times faster than computer B runs an O(n log n) algorithm per step. For very large n, which finishes first?",
+   "o": [
+    "Computer B, because growth rate dominates constant factors",
+    "Computer A always",
+    "Neither finishes",
+    "They tie"
+   ],
+   "a": "A",
+   "why": "n² eventually outgrows 100 · n log n."
+  },
+  {
+   "id": "AA01-06",
+   "topic": "AA01",
+   "d": 2,
+   "skill": "understand",
+   "q": "In the RAM model of computation, a basic operation such as an addition costs:",
+   "o": [
+    "One unit of time",
+    "log n units",
+    "Zero",
+    "Depends on n"
+   ],
+   "a": "A",
+   "why": "Simple operations are constant time."
+  },
+  {
+   "id": "AA01-07",
+   "topic": "AA01",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Trial division tests divisors up to √N to check if N is prime. Why is this NOT a polynomial-time algorithm in the input size?",
+   "o": [
+    "It needs recursion",
+    "√N = 2^(b/2) for a b-bit number, which is exponential in b",
+    "It uses division",
+    "It is incorrect"
+   ],
+   "a": "B",
+   "why": "Input size is the bit length b."
+  },
+  {
+   "id": "AA01-08",
+   "topic": "AA01",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A student proves an algorithm correct by testing it on 50 random inputs. What is the problem?",
+   "o": [
+    "50 is too many",
+    "Random inputs are illegal",
+    "Tests can show bugs but cannot prove correctness for all inputs",
+    "Testing is never useful"
+   ],
+   "a": "C",
+   "why": "A proof (e.g. loop invariant) is needed."
+  },
+  {
+   "id": "AA02-01",
+   "topic": "AA02",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which notation gives a tight bound (both upper and lower)?",
+   "o": [
+    "Ω (Big-Omega)",
+    "O (Big-O)",
+    "Θ (Big-Theta)",
+    "o (little-o)"
+   ],
+   "a": "C",
+   "why": "Θ means O and Ω together."
+  },
+  {
+   "id": "AA02-02",
+   "topic": "AA02",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which statement is true?",
+   "o": [
+    "2ⁿ = O(n³)",
+    "n² = O(n)",
+    "n = O(n²)",
+    "n log n = O(n)"
+   ],
+   "a": "C",
+   "why": "Big-O is an upper bound; n grows no faster than n²."
+  },
+  {
+   "id": "AA02-03",
+   "topic": "AA02",
+   "d": 2,
+   "skill": "apply",
+   "q": "Which function grows fastest?",
+   "o": [
+    "n!",
+    "n² log n",
+    "2ⁿ",
+    "n³"
+   ],
+   "a": "A",
+   "why": "n! outgrows 2ⁿ, which outgrows any polynomial."
+  },
+  {
+   "id": "AA02-04",
+   "topic": "AA02",
+   "d": 2,
+   "skill": "apply",
+   "q": "What is lim (n→∞) of (5n² + 3n) / n², and what does it show?",
+   "o": [
+    "5, so 5n² + 3n = Θ(n²)",
+    "3, so Θ(n)",
+    "0, so o(n²)",
+    "∞, so ω(n²)"
+   ],
+   "a": "A",
+   "why": "A positive constant limit means Θ."
+  },
+  {
+   "id": "AA02-05",
+   "topic": "AA02",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Is log₂ n = Θ(log₁₀ n)?",
+   "o": [
+    "No, base 2 grows faster",
+    "No, base 10 grows faster",
+    "Yes, because they differ only by a constant factor",
+    "Only for small n"
+   ],
+   "a": "C",
+   "why": "log₂ n = log₁₀ n / log₁₀ 2."
+  },
+  {
+   "id": "AA02-06",
+   "topic": "AA02",
+   "d": 2,
+   "skill": "apply",
+   "q": "Which constants prove 4n + 7 = O(n)?",
+   "o": [
+    "No constants exist",
+    "c = 5, n₀ = 7",
+    "c = 1, n₀ = 1",
+    "c = 4, n₀ = 1"
+   ],
+   "a": "B",
+   "why": "4n + 7 ≤ 5n when n ≥ 7."
+  },
+  {
+   "id": "AA02-07",
+   "topic": "AA02",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Is 3ⁿ = O(2ⁿ)?",
+   "o": [
+    "Yes, exponentials are all the same",
+    "No, because (3/2)ⁿ grows without bound",
+    "Yes, with c = 3",
+    "Only for n < 10"
+   ],
+   "a": "B",
+   "why": "No constant c can bound 3ⁿ / 2ⁿ."
+  },
+  {
+   "id": "AA02-08",
+   "topic": "AA02",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "f(n) = n log n and g(n) = n^1.5. Which is correct?",
+   "o": [
+    "g = O(f)",
+    "f = Θ(g)",
+    "f = o(g)",
+    "f = ω(g)"
+   ],
+   "a": "C",
+   "why": "log n grows slower than any positive power of n, such as n^0.5."
+  },
+  {
+   "id": "AA03-01",
+   "topic": "AA03",
+   "d": 1,
+   "skill": "apply",
+   "q": "What is the solution of T(n) = 2T(n/2) + n?",
+   "o": [
+    "Θ(log n)",
+    "Θ(n²)",
+    "Θ(n)",
+    "Θ(n log n)"
+   ],
+   "a": "D",
+   "why": "Case 2 of the Master theorem."
+  },
+  {
+   "id": "AA03-02",
+   "topic": "AA03",
+   "d": 1,
+   "skill": "apply",
+   "q": "What is the solution of T(n) = T(n/2) + 1?",
+   "o": [
+    "Θ(log n)",
+    "Θ(n)",
+    "Θ(n log n)",
+    "Θ(1)"
+   ],
+   "a": "A",
+   "why": "Binary search's recurrence."
+  },
+  {
+   "id": "AA03-03",
+   "topic": "AA03",
+   "d": 2,
+   "skill": "apply",
+   "q": "Solve T(n) = 4T(n/2) + n.",
+   "o": [
+    "Θ(n²)",
+    "Θ(n³)",
+    "Θ(n)",
+    "Θ(n log n)"
+   ],
+   "a": "A",
+   "why": "n^(log₂4) = n²; f = n is smaller → case 1 → Θ(n²)."
+  },
+  {
+   "id": "AA03-04",
+   "topic": "AA03",
+   "d": 2,
+   "skill": "apply",
+   "q": "Solve T(n) = 3T(n/3) + n².",
+   "o": [
+    "Θ(n²)",
+    "Θ(n)",
+    "Θ(n log n)",
+    "Θ(n² log n)"
+   ],
+   "a": "A",
+   "why": "n^(log₃3) = n; f = n² is larger and regular → case 3 → Θ(n²)."
+  },
+  {
+   "id": "AA03-05",
+   "topic": "AA03",
+   "d": 2,
+   "skill": "apply",
+   "q": "Solve T(n) = T(n − 1) + n with T(1) = 1.",
+   "o": [
+    "Θ(n²)",
+    "Θ(n log n)",
+    "Θ(n)",
+    "Θ(2ⁿ)"
+   ],
+   "a": "A",
+   "why": "Sum 1 + 2 + … + n = n(n + 1)/2."
+  },
+  {
+   "id": "AA03-06",
+   "topic": "AA03",
+   "d": 2,
+   "skill": "apply",
+   "q": "Solve T(n) = 9T(n/3) + n².",
+   "o": [
+    "Θ(n²)",
+    "Θ(n³)",
+    "Θ(n)",
+    "Θ(n² log n)"
+   ],
+   "a": "D",
+   "why": "n^(log₃9) = n² equals f → case 2."
+  },
+  {
+   "id": "AA03-07",
+   "topic": "AA03",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Why can't the Master theorem solve T(n) = 2T(n/2) + n / log n?",
+   "o": [
+    "f(n) is smaller than n but not polynomially smaller, so it falls in a gap between cases",
+    "b must be 3",
+    "It has no base case",
+    "a is too small"
+   ],
+   "a": "A",
+   "why": "n / log n is not O(n^(1−ε)) for any ε > 0."
+  },
+  {
+   "id": "AA03-08",
+   "topic": "AA03",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Strassen's matrix multiplication has T(n) = 7T(n/2) + Θ(n²). Why is it faster than the naive 8T(n/2) + Θ(n²) version?",
+   "o": [
+    "It uses less memory",
+    "Θ(n^log₂7) ≈ Θ(n^2.81) grows slower than Θ(n³)",
+    "It has no recursion",
+    "It avoids additions"
+   ],
+   "a": "B",
+   "why": "One fewer recursive multiplication lowers the exponent."
+  },
+  {
+   "id": "AA04-01",
+   "topic": "AA04",
+   "d": 1,
+   "skill": "understand",
+   "q": "How many subsets does exhaustive search check for the 0/1 knapsack with n items?",
+   "o": [
+    "2ⁿ",
+    "n!",
+    "n²",
+    "n log n"
+   ],
+   "a": "A",
+   "why": "Each item is in or out."
+  },
+  {
+   "id": "AA04-02",
+   "topic": "AA04",
+   "d": 1,
+   "skill": "understand",
+   "q": "What is the running time of the brute-force closest-pair algorithm on n points?",
+   "o": [
+    "Θ(n log n)",
+    "Θ(2ⁿ)",
+    "Θ(n)",
+    "Θ(n²)"
+   ],
+   "a": "D",
+   "why": "It checks all n(n − 1)/2 pairs."
+  },
+  {
+   "id": "AA04-03",
+   "topic": "AA04",
+   "d": 2,
+   "skill": "apply",
+   "q": "How many distinct tours does brute-force TSP check for 5 cities (fixed start, direction ignored)?",
+   "o": [
+    "12",
+    "24",
+    "120",
+    "5"
+   ],
+   "a": "A",
+   "why": "(5 − 1)! / 2 = 24 / 2 = 12."
+  },
+  {
+   "id": "AA04-04",
+   "topic": "AA04",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which technique abandons a partial solution as soon as it cannot lead to a valid one?",
+   "o": [
+    "Memoisation",
+    "Greedy",
+    "Backtracking",
+    "Divide and conquer"
+   ],
+   "a": "C",
+   "why": "It prunes the state-space tree."
+  },
+  {
+   "id": "AA04-05",
+   "topic": "AA04",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why is brute force often used to test a new fast algorithm?",
+   "o": [
+    "It uses no memory",
+    "It is a simple, clearly correct baseline to compare outputs on small inputs",
+    "It is always fastest",
+    "It needs no input"
+   ],
+   "a": "B",
+   "why": "Matching results builds confidence in the fast version."
+  },
+  {
+   "id": "AA04-06",
+   "topic": "AA04",
+   "d": 2,
+   "skill": "understand",
+   "q": "Branch and bound differs from plain backtracking because it:",
+   "o": [
+    "Never prunes",
+    "Only works on sorting",
+    "Is greedy",
+    "Uses bounds on the best achievable value to prune optimisation searches"
+   ],
+   "a": "D",
+   "why": "Subtrees that cannot beat the best known solution are cut."
+  },
+  {
+   "id": "AA04-07",
+   "topic": "AA04",
+   "d": 3,
+   "skill": "apply",
+   "q": "Naive string matching searches a pattern of length m in a text of length n. What is the worst-case number of character comparisons, roughly?",
+   "o": [
+    "O(m)",
+    "O(n·m)",
+    "O(log n)",
+    "O(n + m)"
+   ],
+   "a": "B",
+   "why": "Up to m comparisons at each of about n − m + 1 positions."
+  },
+  {
+   "id": "AA04-08",
+   "topic": "AA04",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "An exact TSP solution is needed for 8 delivery stops. Is brute force reasonable?",
+   "o": [
+    "Yes: (8 − 1)!/2 = 2,520 tours is easy to check",
+    "Only with a GPU farm",
+    "No, TSP has no solution",
+    "No, 8 is far too many"
+   ],
+   "a": "A",
+   "why": "Factorial growth only becomes impossible for larger n."
+  },
+  {
+   "id": "AA05-01",
+   "topic": "AA05",
+   "d": 1,
+   "skill": "understand",
+   "q": "What is the worst-case time of merge sort?",
+   "o": [
+    "Θ(n log n)",
+    "Θ(log n)",
+    "Θ(n)",
+    "Θ(n²)"
+   ],
+   "a": "A",
+   "why": "Its split is always balanced."
+  },
+  {
+   "id": "AA05-02",
+   "topic": "AA05",
+   "d": 1,
+   "skill": "understand",
+   "q": "Where does quick sort do most of its work?",
+   "o": [
+    "In combining",
+    "In partitioning around the pivot",
+    "In the base case",
+    "In copying arrays"
+   ],
+   "a": "B",
+   "why": "The combine step is trivial."
+  },
+  {
+   "id": "AA05-03",
+   "topic": "AA05",
+   "d": 2,
+   "skill": "apply",
+   "q": "Partition [5, 3, 8, 1, 9, 2] with pivot 5 (smaller left, larger right). Which elements end on the left of 5?",
+   "o": [
+    "3, 1, 2",
+    "1, 2",
+    "3, 8",
+    "8, 9"
+   ],
+   "a": "A",
+   "why": "Elements smaller than 5: 3, 1, 2."
+  },
+  {
+   "id": "AA05-04",
+   "topic": "AA05",
+   "d": 2,
+   "skill": "understand",
+   "q": "What is the lower bound on comparisons for any comparison-based sorting algorithm in the worst case?",
+   "o": [
+    "Ω(log n)",
+    "Ω(n)",
+    "Ω(n log n)",
+    "Ω(n²)"
+   ],
+   "a": "C",
+   "why": "A decision tree with n! leaves has height at least log₂ n!."
+  },
+  {
+   "id": "AA05-05",
+   "topic": "AA05",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Which pivot strategy makes quick sort's worst case very unlikely on any input?",
+   "o": [
+    "Always the smallest element",
+    "Choosing a random pivot",
+    "Always the last element",
+    "Always the first element"
+   ],
+   "a": "B",
+   "why": "Randomisation gives expected Θ(n log n)."
+  },
+  {
+   "id": "AA05-06",
+   "topic": "AA05",
+   "d": 2,
+   "skill": "apply",
+   "q": "How many levels of recursion does merge sort have for n = 64 elements?",
+   "o": [
+    "6",
+    "32",
+    "8",
+    "64"
+   ],
+   "a": "A",
+   "why": "log₂ 64 = 6 levels of halving."
+  },
+  {
+   "id": "AA05-07",
+   "topic": "AA05",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Karatsuba multiplies two n-digit numbers with 3 half-size multiplications instead of 4. What is its complexity?",
+   "o": [
+    "Θ(n log n)",
+    "Θ(n³)",
+    "Θ(n^log₂3) ≈ Θ(n^1.585)",
+    "Θ(n²)"
+   ],
+   "a": "C",
+   "why": "T(n) = 3T(n/2) + Θ(n)."
+  },
+  {
+   "id": "AA05-08",
+   "topic": "AA05",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "You must sort linked-list records stably with a guaranteed O(n log n) worst case. Best choice?",
+   "o": [
+    "Heap sort",
+    "Bubble sort",
+    "Merge sort",
+    "Quick sort"
+   ],
+   "a": "C",
+   "why": "Merge sort is stable, guaranteed and works well on linked lists."
+  },
+  {
+   "id": "AA06-01",
+   "topic": "AA06",
+   "d": 1,
+   "skill": "understand",
+   "q": "For activity selection, which greedy rule gives an optimal schedule?",
+   "o": [
+    "Pick the one that starts earliest",
+    "Pick at random",
+    "Pick the activity that finishes earliest",
+    "Pick the longest activity"
+   ],
+   "a": "C",
+   "why": "Finishing early leaves the most room for others."
+  },
+  {
+   "id": "AA06-02",
+   "topic": "AA06",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which problem is solved optimally by greedy selection on value/weight ratio?",
+   "o": [
+    "Travelling salesperson",
+    "Fractional knapsack",
+    "Longest path",
+    "0/1 knapsack"
+   ],
+   "a": "B",
+   "why": "Items can be split, so the best ratio first is optimal."
+  },
+  {
+   "id": "AA06-03",
+   "topic": "AA06",
+   "d": 2,
+   "skill": "apply",
+   "q": "Using coins {1, 3, 4}, greedy makes 6 as 4 + 1 + 1. What is the optimal number of coins?",
+   "o": [
+    "1",
+    "4",
+    "2",
+    "3"
+   ],
+   "a": "C",
+   "why": "3 + 3 uses only two coins: greedy fails here."
+  },
+  {
+   "id": "AA06-04",
+   "topic": "AA06",
+   "d": 2,
+   "skill": "understand",
+   "q": "Kruskal's algorithm adds edges in which order?",
+   "o": [
+    "Largest weight first",
+    "Breadth-first order",
+    "Increasing weight, skipping edges that form a cycle",
+    "Random order"
+   ],
+   "a": "C",
+   "why": "Union–find detects cycles."
+  },
+  {
+   "id": "AA06-05",
+   "topic": "AA06",
+   "d": 2,
+   "skill": "apply",
+   "q": "Fractional knapsack: capacity 10, items (value 30, weight 5) and (value 40, weight 10). What is the maximum value?",
+   "o": [
+    "50",
+    "70",
+    "30",
+    "40"
+   ],
+   "a": "A",
+   "why": "Ratios 6 and 4: take all of item 1 (30), then half of item 2 (20)."
+  },
+  {
+   "id": "AA06-06",
+   "topic": "AA06",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Huffman coding builds an optimal prefix code by repeatedly:",
+   "o": [
+    "Merging the two least frequent symbols",
+    "Giving every symbol the same length",
+    "Sorting symbols alphabetically",
+    "Merging the two most frequent symbols"
+   ],
+   "a": "A",
+   "why": "Rare symbols end up deepest, with the longest codes."
+  },
+  {
+   "id": "AA06-07",
+   "topic": "AA06",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Why does Dijkstra's algorithm fail with negative edge weights?",
+   "o": [
+    "Once a vertex is finalised it is never updated, but a later negative edge could give a shorter path",
+    "It cannot store weights",
+    "It only works on trees",
+    "It needs a complete graph"
+   ],
+   "a": "A",
+   "why": "The greedy finalisation assumption breaks; use Bellman–Ford."
+  },
+  {
+   "id": "AA06-08",
+   "topic": "AA06",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Symbols with frequencies A 45, B 13, C 12, D 16, E 9, F 5 are Huffman coded. Which symbol gets the shortest code?",
+   "o": [
+    "F",
+    "A",
+    "E",
+    "C"
+   ],
+   "a": "B",
+   "why": "The most frequent symbol is merged last and stays nearest the root."
+  },
+  {
+   "id": "AA07-01",
+   "topic": "AA07",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which two properties suggest dynamic programming?",
+   "o": [
+    "Independent subproblems only",
+    "Greedy choice and no recursion",
+    "Overlapping subproblems and optimal substructure",
+    "Sorted input and unique keys"
+   ],
+   "a": "C",
+   "why": "Reusing stored answers saves time."
+  },
+  {
+   "id": "AA07-02",
+   "topic": "AA07",
+   "d": 1,
+   "skill": "understand",
+   "q": "Storing results of recursive calls so they are not recomputed is called:",
+   "o": [
+    "Memoisation",
+    "Partitioning",
+    "Backtracking",
+    "Hashing"
+   ],
+   "a": "A",
+   "why": "Top-down DP."
+  },
+  {
+   "id": "AA07-03",
+   "topic": "AA07",
+   "d": 2,
+   "skill": "apply",
+   "q": "What is the length of the LCS of 'ABCD' and 'ACBD'?",
+   "o": [
+    "3",
+    "2",
+    "1",
+    "4"
+   ],
+   "a": "A",
+   "why": "For example 'ABD' or 'ACD'."
+  },
+  {
+   "id": "AA07-04",
+   "topic": "AA07",
+   "d": 2,
+   "skill": "apply",
+   "q": "What is the time complexity of the standard DP for 0/1 knapsack with n items and capacity W?",
+   "o": [
+    "Θ(n log n)",
+    "Θ(n²)",
+    "Θ(2ⁿ)",
+    "Θ(nW)"
+   ],
+   "a": "D",
+   "why": "The table has (n + 1) × (W + 1) cells."
+  },
+  {
+   "id": "AA07-05",
+   "topic": "AA07",
+   "d": 2,
+   "skill": "analyze",
+   "q": "How does dynamic programming differ from divide and conquer?",
+   "o": [
+    "D&C stores all results",
+    "They are identical",
+    "DP never uses recursion",
+    "DP subproblems overlap and are solved once; D&C subproblems are independent"
+   ],
+   "a": "D",
+   "why": "Overlap is what makes storing answers worthwhile."
+  },
+  {
+   "id": "AA07-06",
+   "topic": "AA07",
+   "d": 2,
+   "skill": "apply",
+   "q": "Using DP, what is the minimum number of coins to make 11 with coins {1, 5, 6}?",
+   "o": [
+    "5",
+    "2",
+    "3",
+    "4"
+   ],
+   "a": "B",
+   "why": "5 + 6 = 11."
+  },
+  {
+   "id": "AA07-07",
+   "topic": "AA07",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Why is the knapsack DP called pseudo-polynomial?",
+   "o": [
+    "Its time depends on the numeric value W, which is exponential in W's bit length",
+    "It is polynomial in n only",
+    "It uses floating point",
+    "It is not correct"
+   ],
+   "a": "A",
+   "why": "Doubling the bits of W squares its value."
+  },
+  {
+   "id": "AA07-08",
+   "topic": "AA07",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Which algorithm computes shortest paths between all pairs of vertices with dynamic programming?",
+   "o": [
+    "Kruskal",
+    "Floyd–Warshall",
+    "Dijkstra once",
+    "Prim"
+   ],
+   "a": "B",
+   "why": "dist[i][j] improved through each intermediate vertex k."
+  },
+  {
+   "id": "AA08-01",
+   "topic": "AA08",
+   "d": 1,
+   "skill": "understand",
+   "q": "What is the cost of extracting the minimum from a binary min-heap?",
+   "o": [
+    "O(n)",
+    "O(log n)",
+    "O(n log n)",
+    "O(1)"
+   ],
+   "a": "B",
+   "why": "Move the last element to the root and sift down."
+  },
+  {
+   "id": "AA08-02",
+   "topic": "AA08",
+   "d": 1,
+   "skill": "understand",
+   "q": "Average-case search time in a well-designed hash table is:",
+   "o": [
+    "O(log n)",
+    "O(1)",
+    "O(n²)",
+    "O(n)"
+   ],
+   "a": "B",
+   "why": "Keys map almost directly to slots."
+  },
+  {
+   "id": "AA08-03",
+   "topic": "AA08",
+   "d": 2,
+   "skill": "apply",
+   "q": "What is the time to build a binary heap from n unordered items with bottom-up heapify?",
+   "o": [
+    "O(n)",
+    "O(log n)",
+    "O(n²)",
+    "O(n log n)"
+   ],
+   "a": "A",
+   "why": "The sum of sift-down heights is linear."
+  },
+  {
+   "id": "AA08-04",
+   "topic": "AA08",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which structure supports sorted traversal and O(log n) search, insert and delete in the worst case?",
+   "o": [
+    "Unsorted array",
+    "Binary heap",
+    "Hash table",
+    "Red-black tree"
+   ],
+   "a": "D",
+   "why": "Balanced BSTs keep order and height O(log n)."
+  },
+  {
+   "id": "AA08-05",
+   "topic": "AA08",
+   "d": 2,
+   "skill": "analyze",
+   "q": "A dynamic array doubles its size when full. What is the amortised cost of each append?",
+   "o": [
+    "O(n²)",
+    "O(1)",
+    "O(n)",
+    "O(log n)"
+   ],
+   "a": "B",
+   "why": "Rare expensive copies are spread over many cheap appends."
+  },
+  {
+   "id": "AA08-06",
+   "topic": "AA08",
+   "d": 2,
+   "skill": "understand",
+   "q": "Kruskal's algorithm uses which structure to detect cycles efficiently?",
+   "o": [
+    "Hash table only",
+    "Union–find (disjoint sets)",
+    "Trie",
+    "Stack"
+   ],
+   "a": "B",
+   "why": "Find checks if two vertices are already connected."
+  },
+  {
+   "id": "AA08-07",
+   "topic": "AA08",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Dijkstra's algorithm with a binary heap runs in O((V + E) log V). Which heap operation dominates?",
+   "o": [
+    "Heap sort",
+    "Decrease-key / insert and extract-min operations, each O(log V)",
+    "Find-min",
+    "Build-heap"
+   ],
+   "a": "B",
+   "why": "Up to E decrease-keys and V extract-mins."
+  },
+  {
+   "id": "AA08-08",
+   "topic": "AA08",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A spell checker needs fast membership tests on 1 million words and no ordering. Best structure?",
+   "o": [
+    "Hash table (or hash set)",
+    "Binary heap",
+    "Unbalanced BST with sorted insertions",
+    "Sorted linked list"
+   ],
+   "a": "A",
+   "why": "Average O(1) lookups; ordering is not needed."
+  },
+  {
+   "id": "AA09-01",
+   "topic": "AA09",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which algorithm handles negative edge weights and detects negative cycles?",
+   "o": [
+    "Prim",
+    "BFS",
+    "Dijkstra",
+    "Bellman–Ford"
+   ],
+   "a": "D",
+   "why": "It relaxes all edges V − 1 times, then checks once more."
+  },
+  {
+   "id": "AA09-02",
+   "topic": "AA09",
+   "d": 1,
+   "skill": "understand",
+   "q": "An MST of a connected graph with V vertices has how many edges?",
+   "o": [
+    "V",
+    "2V",
+    "E",
+    "V − 1"
+   ],
+   "a": "D",
+   "why": "A spanning tree on V vertices has V − 1 edges."
+  },
+  {
+   "id": "AA09-03",
+   "topic": "AA09",
+   "d": 2,
+   "skill": "apply",
+   "q": "Edges: A–B 4, A–C 1, B–C 2, B–D 5, C–D 8. What is the total weight of the minimum spanning tree?",
+   "o": [
+    "7",
+    "11",
+    "15",
+    "8"
+   ],
+   "a": "D",
+   "why": "Kruskal: A–C 1, B–C 2, B–D 5 (A–B 4 makes a cycle) = 8."
+  },
+  {
+   "id": "AA09-04",
+   "topic": "AA09",
+   "d": 2,
+   "skill": "understand",
+   "q": "What is the time complexity of Floyd–Warshall?",
+   "o": [
+    "O(VE)",
+    "Θ(V³)",
+    "O(V + E)",
+    "O(E log V)"
+   ],
+   "a": "B",
+   "why": "Three nested loops over vertices."
+  },
+  {
+   "id": "AA09-05",
+   "topic": "AA09",
+   "d": 2,
+   "skill": "apply",
+   "q": "In Dijkstra, d[u] = 7 and edge u→v has weight 3, while d[v] = 12. What happens on relaxation?",
+   "o": [
+    "d[u] becomes 4",
+    "d[v] becomes 3",
+    "d[v] becomes 10",
+    "d[v] stays 12"
+   ],
+   "a": "C",
+   "why": "7 + 3 = 10 < 12, so update."
+  },
+  {
+   "id": "AA09-06",
+   "topic": "AA09",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Which algorithm gives the fewest-edges path in an unweighted graph in linear time?",
+   "o": [
+    "Floyd–Warshall",
+    "Prim",
+    "Bellman–Ford",
+    "BFS"
+   ],
+   "a": "D",
+   "why": "BFS explores by levels."
+  },
+  {
+   "id": "AA09-07",
+   "topic": "AA09",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Courses and prerequisites form a graph. Kahn's algorithm leaves some vertices with non-zero in-degree. What does this show?",
+   "o": [
+    "BFS is needed instead",
+    "There is a cycle, so no valid course order exists",
+    "There are no prerequisites",
+    "The graph is a tree"
+   ],
+   "a": "B",
+   "why": "Topological order exists only for DAGs."
+  },
+  {
+   "id": "AA09-08",
+   "topic": "AA09",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A road network has non-negative travel times and one source. Which algorithm is most efficient for shortest paths?",
+   "o": [
+    "Dijkstra with a priority queue",
+    "Bellman–Ford",
+    "Floyd–Warshall",
+    "Kruskal"
+   ],
+   "a": "A",
+   "why": "Non-negative weights allow Dijkstra's greedy approach."
+  },
+  {
+   "id": "AA10-01",
+   "topic": "AA10",
+   "d": 1,
+   "skill": "understand",
+   "q": "What is the worst-case time of KMP for text length n and pattern length m?",
+   "o": [
+    "O(n + m)",
+    "O(n²)",
+    "O(m log n)",
+    "O(nm)"
+   ],
+   "a": "A",
+   "why": "Linear preprocessing plus linear matching."
+  },
+  {
+   "id": "AA10-02",
+   "topic": "AA10",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which string-matching algorithm uses a rolling hash?",
+   "o": [
+    "Boyer–Moore",
+    "KMP",
+    "Rabin–Karp",
+    "Naive"
+   ],
+   "a": "C",
+   "why": "The window hash is updated in constant time."
+  },
+  {
+   "id": "AA10-03",
+   "topic": "AA10",
+   "d": 2,
+   "skill": "apply",
+   "q": "What is the LPS (prefix function) table for 'AABAA'?",
+   "o": [
+    "[0, 1, 2, 0, 1]",
+    "[0, 1, 0, 1, 2]",
+    "[0, 0, 0, 1, 2]",
+    "[0, 0, 1, 2, 3]"
+   ],
+   "a": "B",
+   "why": "A:0, AA:1, AAB:0, AABA:1, AABAA:2."
+  },
+  {
+   "id": "AA10-04",
+   "topic": "AA10",
+   "d": 2,
+   "skill": "understand",
+   "q": "In Rabin–Karp, a window's hash equals the pattern's hash but the characters differ. This is a:",
+   "o": [
+    "True match",
+    "Spurious hit",
+    "Collision in KMP",
+    "Prefix"
+   ],
+   "a": "B",
+   "why": "Characters must be checked to confirm."
+  },
+  {
+   "id": "AA10-05",
+   "topic": "AA10",
+   "d": 2,
+   "skill": "apply",
+   "q": "How many shifts does the naive algorithm try for text length 10 and pattern length 3?",
+   "o": [
+    "7",
+    "30",
+    "10",
+    "8"
+   ],
+   "a": "D",
+   "why": "n − m + 1 = 8."
+  },
+  {
+   "id": "AA10-06",
+   "topic": "AA10",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why does KMP never need to move backwards in the text?",
+   "o": [
+    "It uses hashing",
+    "It compares from right to left",
+    "The prefix function tells how much of the pattern already matches after a mismatch",
+    "The text is sorted"
+   ],
+   "a": "C",
+   "why": "Matched characters are reused through the LPS table."
+  },
+  {
+   "id": "AA10-07",
+   "topic": "AA10",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Which algorithm often skips large parts of the text by comparing the pattern from right to left?",
+   "o": [
+    "Boyer–Moore",
+    "Naive",
+    "Rabin–Karp",
+    "Floyd–Warshall"
+   ],
+   "a": "A",
+   "why": "Bad-character and good-suffix rules allow big shifts."
+  },
+  {
+   "id": "AA10-08",
+   "topic": "AA10",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A plagiarism checker must find any of thousands of 50-character passages in many documents. Which idea scales well?",
+   "o": [
+    "Naive matching for each passage",
+    "Rabin–Karp-style hashing of all windows compared against a set of passage hashes",
+    "Sorting the documents",
+    "Binary search on characters"
+   ],
+   "a": "B",
+   "why": "Rolling hashes let many patterns be checked at once."
+  },
+  {
+   "id": "AA11-01",
+   "topic": "AA11",
+   "d": 1,
+   "skill": "understand",
+   "q": "What does NP stand for?",
+   "o": [
+    "Network problem",
+    "Nondeterministic polynomial time",
+    "Non-polynomial",
+    "No proof"
+   ],
+   "a": "B",
+   "why": "Solutions can be verified in polynomial time."
+  },
+  {
+   "id": "AA11-02",
+   "topic": "AA11",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which problem was the first proven NP-complete (Cook–Levin theorem)?",
+   "o": [
+    "Boolean satisfiability (SAT)",
+    "Matrix multiplication",
+    "Sorting",
+    "Shortest path"
+   ],
+   "a": "A",
+   "why": "SAT is the starting point for many reductions."
+  },
+  {
+   "id": "AA11-03",
+   "topic": "AA11",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which problem is in P?",
+   "o": [
+    "3-SAT",
+    "Hamiltonian cycle",
+    "Single-source shortest paths with non-negative weights",
+    "Vertex cover"
+   ],
+   "a": "C",
+   "why": "Dijkstra solves it in polynomial time."
+  },
+  {
+   "id": "AA11-04",
+   "topic": "AA11",
+   "d": 2,
+   "skill": "analyze",
+   "q": "To prove problem X is NP-complete, which reduction is needed (besides X ∈ NP)?",
+   "o": [
+    "X ≤p sorting",
+    "X ≤p some problem in P",
+    "A known NP-complete problem ≤p X",
+    "No reduction is needed"
+   ],
+   "a": "C",
+   "why": "This shows X is at least as hard as a known hard problem."
+  },
+  {
+   "id": "AA11-05",
+   "topic": "AA11",
+   "d": 2,
+   "skill": "understand",
+   "q": "Why is the halting problem NP-hard but not NP-complete?",
+   "o": [
+    "It is in P",
+    "It is easy to verify",
+    "It has no reductions",
+    "It is undecidable, so it is not in NP"
+   ],
+   "a": "D",
+   "why": "NP-complete problems must be in NP."
+  },
+  {
+   "id": "AA11-06",
+   "topic": "AA11",
+   "d": 2,
+   "skill": "analyze",
+   "q": "If someone found a polynomial-time algorithm for one NP-complete problem, what would follow?",
+   "o": [
+    "P = NP, since every NP problem reduces to it",
+    "NP would become empty",
+    "Only that problem gets easier",
+    "Nothing"
+   ],
+   "a": "A",
+   "why": "Polynomial reductions transfer the algorithm."
+  },
+  {
+   "id": "AA11-07",
+   "topic": "AA11",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Problem A reduces to B in polynomial time (A ≤p B) and B is in P. What can we conclude about A?",
+   "o": [
+    "Nothing",
+    "A is NP-complete",
+    "A is undecidable",
+    "A is in P"
+   ],
+   "a": "D",
+   "why": "Solve A by transforming it and running B's algorithm."
+  },
+  {
+   "id": "AA11-08",
+   "topic": "AA11",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A company must schedule exams with no clashes using the fewest time slots (graph colouring) for 2,000 courses. What is a sensible approach?",
+   "o": [
+    "Wait for an exact polynomial algorithm",
+    "Use heuristics or approximation methods that give good, not guaranteed optimal, schedules",
+    "Give up",
+    "Brute force all colourings"
+   ],
+   "a": "B",
+   "why": "Graph colouring is NP-hard, so practical methods trade optimality for speed."
+  }
+ ]
+}
