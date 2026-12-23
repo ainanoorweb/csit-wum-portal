@@ -1,0 +1,1582 @@
+{
+ "course": "DBA",
+ "notes": {
+  "DBA01": {
+   "oneLine": "A **database administrator (DBA)** keeps databases available, secure, fast and recoverable. The job starts with understanding the **DBMS architecture** (instance vs database, memory and background processes) and **installing and configuring** the server.",
+   "points": [
+    "DBA duties: installation and upgrades, configuration, **security** and user management, **backup and recovery**, performance **monitoring and tuning**, capacity planning, high availability, data migration, documentation.",
+    "**Instance** = memory structures + background processes; **database** = the data files on disk. (Oracle: SGA, PGA; PostgreSQL: shared buffers, postmaster and worker processes; SQL Server: buffer pool.)",
+    "Key memory: **buffer cache/pool** (cached data pages), log buffer, shared/plan cache, sort/work memory.",
+    "Key files: data files, **transaction (redo/WAL) logs**, control/configuration files, archive logs.",
+    "Installation steps: check hardware and OS requirements, plan storage (separate data, logs, backups), install software, create the instance/cluster, set configuration (memory, connections, ports), secure defaults, enable backups and monitoring.",
+    "Types of DBA: system/production DBA, development/application DBA, cloud DBA (managed services such as RDS, Azure SQL, Supabase).",
+    "**Data dictionary / system catalog**: metadata about tables, users, privileges."
+   ],
+   "table": {
+    "head": [
+     "Concept",
+     "Oracle",
+     "PostgreSQL",
+     "SQL Server"
+    ],
+    "rows": [
+     [
+      "Shared memory cache",
+      "Buffer cache (in SGA)",
+      "shared_buffers",
+      "Buffer pool"
+     ],
+     [
+      "Transaction log",
+      "Redo logs",
+      "WAL",
+      "Transaction log (.ldf)"
+     ],
+     [
+      "Catalog",
+      "Data dictionary",
+      "pg_catalog",
+      "System catalog views"
+     ],
+     [
+      "Main config",
+      "init.ora / spfile",
+      "postgresql.conf",
+      "Server configuration options"
+     ]
+    ]
+   },
+   "trap": "An **instance** (memory + processes) is not the same as the **database** (files on disk); the instance opens and serves the database.",
+   "remember": "A DBA's first duty: make sure data can be recovered.",
+   "mistakes": [
+    "Putting data files, logs and backups on the same disk.",
+    "Leaving default passwords and open network access after installation."
+   ],
+   "summary": [
+    "DBA roles and duties.",
+    "Instance vs database; memory and files.",
+    "Installation and configuration steps."
+   ]
+  },
+  "DBA02": {
+   "oneLine": "**Storage structures** decide how a DBMS lays data on disk: **tablespaces** and **data files** hold **segments**, built from **extents** of **blocks/pages**. Rows live in pages, with logs supporting recovery.",
+   "points": [
+    "Logical hierarchy (Oracle terms): **tablespace → segment → extent → block**. PostgreSQL: tablespaces/directories, relation files of **8 KB pages**; SQL Server: filegroups, files, **extents (8 pages of 8 KB)**.",
+    "**Block/page** = smallest unit of I/O; holds a header, row directory and rows.",
+    "**Heap** tables store rows in no particular order; **clustered/index-organised** tables store rows in key order.",
+    "**Row chaining/migration** and **fragmentation** waste space and slow reads; fix with reorganisation (VACUUM FULL, REBUILD, shrink).",
+    "**PostgreSQL MVCC**: updates create new row versions; **VACUUM** reclaims dead tuples; autovacuum runs it automatically.",
+    "Separate tablespaces for data, indexes, temporary data and undo help management and performance.",
+    "Space monitoring: table and index sizes, growth trends, free space alerts; plan capacity before disks fill."
+   ],
+   "code": {
+    "lang": "sql",
+    "source": "-- PostgreSQL: biggest tables including indexes\nSELECT relname, pg_size_pretty(pg_total_relation_size(relid)) AS total\nFROM pg_catalog.pg_statio_user_tables\nORDER BY pg_total_relation_size(relid) DESC\nLIMIT 5;\n\n-- dead row versions waiting for VACUUM\nSELECT relname, n_dead_tup FROM pg_stat_user_tables ORDER BY n_dead_tup DESC LIMIT 5;",
+    "title": "Watching space in PostgreSQL"
+   },
+   "table": {
+    "head": [
+     "Level",
+     "Meaning"
+    ],
+    "rows": [
+     [
+      "Tablespace",
+      "Logical storage area mapped to data files"
+     ],
+     [
+      "Segment",
+      "Space for one object (table, index)"
+     ],
+     [
+      "Extent",
+      "A run of contiguous blocks allocated at once"
+     ],
+     [
+      "Block / page",
+      "Smallest unit read or written (e.g. 8 KB)"
+     ]
+    ]
+   },
+   "trap": "In PostgreSQL, deleting or updating rows does **not** shrink the file immediately; dead tuples remain until **VACUUM** reclaims the space (and VACUUM FULL returns it to the OS).",
+   "remember": "Tablespace > segment > extent > block.",
+   "mistakes": [
+    "Disabling autovacuum on busy PostgreSQL tables.",
+    "Ignoring growth until the disk is full."
+   ],
+   "summary": [
+    "Tablespaces, segments, extents, blocks/pages.",
+    "Heap vs clustered storage; fragmentation.",
+    "MVCC, VACUUM and space monitoring."
+   ]
+  },
+  "DBA03": {
+   "oneLine": "DBAs manage **users, roles and privileges** so each person or application gets **only the access it needs**. Privileges are **system** (do actions like create tables) or **object** (act on a specific table); **roles** group privileges.",
+   "points": [
+    "Create users/logins: `CREATE USER app_reader WITH PASSWORD '…';` (PostgreSQL) / `CREATE USER … IDENTIFIED BY …` (Oracle).",
+    "**Object privileges**: SELECT, INSERT, UPDATE, DELETE, REFERENCES, EXECUTE on specific objects. **System privileges**: CREATE TABLE, CREATE USER, etc.",
+    "**GRANT** gives, **REVOKE** removes. `WITH GRANT OPTION` (object) / `WITH ADMIN OPTION` (system/role) lets the grantee pass it on.",
+    "**Roles**: `CREATE ROLE teacher; GRANT SELECT, UPDATE ON marks TO teacher; GRANT teacher TO t01;` Manage roles, not individual grants.",
+    "**Least privilege**: the application account should not own the schema or be a superuser.",
+    "**Row-level security** policies limit which rows a user sees; **views** expose selected columns.",
+    "Account policies: password complexity, expiry, **lockout after failed logins**, disabling unused accounts, separate admin accounts."
+   ],
+   "code": {
+    "lang": "sql",
+    "source": "CREATE ROLE teacher_role NOLOGIN;\nGRANT SELECT, UPDATE ON marks TO teacher_role;\nCREATE ROLE t01 LOGIN PASSWORD :'pw';   -- password from a variable, not typed in code\nGRANT teacher_role TO t01;\n\n-- row-level security: teachers see only their sections\nALTER TABLE marks ENABLE ROW LEVEL SECURITY;\nCREATE POLICY own_sections ON marks\n  USING (section IN (SELECT section FROM teaches WHERE teacher = current_user));\n\nREVOKE UPDATE ON marks FROM teacher_role;   -- take a privilege away again",
+    "title": "Roles, grants and row-level security"
+   },
+   "table": {
+    "head": [
+     "Privilege type",
+     "Examples",
+     "Pass-on clause"
+    ],
+    "rows": [
+     [
+      "Object",
+      "SELECT, INSERT, UPDATE, DELETE, EXECUTE on an object",
+      "WITH GRANT OPTION"
+     ],
+     [
+      "System",
+      "CREATE TABLE, CREATE USER, ALTER SYSTEM",
+      "WITH ADMIN OPTION"
+     ],
+     [
+      "Role",
+      "A named bundle of privileges",
+      "WITH ADMIN OPTION"
+     ]
+    ]
+   },
+   "trap": "Granting a privilege **WITH GRANT OPTION** lets that user give it to others: hard to control later.",
+   "remember": "Grant to roles, assign roles to users; give the least needed.",
+   "mistakes": [
+    "Letting the application connect as a superuser.",
+    "Granting ALL PRIVILEGES for convenience."
+   ],
+   "summary": [
+    "Users, logins, roles.",
+    "Object vs system privileges; GRANT/REVOKE.",
+    "Least privilege, RLS, account policies."
+   ]
+  },
+  "DBA04": {
+   "oneLine": "**Database security** protects data with **authentication**, **authorisation**, **encryption** and **auditing**. Auditing records who did what and when, so misuse can be detected and investigated.",
+   "points": [
+    "**Authentication**: database passwords, OS/Kerberos/LDAP integration, certificates; enforce strong passwords and lockouts. In PostgreSQL, `pg_hba.conf` controls who can connect from where and how.",
+    "**Network security**: listen only on needed interfaces, firewall the port, require **TLS** for connections.",
+    "**Encryption at rest**: Transparent Data Encryption (TDE), disk encryption; column-level encryption for very sensitive fields; encrypt **backups** too.",
+    "**Auditing**: log logins (successful and failed), privilege changes, DDL, and access to sensitive tables (Oracle Unified Auditing, SQL Server Audit, PostgreSQL pgAudit). Protect audit logs from tampering.",
+    "**Data masking** for test copies; never use real personal data in development.",
+    "**Patch** the DBMS regularly; remove sample schemas and unused features.",
+    "Comply with policies and laws on personal data: collect only what is needed, limit retention."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "# pg_hba.conf  (PostgreSQL: who may connect, from where, how)\n# TYPE   DATABASE  USER        ADDRESS          METHOD\nlocal    all       postgres                     peer\nhostssl  portal    app_user    10.0.1.0/24      scram-sha-256\nhost     all       all         0.0.0.0/0        reject",
+    "title": "Restricting connections in PostgreSQL"
+   },
+   "table": {
+    "head": [
+     "Control",
+     "Protects against"
+    ],
+    "rows": [
+     [
+      "Strong authentication + lockout",
+      "Password guessing"
+     ],
+     [
+      "TLS connections",
+      "Sniffing credentials and data"
+     ],
+     [
+      "Encryption at rest (TDE, disk)",
+      "Stolen disks or backup files"
+     ],
+     [
+      "Auditing",
+      "Undetected misuse, insider threats"
+     ],
+     [
+      "Masking test data",
+      "Leaks from non-production copies"
+     ]
+    ]
+   },
+   "trap": "Encrypting the database files does **not** stop an attacker who logs in with a valid account; you still need access control and auditing.",
+   "remember": "Who can connect, what they can do, what is logged.",
+   "mistakes": [
+    "Copying production personal data into test systems unmasked.",
+    "Leaving audit logs writable by the people being audited."
+   ],
+   "summary": [
+    "Authentication and network restrictions.",
+    "Encryption at rest and in transit.",
+    "Auditing, masking, patching, compliance."
+   ]
+  },
+  "DBA05": {
+   "oneLine": "**Backup and recovery** let a DBA restore data after mistakes, failures or attacks. Plans are driven by **RPO** (how much data may be lost) and **RTO** (how fast to restore). Backups must be **tested** by restoring them.",
+   "points": [
+    "**Logical backups**: SQL statements or dumps (`pg_dump`, `mysqldump`, Oracle Data Pump): portable, slower for large databases.",
+    "**Physical backups**: copies of data files (`pg_basebackup`, RMAN, SQL Server BACKUP DATABASE): faster for large databases.",
+    "**Full**, **incremental** (changes since the last backup of any kind), **differential** (changes since the last **full**).",
+    "**Hot (online)** backups run while the database is in use; **cold (offline)** backups need a shutdown.",
+    "**Point-in-time recovery (PITR)**: restore a base backup, then replay **archived transaction logs (WAL/redo)** up to a chosen moment (e.g. just before a bad DELETE).",
+    "**3-2-1 rule**: 3 copies, on 2 different media, 1 off-site (and ideally one offline/immutable against ransomware).",
+    "Recovery types: crash recovery (automatic, from logs), media recovery (restore files), logical recovery (undo a user mistake).",
+    "**Test restores regularly**; a backup never restored is only a hope."
+   ],
+   "code": {
+    "lang": "bash",
+    "source": "# logical backup and restore of one database (PostgreSQL)\npg_dump -Fc -d portal -f portal_2026-12-23.dump\npg_restore -d portal_restore portal_2026-12-23.dump\n\n# physical base backup for point-in-time recovery (WAL archiving enabled)\npg_basebackup -D /backups/base_2026-12-23 -Ft -z -P",
+    "title": "PostgreSQL backups"
+   },
+   "table": {
+    "head": [
+     "Strategy (weekly full on Sunday)",
+     "Backed up on Wednesday",
+     "Restore needs"
+    ],
+    "rows": [
+     [
+      "Full every day",
+      "Everything",
+      "Wednesday full"
+     ],
+     [
+      "Differential",
+      "All changes since Sunday",
+      "Sunday full + Wednesday differential"
+     ],
+     [
+      "Incremental",
+      "Changes since Tuesday",
+      "Sunday full + Mon + Tue + Wed incrementals"
+     ]
+    ]
+   },
+   "trap": "Restoring from **differentials** needs only the last full + the **last** differential; from **incrementals** it needs the full + **every** incremental since.",
+   "remember": "RPO = data you can lose; RTO = time to get back. Test your restores.",
+   "mistakes": [
+    "Keeping backups only on the same server as the database.",
+    "Never testing a restore."
+   ],
+   "summary": [
+    "Logical vs physical; full, incremental, differential.",
+    "Hot backups and point-in-time recovery.",
+    "3-2-1 rule, RPO/RTO, testing."
+   ]
+  },
+  "DBA06": {
+   "oneLine": "**Monitoring and tuning** keep a database fast: watch **resource use**, **wait events**, **slow queries**, locks and cache hit ratios, then fix the biggest bottleneck first, usually **queries and indexes** before hardware.",
+   "points": [
+    "Metrics: CPU, memory, disk I/O and latency, connections, **buffer cache hit ratio**, transactions per second, replication lag, **locks/blocking** and **deadlocks**, table bloat.",
+    "Tools: PostgreSQL `pg_stat_activity`, `pg_stat_statements`, `pg_locks`; Oracle AWR/ASH; SQL Server DMVs, Query Store; MySQL slow query log and Performance Schema.",
+    "Tuning order (biggest wins first): **application and SQL** → **indexes and schema** → database configuration (memory, connections) → OS → hardware.",
+    "Memory settings: buffer pool/shared_buffers, work_mem/sort memory; too many connections waste memory → use a **connection pooler** (PgBouncer).",
+    "Keep **optimizer statistics** current (ANALYZE / gather stats) so plans stay good.",
+    "Locking problems: long transactions block others; find blockers and keep transactions short.",
+    "Set **baselines** of normal behaviour and **alerts** for anomalies; tune with measurements, one change at a time."
+   ],
+   "code": {
+    "lang": "sql",
+    "source": "-- PostgreSQL: top 5 queries by total time (pg_stat_statements extension)\nSELECT left(query, 60) AS query, calls, round(total_exec_time) AS ms_total,\n       round(mean_exec_time, 1) AS ms_avg\nFROM pg_stat_statements ORDER BY total_exec_time DESC LIMIT 5;\n\n-- sessions waiting on locks and who blocks them\nSELECT pid, pg_blocking_pids(pid) AS blocked_by, state, left(query, 50)\nFROM pg_stat_activity WHERE cardinality(pg_blocking_pids(pid)) > 0;",
+    "title": "Finding slow and blocked queries"
+   },
+   "table": {
+    "head": [
+     "Symptom",
+     "Likely cause",
+     "First action"
+    ],
+    "rows": [
+     [
+      "High disk reads, low cache hit ratio",
+      "Missing indexes or too little memory",
+      "Check plans; add indexes; tune memory"
+     ],
+     [
+      "Many sessions waiting on locks",
+      "Long transactions",
+      "Find blockers; shorten transactions"
+     ],
+     [
+      "CPU at 100%",
+      "Expensive queries, full scans",
+      "Tune the top queries"
+     ],
+     [
+      "Too many connections",
+      "No pooling",
+      "Use a connection pooler"
+     ]
+    ]
+   },
+   "trap": "Buying faster hardware rarely fixes a missing index or a bad query; tune **SQL and indexes first**.",
+   "remember": "Measure, find the top bottleneck, fix it, measure again.",
+   "mistakes": [
+    "Changing many settings at once with no baseline.",
+    "Letting statistics go stale after big data loads."
+   ],
+   "summary": [
+    "What to monitor and with which tools.",
+    "Tuning order: SQL → indexes → config → hardware.",
+    "Statistics, locking, pooling, baselines."
+   ]
+  },
+  "DBA07": {
+   "oneLine": "**Indexes** speed up data retrieval at the cost of storage and slower writes. The **query optimizer** chooses an **execution plan**; DBAs read plans with **EXPLAIN** to fix slow queries.",
+   "points": [
+    "**B-tree** index (default): equality and range queries, sorting. **Hash**: equality only. **Bitmap**: low-cardinality columns in data warehouses. **GIN/GiST** (PostgreSQL): full-text, arrays, JSON, geometric. **Full-text** indexes.",
+    "**Clustered** index: table rows stored in index order (one per table). **Non-clustered/secondary**: separate structure pointing to rows.",
+    "**Composite** index (a, b): useful for queries on a, or a and b (**leftmost prefix rule**), not b alone. **Covering** index includes all columns a query needs (index-only scan).",
+    "Indexes slow INSERT/UPDATE/DELETE and use space: index columns that are searched, joined or sorted often and are selective.",
+    "Index killers: functions on the column (`WHERE upper(name) = 'ALI'` without a function index), leading wildcards (`LIKE '%ali'`), implicit type casts.",
+    "**Cost-based optimizer** uses statistics to estimate costs; plan operations: seq scan, index scan, index-only scan, nested loop, hash join, merge join, sort.",
+    "`EXPLAIN` shows the plan; `EXPLAIN ANALYZE` runs it and shows actual times and row counts."
+   ],
+   "code": {
+    "lang": "sql",
+    "source": "EXPLAIN ANALYZE SELECT * FROM attendance WHERE reg_no = 'S-014';\n-- Seq Scan on attendance  (rows=120) (actual time=0.02..18.4)   Filter: reg_no = 'S-014'\n\nCREATE INDEX idx_att_reg ON attendance (reg_no);\n\nEXPLAIN ANALYZE SELECT * FROM attendance WHERE reg_no = 'S-014';\n-- Index Scan using idx_att_reg on attendance (rows=120) (actual time=0.03..0.21)",
+    "title": "Before and after an index (illustrative plan output)"
+   },
+   "table": {
+    "head": [
+     "Query on index (dept, year)",
+     "Can use the index?"
+    ],
+    "rows": [
+     [
+      "WHERE dept = 'CS'",
+      "Yes (leftmost column)"
+     ],
+     [
+      "WHERE dept = 'CS' AND year = 3",
+      "Yes (both columns)"
+     ],
+     [
+      "WHERE year = 3",
+      "Usually not efficiently (skips the leftmost column)"
+     ],
+     [
+      "WHERE lower(dept) = 'cs'",
+      "No, unless there is an index on lower(dept)"
+     ]
+    ]
+   },
+   "trap": "A composite index on **(a, b)** helps queries filtering on **a** or **a and b**, but generally not on **b alone** (leftmost prefix rule).",
+   "remember": "Index what you search, join and sort on; check with EXPLAIN.",
+   "mistakes": [
+    "Indexing every column (slows writes, wastes space).",
+    "Wrapping indexed columns in functions in WHERE clauses."
+   ],
+   "summary": [
+    "Index types: B-tree, hash, bitmap, GIN/GiST.",
+    "Clustered, composite, covering indexes.",
+    "Optimizer, plans, EXPLAIN."
+   ]
+  },
+  "DBA08": {
+   "oneLine": "**High availability (HA)** keeps the database running despite failures, using **replication**, **failover clustering** and standby servers. Goals are expressed as **uptime percentages** and RTO/RPO.",
+   "points": [
+    "Availability targets: 99.9% ('three nines') ≈ 8.76 hours downtime per year; 99.99% ≈ 52.6 minutes; 99.999% ≈ 5.26 minutes.",
+    "**Replication**: copy changes from a **primary** to **replicas/standbys**. **Synchronous** (commit waits for the replica: no data loss, more latency) vs **asynchronous** (faster, small possible data loss = replication lag).",
+    "**Physical/streaming replication** (PostgreSQL WAL shipping, Oracle Data Guard) vs **logical replication** (row changes; selective tables, cross-version).",
+    "**Read replicas** offload reporting/read queries; they do not replace backups (a bad DELETE replicates too).",
+    "**Failover**: promote a standby when the primary fails (manual or automatic with tools like Patroni, Always On availability groups). Avoid **split brain** (two primaries) with quorum/fencing.",
+    "**Clustering**: shared-storage failover clusters; shared-everything (Oracle RAC) or shared-nothing (sharding, distributed SQL).",
+    "Load balancers/proxies route connections; test failover regularly."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "Downtime allowed per year (365 days = 8,760 hours)\n99%     -> 87.6 hours\n99.9%   -> 8.76 hours\n99.99%  -> 0.876 hours ≈ 52.6 minutes\n99.999% -> ≈ 5.26 minutes",
+    "title": "What the nines mean"
+   },
+   "table": {
+    "head": [
+     "",
+     "Synchronous replication",
+     "Asynchronous replication"
+    ],
+    "rows": [
+     [
+      "Commit waits for replica?",
+      "Yes",
+      "No"
+     ],
+     [
+      "Data loss on primary failure",
+      "None (RPO 0)",
+      "Possible (recent transactions)"
+     ],
+     [
+      "Write latency",
+      "Higher",
+      "Lower"
+     ],
+     [
+      "Distance",
+      "Best for nearby sites",
+      "Works over long distances"
+     ]
+    ]
+   },
+   "trap": "A replica is **not a backup**: an accidental DELETE or corruption is copied to the replica within seconds.",
+   "remember": "Synchronous = no loss, slower writes. Asynchronous = faster, may lose the last few changes.",
+   "mistakes": [
+    "Never testing failover until a real outage.",
+    "Allowing two nodes to act as primary at once (split brain)."
+   ],
+   "summary": [
+    "Availability nines and RTO/RPO.",
+    "Synchronous vs asynchronous, physical vs logical replication.",
+    "Failover, clustering, split brain."
+   ]
+  },
+  "DBA09": {
+   "oneLine": "**Data migration** moves data between systems, versions or platforms, e.g. from spreadsheets to a database, or MySQL to PostgreSQL. It follows **plan → extract → transform → load (ETL) → validate → cut over**, with a **rollback plan**.",
+   "points": [
+    "Types: storage migration, **database/platform migration**, **version upgrade**, application migration, cloud migration.",
+    "**ETL**: Extract from the source, Transform (clean, convert types and formats, map codes, remove duplicates), Load into the target. **ELT**: load first, transform inside the target (common in data warehouses).",
+    "Plan: inventory the data, map source → target schemas, decide **big bang** (one cut-over, downtime) vs **phased/trickle** (run in parallel, sync changes).",
+    "**Data quality**: validate types, ranges, required fields, referential integrity; reject or quarantine bad rows with a report.",
+    "**Validation** after loading: row counts, checksums, totals (e.g. sum of fees), sample comparisons, application tests.",
+    "Tools: native dump/restore, pgloader, AWS DMS, SSIS, Data Pump, custom scripts; for upgrades `pg_upgrade`, in-place vs dump/restore.",
+    "Always take a **backup** first, rehearse on a copy, schedule a downtime window, keep the old system until sign-off.",
+    "Never import real personal data into test systems; validate imports on the server."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "rows = [{\"reg\": \"S-001\", \"cgpa\": \"3.71\"}, {\"reg\": \"S-002\", \"cgpa\": \"4.6\"}, {\"reg\": \"\", \"cgpa\": \"3.1\"}]\ngood, bad = [], []\nfor r in rows:                              # transform + validate before loading\n    try:\n        cg = float(r[\"cgpa\"])\n        if not r[\"reg\"] or not (0 <= cg <= 4): raise ValueError\n        good.append((r[\"reg\"], cg))\n    except ValueError:\n        bad.append(r)\nprint(len(good), \"ok,\", len(bad), \"rejected\")",
+    "output": "1 ok, 2 rejected",
+    "title": "Validating rows before loading"
+   },
+   "table": {
+    "head": [
+     "",
+     "Big bang",
+     "Phased (trickle)"
+    ],
+    "rows": [
+     [
+      "Cut-over",
+      "Once, in a downtime window",
+      "Gradual, systems run in parallel"
+     ],
+     [
+      "Risk",
+      "Higher if something fails",
+      "Lower, but more complex"
+     ],
+     [
+      "Downtime",
+      "Planned outage",
+      "Minimal"
+     ],
+     [
+      "Effort",
+      "Simpler",
+      "Needs change synchronisation"
+     ]
+    ]
+   },
+   "trap": "Matching **row counts** alone does not prove a migration is correct; also compare checksums, totals and samples (values may be truncated or converted wrongly).",
+   "remember": "Backup, rehearse, migrate, validate, then cut over (with a rollback plan).",
+   "mistakes": [
+    "Migrating without a tested rollback plan.",
+    "Silently dropping rows that fail conversion."
+   ],
+   "summary": [
+    "Types of migration; ETL vs ELT.",
+    "Big bang vs phased; data quality.",
+    "Validation, tools, safety steps."
+   ]
+  }
+ },
+ "questions": [
+  {
+   "id": "DBA01-01",
+   "topic": "DBA01",
+   "d": 1,
+   "skill": "understand",
+   "q": "In DBMS terms, what is an instance?",
+   "o": [
+    "A table",
+    "The memory structures and background processes that serve a database",
+    "A backup file",
+    "The data files on disk"
+   ],
+   "a": "B",
+   "why": "The database is the set of files."
+  },
+  {
+   "id": "DBA01-02",
+   "topic": "DBA01",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which is a core DBA responsibility?",
+   "o": [
+    "Choosing office furniture",
+    "Backup and recovery planning",
+    "Writing marketing emails",
+    "Designing the company logo"
+   ],
+   "a": "B",
+   "why": "Recoverability is essential."
+  },
+  {
+   "id": "DBA01-03",
+   "topic": "DBA01",
+   "d": 2,
+   "skill": "understand",
+   "q": "What does PostgreSQL call its transaction log?",
+   "o": [
+    "WAL (write-ahead log)",
+    "Redo log",
+    "Undo tablespace",
+    "Binlog only"
+   ],
+   "a": "A",
+   "why": "Changes are logged before data pages are written."
+  },
+  {
+   "id": "DBA01-04",
+   "topic": "DBA01",
+   "d": 2,
+   "skill": "understand",
+   "q": "What is the buffer cache (buffer pool) used for?",
+   "o": [
+    "Keeping recently used data pages in memory to avoid disk reads",
+    "Logging errors only",
+    "Holding user passwords",
+    "Storing backups"
+   ],
+   "a": "A",
+   "why": "Higher hit ratio → fewer disk reads."
+  },
+  {
+   "id": "DBA01-05",
+   "topic": "DBA01",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why should transaction logs be placed on a separate disk from data files?",
+   "o": [
+    "To save licence costs",
+    "It is required by SQL",
+    "For performance (sequential writes) and so a single disk failure does not lose both",
+    "Logs are larger"
+   ],
+   "a": "C",
+   "why": "Separation improves speed and recoverability."
+  },
+  {
+   "id": "DBA01-06",
+   "topic": "DBA01",
+   "d": 2,
+   "skill": "understand",
+   "q": "Where does a DBMS keep metadata about tables, columns and privileges?",
+   "o": [
+    "In the application code",
+    "In the buffer cache only",
+    "In the backup tape",
+    "In the data dictionary / system catalog"
+   ],
+   "a": "D",
+   "why": "System catalog tables and views."
+  },
+  {
+   "id": "DBA01-07",
+   "topic": "DBA01",
+   "d": 3,
+   "skill": "analyze",
+   "q": "With a managed cloud database service, which task does the DBA usually still own?",
+   "o": [
+    "Replacing failed disks",
+    "Installing the OS",
+    "Data centre cooling",
+    "Schema design, access control and query tuning"
+   ],
+   "a": "D",
+   "why": "The provider handles infrastructure."
+  },
+  {
+   "id": "DBA01-08",
+   "topic": "DBA01",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "After installing a new database server, what should be done before connecting the application?",
+   "o": [
+    "Secure defaults, create least-privilege accounts, and set up backups and monitoring",
+    "Use the default admin password",
+    "Nothing",
+    "Open it to the internet for testing"
+   ],
+   "a": "A",
+   "why": "Secure and recoverable from day one."
+  },
+  {
+   "id": "DBA02-01",
+   "topic": "DBA02",
+   "d": 1,
+   "skill": "understand",
+   "q": "What is the smallest unit of storage a DBMS reads or writes?",
+   "o": [
+    "Segment",
+    "Block (page)",
+    "Tablespace",
+    "Extent"
+   ],
+   "a": "B",
+   "why": "Often 8 KB."
+  },
+  {
+   "id": "DBA02-02",
+   "topic": "DBA02",
+   "d": 1,
+   "skill": "understand",
+   "q": "In Oracle's logical storage, a set of contiguous blocks allocated together is a(n):",
+   "o": [
+    "Tablespace",
+    "Segment",
+    "Schema",
+    "Extent"
+   ],
+   "a": "D",
+   "why": "Segments grow by extents."
+  },
+  {
+   "id": "DBA02-03",
+   "topic": "DBA02",
+   "d": 2,
+   "skill": "understand",
+   "q": "What reclaims space from dead row versions in PostgreSQL?",
+   "o": [
+    "GRANT",
+    "COMMIT",
+    "VACUUM",
+    "ANALYZE only"
+   ],
+   "a": "C",
+   "why": "Autovacuum runs it in the background."
+  },
+  {
+   "id": "DBA02-04",
+   "topic": "DBA02",
+   "d": 2,
+   "skill": "apply",
+   "q": "A SQL Server extent is 8 pages of 8 KB. How large is it?",
+   "o": [
+    "16 KB",
+    "8 KB",
+    "32 KB",
+    "64 KB"
+   ],
+   "a": "D",
+   "why": "8 × 8 KB = 64 KB."
+  },
+  {
+   "id": "DBA02-05",
+   "topic": "DBA02",
+   "d": 2,
+   "skill": "analyze",
+   "q": "A table had 10 million rows deleted but its disk file is the same size. Why (PostgreSQL)?",
+   "o": [
+    "The delete failed",
+    "Dead tuples remain until VACUUM; plain VACUUM makes space reusable, VACUUM FULL shrinks the file",
+    "Indexes are corrupt",
+    "The OS caches the file"
+   ],
+   "a": "B",
+   "why": "MVCC keeps old row versions."
+  },
+  {
+   "id": "DBA02-06",
+   "topic": "DBA02",
+   "d": 2,
+   "skill": "understand",
+   "q": "Why put indexes and tables in separate tablespaces?",
+   "o": [
+    "It is required by SQL",
+    "To avoid backups",
+    "To spread I/O and manage space separately",
+    "To make queries return more rows"
+   ],
+   "a": "C",
+   "why": "Administrative and performance reasons."
+  },
+  {
+   "id": "DBA02-07",
+   "topic": "DBA02",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Which storage organisation keeps rows physically sorted by a key?",
+   "o": [
+    "Temporary table",
+    "Log file",
+    "Clustered / index-organised table",
+    "Heap table"
+   ],
+   "a": "C",
+   "why": "Range scans on the key are fast."
+  },
+  {
+   "id": "DBA02-08",
+   "topic": "DBA02",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A database grows 20 GB per month and has 100 GB free. What should the DBA do now?",
+   "o": [
+    "Stop all backups",
+    "Delete random tables",
+    "Nothing until it fills",
+    "Plan capacity: add storage or archive/purge old data well before about 5 months pass"
+   ],
+   "a": "D",
+   "why": "Proactive capacity planning."
+  },
+  {
+   "id": "DBA03-01",
+   "topic": "DBA03",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which SQL command removes a privilege from a user?",
+   "o": [
+    "DROP",
+    "DENYALL",
+    "REVOKE",
+    "GRANT"
+   ],
+   "a": "C",
+   "why": "GRANT adds; REVOKE removes."
+  },
+  {
+   "id": "DBA03-02",
+   "topic": "DBA03",
+   "d": 1,
+   "skill": "understand",
+   "q": "A named collection of privileges that can be granted to many users is a:",
+   "o": [
+    "Role",
+    "Tablespace",
+    "Trigger",
+    "Schema"
+   ],
+   "a": "A",
+   "why": "Roles simplify administration."
+  },
+  {
+   "id": "DBA03-03",
+   "topic": "DBA03",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which is an object privilege?",
+   "o": [
+    "CREATE TABLESPACE",
+    "ALTER SYSTEM",
+    "SELECT on the marks table",
+    "CREATE USER"
+   ],
+   "a": "C",
+   "why": "It applies to a specific object."
+  },
+  {
+   "id": "DBA03-04",
+   "topic": "DBA03",
+   "d": 2,
+   "skill": "apply",
+   "q": "After `GRANT SELECT ON fees TO clerk WITH GRANT OPTION;`, what can clerk do?",
+   "o": [
+    "Read fees and grant SELECT on fees to other users",
+    "Update fees",
+    "Drop the table",
+    "Nothing"
+   ],
+   "a": "A",
+   "why": "Grant option allows passing it on."
+  },
+  {
+   "id": "DBA03-05",
+   "topic": "DBA03",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Teachers must see only rows for their own sections in one shared table. Which feature fits best?",
+   "o": [
+    "A tablespace per teacher",
+    "A bigger buffer cache",
+    "Disabling indexes",
+    "Row-level security policies"
+   ],
+   "a": "D",
+   "why": "Policies filter rows per user."
+  },
+  {
+   "id": "DBA03-06",
+   "topic": "DBA03",
+   "d": 2,
+   "skill": "understand",
+   "q": "Why should the web application connect with a limited account rather than the database owner?",
+   "o": [
+    "It runs faster",
+    "If the app is compromised, the damage is limited",
+    "It saves disk space",
+    "Owners cannot connect remotely"
+   ],
+   "a": "B",
+   "why": "Least privilege."
+  },
+  {
+   "id": "DBA03-07",
+   "topic": "DBA03",
+   "d": 3,
+   "skill": "analyze",
+   "q": "A staff member leaves the university. What should the DBA do with their database account?",
+   "o": [
+    "Disable or drop it promptly and remove its role memberships",
+    "Change only its name",
+    "Keep it for later",
+    "Share it with a colleague"
+   ],
+   "a": "A",
+   "why": "Unused accounts are a risk."
+  },
+  {
+   "id": "DBA03-08",
+   "topic": "DBA03",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Thirty teachers need the same set of privileges, and they change every term. Best approach?",
+   "o": [
+    "Share one login",
+    "Make all teachers superusers",
+    "Create a teacher role with the privileges and grant the role to each teacher account",
+    "Grant each privilege to each teacher individually"
+   ],
+   "a": "C",
+   "why": "Change the role once; everyone updates."
+  },
+  {
+   "id": "DBA04-01",
+   "topic": "DBA04",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which PostgreSQL file controls which hosts and users may connect and with what method?",
+   "o": [
+    "pg_stat",
+    "postgresql.conf only",
+    "pg_hba.conf",
+    "pg_dump"
+   ],
+   "a": "C",
+   "why": "Host-based authentication."
+  },
+  {
+   "id": "DBA04-02",
+   "topic": "DBA04",
+   "d": 1,
+   "skill": "understand",
+   "q": "What does database auditing provide?",
+   "o": [
+    "Smaller tables",
+    "Automatic backups",
+    "Faster queries",
+    "A record of who did what and when"
+   ],
+   "a": "D",
+   "why": "Used for detection and investigation."
+  },
+  {
+   "id": "DBA04-03",
+   "topic": "DBA04",
+   "d": 2,
+   "skill": "understand",
+   "q": "Transparent Data Encryption (TDE) mainly protects:",
+   "o": [
+    "Against SQL injection",
+    "Against weak passwords",
+    "Network traffic only",
+    "Data files and backups if the storage is stolen"
+   ],
+   "a": "D",
+   "why": "Encryption at rest."
+  },
+  {
+   "id": "DBA04-04",
+   "topic": "DBA04",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which should be audited in a student records database?",
+   "o": [
+    "Failed and successful logins, privilege changes and access to sensitive tables",
+    "Nothing",
+    "Only CPU usage",
+    "Only successful logins"
+   ],
+   "a": "A",
+   "why": "Focus on security-relevant events."
+  },
+  {
+   "id": "DBA04-05",
+   "topic": "DBA04",
+   "d": 2,
+   "skill": "analyze",
+   "q": "A developer wants a copy of the live student database to test a feature. What is the right approach?",
+   "o": [
+    "Copy it as it is",
+    "Give them the admin password",
+    "Email the backup file",
+    "Provide masked or synthetic data instead of real personal data"
+   ],
+   "a": "D",
+   "why": "Real data must not leak into test systems."
+  },
+  {
+   "id": "DBA04-06",
+   "topic": "DBA04",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which setting stops credentials being sniffed between the app server and database?",
+   "o": [
+    "Using VACUUM",
+    "Bigger buffer pool",
+    "Disabling indexes",
+    "Requiring TLS (SSL) connections"
+   ],
+   "a": "D",
+   "why": "Encryption in transit."
+  },
+  {
+   "id": "DBA04-07",
+   "topic": "DBA04",
+   "d": 3,
+   "skill": "analyze",
+   "q": "An attacker logs in with a stolen but valid application password. Which control best limits and reveals the damage?",
+   "o": [
+    "Least-privilege accounts plus auditing and alerts",
+    "RAID 5",
+    "A faster CPU",
+    "Disk encryption"
+   ],
+   "a": "A",
+   "why": "Encryption at rest does not stop a valid login."
+  },
+  {
+   "id": "DBA04-08",
+   "topic": "DBA04",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Why should audit logs be stored where database administrators cannot edit them?",
+   "o": [
+    "To save space",
+    "So that misuse by privileged insiders cannot be hidden",
+    "To make queries faster",
+    "Because logs are binary"
+   ],
+   "a": "B",
+   "why": "Separation of duties and tamper resistance."
+  },
+  {
+   "id": "DBA05-01",
+   "topic": "DBA05",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which backup type copies changes made since the last full backup?",
+   "o": [
+    "Cold",
+    "Logical only",
+    "Differential",
+    "Incremental"
+   ],
+   "a": "C",
+   "why": "Incrementals copy changes since the last backup of any type."
+  },
+  {
+   "id": "DBA05-02",
+   "topic": "DBA05",
+   "d": 1,
+   "skill": "understand",
+   "q": "What does RPO describe?",
+   "o": [
+    "Number of users",
+    "The maximum acceptable amount of data loss, measured in time",
+    "Disk speed",
+    "Time to restore the system"
+   ],
+   "a": "B",
+   "why": "Recovery Point Objective."
+  },
+  {
+   "id": "DBA05-03",
+   "topic": "DBA05",
+   "d": 2,
+   "skill": "apply",
+   "q": "Full backup on Sunday, incrementals Monday to Thursday. The database fails on Friday morning. What must be restored?",
+   "o": [
+    "Only Thursday's incremental",
+    "Only Sunday's full",
+    "Sunday full + Thursday incremental",
+    "Sunday full + Monday, Tuesday, Wednesday and Thursday incrementals"
+   ],
+   "a": "D",
+   "why": "Each incremental depends on the previous one."
+  },
+  {
+   "id": "DBA05-04",
+   "topic": "DBA05",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which feature lets a DBA restore a database to 10:42, just before an accidental DELETE at 10:43?",
+   "o": [
+    "Replication lag",
+    "VACUUM",
+    "Indexing",
+    "Point-in-time recovery using archived logs"
+   ],
+   "a": "D",
+   "why": "Replay logs up to the target time."
+  },
+  {
+   "id": "DBA05-05",
+   "topic": "DBA05",
+   "d": 2,
+   "skill": "analyze",
+   "q": "What does the 3-2-1 backup rule recommend?",
+   "o": [
+    "3 backups per day",
+    "2 DBAs, 1 server",
+    "1 copy on 3 disks",
+    "3 copies, 2 different media, 1 copy off-site"
+   ],
+   "a": "D",
+   "why": "Protects against many failure types."
+  },
+  {
+   "id": "DBA05-06",
+   "topic": "DBA05",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which tool makes a logical backup of a PostgreSQL database?",
+   "o": [
+    "pg_basebackup",
+    "psql only",
+    "pg_ctl",
+    "pg_dump"
+   ],
+   "a": "D",
+   "why": "pg_basebackup is physical."
+  },
+  {
+   "id": "DBA05-07",
+   "topic": "DBA05",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Ransomware encrypts the database server and every backup on its attached network share. What would have prevented total loss?",
+   "o": [
+    "Faster CPUs",
+    "More indexes",
+    "More RAM",
+    "An offline or immutable off-site backup copy"
+   ],
+   "a": "D",
+   "why": "Attackers could not reach it."
+  },
+  {
+   "id": "DBA05-08",
+   "topic": "DBA05",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A DBA has taken nightly backups for a year but never restored one. What is the main risk?",
+   "o": [
+    "Nothing",
+    "Restores are always too fast",
+    "The backups may be incomplete or unusable, discovered only during a real disaster",
+    "Backups use disk space"
+   ],
+   "a": "C",
+   "why": "Test restores regularly."
+  },
+  {
+   "id": "DBA06-01",
+   "topic": "DBA06",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which PostgreSQL extension records statistics about executed SQL statements?",
+   "o": [
+    "pg_hba",
+    "pgcrypto",
+    "pg_stat_statements",
+    "pg_dump"
+   ],
+   "a": "C",
+   "why": "Find the most expensive queries."
+  },
+  {
+   "id": "DBA06-02",
+   "topic": "DBA06",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which usually gives the biggest performance gains first?",
+   "o": [
+    "Changing the OS theme",
+    "Tuning SQL queries and indexes",
+    "Adding more users",
+    "Buying more servers"
+   ],
+   "a": "B",
+   "why": "Application and SQL first."
+  },
+  {
+   "id": "DBA06-03",
+   "topic": "DBA06",
+   "d": 2,
+   "skill": "understand",
+   "q": "Why should optimizer statistics be updated after loading a large amount of data?",
+   "o": [
+    "To encrypt it",
+    "To shrink the table",
+    "To create backups",
+    "So the optimizer estimates row counts correctly and picks good plans"
+   ],
+   "a": "D",
+   "why": "Stale statistics lead to bad plans."
+  },
+  {
+   "id": "DBA06-04",
+   "topic": "DBA06",
+   "d": 2,
+   "skill": "apply",
+   "q": "Many sessions wait, all blocked by one session that has been 'idle in transaction' for an hour. What should be done?",
+   "o": [
+    "Find and end (or fix) the blocking transaction, and make the application commit promptly",
+    "Add more RAM",
+    "Restart the whole server immediately",
+    "Rebuild all indexes"
+   ],
+   "a": "A",
+   "why": "Long open transactions hold locks."
+  },
+  {
+   "id": "DBA06-05",
+   "topic": "DBA06",
+   "d": 2,
+   "skill": "analyze",
+   "q": "A web app opens 2,000 database connections and memory is exhausted. What helps most?",
+   "o": [
+    "More tablespaces",
+    "Disabling backups",
+    "A larger log file",
+    "A connection pooler such as PgBouncer"
+   ],
+   "a": "D",
+   "why": "Many clients share fewer connections."
+  },
+  {
+   "id": "DBA06-06",
+   "topic": "DBA06",
+   "d": 2,
+   "skill": "understand",
+   "q": "What is a performance baseline?",
+   "o": [
+    "A record of normal metrics to compare against when problems occur",
+    "The fastest possible speed",
+    "A security policy",
+    "A backup type"
+   ],
+   "a": "A",
+   "why": "Spot anomalies against it."
+  },
+  {
+   "id": "DBA06-07",
+   "topic": "DBA06",
+   "d": 3,
+   "skill": "analyze",
+   "q": "The buffer cache hit ratio is low and disk reads are high for a query that filters on one column. What is the most likely fix?",
+   "o": [
+    "A bigger log buffer",
+    "Turning off autovacuum",
+    "An index on the filtered column (after checking the plan)",
+    "More CPU cores"
+   ],
+   "a": "C",
+   "why": "Avoid full scans."
+  },
+  {
+   "id": "DBA06-08",
+   "topic": "DBA06",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A DBA changes five configuration settings at once and performance gets worse. What went wrong in the method?",
+   "o": [
+    "Nothing",
+    "Changing one thing at a time with measurements shows which change helps or hurts",
+    "Settings cannot be changed",
+    "There should be ten changes"
+   ],
+   "a": "B",
+   "why": "Controlled experiments."
+  },
+  {
+   "id": "DBA07-01",
+   "topic": "DBA07",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which index type is the default in most relational databases and supports range queries?",
+   "o": [
+    "B-tree",
+    "Bitmap",
+    "Full-text",
+    "Hash"
+   ],
+   "a": "A",
+   "why": "Ordered, balanced structure."
+  },
+  {
+   "id": "DBA07-02",
+   "topic": "DBA07",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which command shows the execution plan the optimizer chose for a query?",
+   "o": [
+    "DESCRIBE TABLE",
+    "VACUUM",
+    "EXPLAIN",
+    "SHOW INDEX"
+   ],
+   "a": "C",
+   "why": "EXPLAIN ANALYZE also runs it."
+  },
+  {
+   "id": "DBA07-03",
+   "topic": "DBA07",
+   "d": 2,
+   "skill": "apply",
+   "q": "An index exists on (last_name, first_name). Which query can use it efficiently?",
+   "o": [
+    "WHERE upper(last_name) = 'KHAN'",
+    "WHERE middle_name = 'A'",
+    "WHERE last_name = 'Khan'",
+    "WHERE first_name = 'Hira'"
+   ],
+   "a": "C",
+   "why": "Leftmost prefix rule."
+  },
+  {
+   "id": "DBA07-04",
+   "topic": "DBA07",
+   "d": 2,
+   "skill": "understand",
+   "q": "What is a cost of adding many indexes to a table?",
+   "o": [
+    "Less storage used",
+    "Faster inserts",
+    "Slower inserts, updates and deletes, plus more storage",
+    "Fewer query plans"
+   ],
+   "a": "C",
+   "why": "Each index must be maintained on writes."
+  },
+  {
+   "id": "DBA07-05",
+   "topic": "DBA07",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why does `WHERE name LIKE '%khan'` usually not use a B-tree index on name?",
+   "o": [
+    "The index is corrupt",
+    "LIKE is not SQL",
+    "The leading wildcard means matches can start anywhere, so the sorted order cannot be used",
+    "B-trees store only numbers"
+   ],
+   "a": "C",
+   "why": "Trailing wildcards ('khan%') can use it."
+  },
+  {
+   "id": "DBA07-06",
+   "topic": "DBA07",
+   "d": 2,
+   "skill": "understand",
+   "q": "An index that contains all the columns a query needs, allowing an index-only scan, is called:",
+   "o": [
+    "Partial",
+    "Bitmap",
+    "Covering",
+    "Clustered"
+   ],
+   "a": "C",
+   "why": "The table need not be read."
+  },
+  {
+   "id": "DBA07-07",
+   "topic": "DBA07",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Which index type suits a column with only a few distinct values (e.g. gender, status) in a read-heavy data warehouse?",
+   "o": [
+    "Hash",
+    "Bitmap",
+    "Unique B-tree",
+    "None ever"
+   ],
+   "a": "B",
+   "why": "Bitmaps compress low-cardinality data well."
+  },
+  {
+   "id": "DBA07-08",
+   "topic": "DBA07",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "EXPLAIN ANALYZE shows the optimizer estimated 10 rows but 2 million were returned, and a nested loop was chosen. What should the DBA check first?",
+   "o": [
+    "User passwords",
+    "Whether table statistics are stale (run ANALYZE)",
+    "The backup schedule",
+    "The network cable"
+   ],
+   "a": "B",
+   "why": "Bad estimates lead to bad join choices."
+  },
+  {
+   "id": "DBA08-01",
+   "topic": "DBA08",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which replication mode guarantees no committed data is lost if the primary fails?",
+   "o": [
+    "Synchronous replication",
+    "Read replicas with lag",
+    "Nightly dumps",
+    "Asynchronous replication"
+   ],
+   "a": "A",
+   "why": "The commit waits for the replica."
+  },
+  {
+   "id": "DBA08-02",
+   "topic": "DBA08",
+   "d": 1,
+   "skill": "understand",
+   "q": "About how much downtime per year does 99.9% availability allow?",
+   "o": [
+    "52 minutes",
+    "5 minutes",
+    "3.65 days",
+    "8.76 hours"
+   ],
+   "a": "D",
+   "why": "0.1% of 8,760 hours."
+  },
+  {
+   "id": "DBA08-03",
+   "topic": "DBA08",
+   "d": 2,
+   "skill": "understand",
+   "q": "What is 'split brain' in a database cluster?",
+   "o": [
+    "A corrupt index",
+    "Two nodes both acting as primary and accepting writes",
+    "A slow query",
+    "A backup failure"
+   ],
+   "a": "B",
+   "why": "Prevented by quorum and fencing."
+  },
+  {
+   "id": "DBA08-04",
+   "topic": "DBA08",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why is a streaming replica not enough protection against an accidental 'DELETE FROM students'?",
+   "o": [
+    "Replicas are slower",
+    "The delete is replicated to the standby too; backups or PITR are still needed",
+    "Replicas are read-only",
+    "Replicas use different SQL"
+   ],
+   "a": "B",
+   "why": "Replication copies mistakes."
+  },
+  {
+   "id": "DBA08-05",
+   "topic": "DBA08",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which replication type can copy only selected tables, even between different major versions?",
+   "o": [
+    "Physical streaming replication",
+    "Logical replication",
+    "RAID 1",
+    "Disk mirroring"
+   ],
+   "a": "B",
+   "why": "It sends row-level changes."
+  },
+  {
+   "id": "DBA08-06",
+   "topic": "DBA08",
+   "d": 2,
+   "skill": "apply",
+   "q": "A primary and a standby are 3,000 km apart. Which replication mode is usually chosen, and what is the trade-off?",
+   "o": [
+    "Synchronous; slower reads",
+    "Asynchronous; possible loss of the latest transactions",
+    "None is possible",
+    "Synchronous; no trade-off"
+   ],
+   "a": "B",
+   "why": "Synchronous over long distances adds too much write latency."
+  },
+  {
+   "id": "DBA08-07",
+   "topic": "DBA08",
+   "d": 3,
+   "skill": "analyze",
+   "q": "What is the main benefit of read replicas for a reporting workload?",
+   "o": [
+    "They make writes faster on the primary by caching",
+    "They encrypt data",
+    "Heavy read queries run on replicas, reducing load on the primary",
+    "They replace backups"
+   ],
+   "a": "C",
+   "why": "Scale reads."
+  },
+  {
+   "id": "DBA08-08",
+   "topic": "DBA08",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "An exam-result portal must survive a server failure within minutes with no lost submissions. Which design fits?",
+   "o": [
+    "A read replica without failover",
+    "One server and weekly backups",
+    "A synchronous standby with automatic failover, plus regular backups and PITR",
+    "Asynchronous replica in another country only"
+   ],
+   "a": "C",
+   "why": "Covers both availability and recoverability."
+  },
+  {
+   "id": "DBA09-01",
+   "topic": "DBA09",
+   "d": 1,
+   "skill": "understand",
+   "q": "What do the letters ETL stand for?",
+   "o": [
+    "Extract, Transform, Load",
+    "Encrypt, Transfer, Lock",
+    "Edit, Track, Log",
+    "Export, Test, Launch"
+   ],
+   "a": "A",
+   "why": "The classic data movement pattern."
+  },
+  {
+   "id": "DBA09-02",
+   "topic": "DBA09",
+   "d": 1,
+   "skill": "understand",
+   "q": "A migration where all users switch to the new system at one planned moment is called:",
+   "o": [
+    "Phased",
+    "Trickle",
+    "Rolling",
+    "Big bang"
+   ],
+   "a": "D",
+   "why": "One cut-over, usually with downtime."
+  },
+  {
+   "id": "DBA09-03",
+   "topic": "DBA09",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which check best confirms that numeric data migrated correctly?",
+   "o": [
+    "Comparing totals/checksums and sample rows between source and target",
+    "Checking table names",
+    "Checking disk size",
+    "Only counting rows"
+   ],
+   "a": "A",
+   "why": "Counts miss wrong or truncated values."
+  },
+  {
+   "id": "DBA09-04",
+   "topic": "DBA09",
+   "d": 2,
+   "skill": "understand",
+   "q": "What should be done before starting a production migration?",
+   "o": [
+    "Give everyone admin rights",
+    "Delete the source",
+    "Disable logging",
+    "Take a full backup and rehearse the migration on a copy"
+   ],
+   "a": "D",
+   "why": "Safety first."
+  },
+  {
+   "id": "DBA09-05",
+   "topic": "DBA09",
+   "d": 2,
+   "skill": "analyze",
+   "q": "During an import, 120 rows have invalid dates. What is the best handling?",
+   "o": [
+    "Drop them without telling anyone",
+    "Insert them as today's date silently",
+    "Stop the database",
+    "Reject or quarantine them with a report for correction"
+   ],
+   "a": "D",
+   "why": "Bad data must be visible and fixed."
+  },
+  {
+   "id": "DBA09-06",
+   "topic": "DBA09",
+   "d": 2,
+   "skill": "understand",
+   "q": "In ELT, where does transformation happen?",
+   "o": [
+    "Before extraction",
+    "Inside the target system after loading",
+    "On users' laptops",
+    "It is skipped"
+   ],
+   "a": "B",
+   "why": "Common with powerful warehouses."
+  },
+  {
+   "id": "DBA09-07",
+   "topic": "DBA09",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Why might a team choose a phased migration over big bang for a 24/7 hospital system?",
+   "o": [
+    "It is always cheaper",
+    "It is simpler",
+    "It avoids a long outage by running systems in parallel and moving gradually",
+    "It needs no testing"
+   ],
+   "a": "C",
+   "why": "Minimal downtime, lower risk."
+  },
+  {
+   "id": "DBA09-08",
+   "topic": "DBA09",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A portal imports a teacher's Excel sheet of marks. Where must the data be checked?",
+   "o": [
+    "Nowhere, Excel is trusted",
+    "Only by the teacher's eye",
+    "On the server: types, ranges, duplicates and permissions, before saving",
+    "Only in the browser"
+   ],
+   "a": "C",
+   "why": "Server-side validation of imports."
+  }
+ ]
+}
