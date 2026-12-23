@@ -25,8 +25,10 @@ export async function middleware(req: NextRequest) {
     },
   });
 
-  let user = null;
-  try { user = (await supabase.auth.getUser()).data.user; } catch { /* login service unreachable */ }
+  let user: string | null = null;
+  // getClaims() checks the session's signature locally (the project's public keys are cached), and
+  // refreshes an expired session. Pages and the database still check the account on every request.
+  try { user = (await supabase.auth.getClaims()).data?.claims?.sub ?? null; } catch { /* login service unreachable */ }
 
   if (!user && !isPublic(path) && path !== '/reset-password') {
     const to = new URL('/login', req.url);

@@ -13,11 +13,15 @@ export type Me = {
   name: string;
 };
 
-// The signed-in user with their role, or null. getUser() checks the token with Supabase.
+// The signed-in user with their role, or null. getClaims() verifies the session's signature with the
+// project's public key (cached, so usually no extra request); the profile query then confirms the
+// account still exists and is active, and the database checks every row on its own.
 export const getMe = cache(async (): Promise<Me | null> => {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return null;
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (!claims?.sub) return null;
+  const user = { id: claims.sub, email: typeof claims.email === 'string' ? claims.email : '' };
   // role and name in one request (the name comes through the student or teacher link)
   const { data: p } = await supabase.from('profiles')
     .select('role, reg_no, employee_id, active, student:students(name), teacher:teachers(name)')
@@ -27,7 +31,7 @@ export const getMe = cache(async (): Promise<Me | null> => {
   let name = 'HOD / Admin';
   if (p.role === 'student' && p.reg_no) name = p.student?.name ?? p.reg_no;
   else if (p.role === 'teacher' && p.employee_id) name = p.teacher?.name ?? p.employee_id;
-  return { userId: user.id, email: user.email ?? '', role: p.role, regNo: p.reg_no, employeeId: p.employee_id, name };
+  return { userId: user.id, email: user.email, role: p.role, regNo: p.reg_no, employeeId: p.employee_id, name };
 });
 
 export async function requireRole(role: Role): Promise<Me> {
