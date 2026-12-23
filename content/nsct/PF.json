@@ -1,0 +1,1779 @@
+{
+ "course": "PF",
+ "notes": {
+  "PF01": {
+   "oneLine": "A program solves a problem through an **algorithm**: a finite, clear sequence of steps. A **compiler** and **linker** turn source code into a program the **Von Neumann** machine can run.",
+   "points": [
+    "**Problem solving**: understand the input and output, design an algorithm (pseudocode or flowchart), code it, test it.",
+    "An algorithm must be **finite**, **definite** (each step clear), have **input/output** and be **effective**.",
+    "**Von Neumann architecture**: CPU (ALU + control unit + registers), **memory holding both instructions and data**, and I/O, linked by a bus. The CPU repeats **fetch → decode → execute**.",
+    "**Compiler**: translates the whole source to machine/object code before running; reports all syntax errors. **Interpreter**: translates and runs line by line.",
+    "Build steps in C/C++: **preprocessor** (#include, #define) → **compiler** → **assembler** → **linker** (joins object files and libraries into an executable) → **loader** (puts it in memory).",
+    "Errors: **syntax** (found by the compiler), **linker** (e.g. undefined function), **run-time** (e.g. division by zero) and **logical** (wrong result)."
+   ],
+   "code": {
+    "lang": "cpp",
+    "source": "// main.cpp calls area() defined in shapes.cpp\ndouble area(double r);          // declaration only\nint main() { return area(2) > 12 ? 0 : 1; }\n// g++ main.cpp            -> linker error: undefined reference to 'area(double)'\n// g++ main.cpp shapes.cpp -> links and runs",
+    "title": "A linker error, not a compiler error"
+   },
+   "table": {
+    "head": [
+     "Stage",
+     "Input",
+     "Output"
+    ],
+    "rows": [
+     [
+      "Preprocessor",
+      "Source with #include",
+      "Expanded source"
+     ],
+     [
+      "Compiler",
+      "Expanded source",
+      "Assembly / object code"
+     ],
+     [
+      "Linker",
+      "Object files + libraries",
+      "Executable"
+     ],
+     [
+      "Loader",
+      "Executable on disk",
+      "Program in memory"
+     ]
+    ]
+   },
+   "trap": "A missing function **definition** is reported by the **linker**, not the compiler: the compiler only needs a declaration.",
+   "remember": "Von Neumann = stored program: instructions and data share one memory.",
+   "mistakes": [
+    "Saying an interpreter produces an executable file.",
+    "Calling a wrong answer a syntax error (it is a logical error)."
+   ],
+   "summary": [
+    "Algorithm: finite, definite, input, output, effective.",
+    "Fetch–decode–execute on a stored-program machine.",
+    "Preprocess → compile → assemble → link → load."
+   ]
+  },
+  "PF02": {
+   "oneLine": "**Variables** are named memory locations with a **data type** that fixes their size, range and allowed operations; **input/output** moves values between the program and the user.",
+   "points": [
+    "Common C++ types: `int` (usually 4 bytes), `char` (1 byte), `float` (4), `double` (8), `bool` (1). Python decides the type at run time (**dynamic typing**).",
+    "A variable must be **declared** (C++) and should be **initialised** before use: an uninitialised local holds garbage.",
+    "**Integer division** drops the fraction: `7 / 2` is `3` in C++; `7 / 2.0` is `3.5`. In Python `7 // 2` is 3 and `7 / 2` is 3.5.",
+    "**Type casting**: implicit (int → double in mixed expressions) or explicit (`(int)3.9` → 3, truncation).",
+    "**Overflow**: a value too large for its type wraps around or is undefined (signed int in C++).",
+    "I/O: C++ `cin >>` / `cout <<`; Python `input()` (always returns a **string**) / `print()`."
+   ],
+   "code": {
+    "lang": "cpp",
+    "source": "#include <iostream>\nusing namespace std;\nint main() {\n    int a = 7, b = 2;\n    cout << a / b << \" \" << a % b << \" \" << (double)a / b << endl;\n    char c = 'A';\n    cout << c + 1 << \" \" << char(c + 1) << endl;\n}",
+    "output": "3 1 3.5\n66 B",
+    "title": "Integer division and char arithmetic"
+   },
+   "table": {
+    "head": [
+     "Type (C++)",
+     "Typical size",
+     "Example"
+    ],
+    "rows": [
+     [
+      "char",
+      "1 byte",
+      "'A' (65)"
+     ],
+     [
+      "int",
+      "4 bytes",
+      "-2,147,483,648 … 2,147,483,647"
+     ],
+     [
+      "float",
+      "4 bytes",
+      "3.14f (about 7 digits)"
+     ],
+     [
+      "double",
+      "8 bytes",
+      "3.14159 (about 15 digits)"
+     ],
+     [
+      "bool",
+      "1 byte",
+      "true / false"
+     ]
+    ]
+   },
+   "trap": "In Python, `input()` returns a string: `input() + 1` raises a TypeError. Convert first with `int(input())`.",
+   "remember": "int / int = int (fraction dropped). Make one side double to keep the fraction.",
+   "mistakes": [
+    "Using a variable before giving it a value.",
+    "Expecting `(int)3.9` to round to 4 (it truncates to 3)."
+   ],
+   "summary": [
+    "Type = size + range + operations.",
+    "Integer division and casting rules.",
+    "Python input() gives a string."
+   ]
+  },
+  "PF03": {
+   "oneLine": "**Operators** compute values: **arithmetic** (+ − * / %), **comparison** (== != < > <= >=) and **logical** (&& || !), evaluated by **precedence** and **associativity**.",
+   "points": [
+    "`%` gives the remainder: `17 % 5` = 2. Useful for even/odd tests and digits.",
+    "Comparison results are boolean (`true`/`false`, or 1/0 in C).",
+    "`&&` and `||` **short-circuit**: in `a && b`, b is not evaluated if a is false; in `a || b`, b is skipped if a is true.",
+    "Precedence (high → low): `!`, unary −, `* / %`, `+ −`, relational `< >`, equality `== !=`, `&&`, `||`, assignment `=`.",
+    "`=` assigns; `==` compares. `if (x = 5)` assigns 5 and is always true.",
+    "Increment: `++x` increments then uses; `x++` uses then increments."
+   ],
+   "code": {
+    "lang": "cpp",
+    "source": "int x = 5;\nint y = x++ + ++x;   // avoid in real code: shown only to explain\nint a = 10, b = 3;\ncout << a % b << \" \" << (a > b && b > 5) << \" \" << !(a == 10) << endl;\ncout << 2 + 3 * 4 << \" \" << (2 + 3) * 4 << endl;",
+    "output": "1 0 0\n14 20",
+    "title": "Precedence and logical results"
+   },
+   "table": {
+    "head": [
+     "Expression",
+     "Value",
+     "Why"
+    ],
+    "rows": [
+     [
+      "17 % 5",
+      "2",
+      "Remainder"
+     ],
+     [
+      "2 + 3 * 4",
+      "14",
+      "* before +"
+     ],
+     [
+      "!(5 > 3)",
+      "false",
+      "5 > 3 is true"
+     ],
+     [
+      "true || f()",
+      "true",
+      "f() never called (short-circuit)"
+     ],
+     [
+      "10 / 4 * 2",
+      "4",
+      "Left to right: 2 * 2"
+     ]
+    ]
+   },
+   "trap": "`if (count = 0)` assigns 0, so the condition is always **false**, a common bug. Write `==`.",
+   "remember": "* / % before + −; comparisons before && ; && before ||.",
+   "mistakes": [
+    "Writing `0 < x < 10` in C++ expecting a range test (it compares (0 < x) with 10). Use `x > 0 && x < 10`.",
+    "Forgetting that `%` with negative numbers keeps the sign of the left operand in C++."
+   ],
+   "summary": [
+    "Arithmetic, comparison, logical operators.",
+    "Precedence and left-to-right associativity.",
+    "Short-circuit evaluation."
+   ]
+  },
+  "PF04": {
+   "oneLine": "**Conditional statements** choose which code runs based on a condition: `if`, `if–else`, `else if` chains, nested ifs and `switch`.",
+   "points": [
+    "`if (cond) { … }` runs the block only when cond is true.",
+    "In an **else-if chain**, conditions are checked top to bottom and **only the first true branch runs**.",
+    "**Dangling else**: an `else` belongs to the nearest unmatched `if`. Use braces to be clear.",
+    "`switch` compares one integer/char expression with constant `case` labels. Without `break`, execution **falls through** to the next case.",
+    "The **ternary operator** `cond ? a : b` picks a value.",
+    "Python uses indentation and `if / elif / else`; there is no switch before `match` (Python 3.10)."
+   ],
+   "code": {
+    "lang": "cpp",
+    "source": "int marks = 72; char grade;\nif (marks >= 85)      grade = 'A';\nelse if (marks >= 70) grade = 'B';\nelse if (marks >= 55) grade = 'C';\nelse                  grade = 'F';\n\nswitch (grade) {\n  case 'A': cout << \"Excellent \";\n  case 'B': cout << \"Good \";      // no break above B, so A would print both\n            break;\n  default:  cout << \"Keep going\";\n}",
+    "output": "Good",
+    "title": "else-if chain and switch fall-through"
+   },
+   "table": {
+    "head": [
+     "Construct",
+     "Use when"
+    ],
+    "rows": [
+     [
+      "if",
+      "One optional action"
+     ],
+     [
+      "if–else",
+      "Exactly one of two actions"
+     ],
+     [
+      "else-if chain",
+      "Ranges, first match wins"
+     ],
+     [
+      "switch",
+      "One variable vs fixed constants"
+     ],
+     [
+      "ternary",
+      "Choosing between two values"
+     ]
+    ]
+   },
+   "trap": "In an else-if chain, order matters: checking `marks >= 55` before `marks >= 85` would give every good student a C.",
+   "remember": "switch needs break, or the next case runs too.",
+   "mistakes": [
+    "Putting a semicolon after `if (x > 0);` (the block then always runs).",
+    "Using switch on a string or a range in C++ (not allowed)."
+   ],
+   "summary": [
+    "if / else / else-if / nested / switch / ternary.",
+    "First true branch wins in a chain.",
+    "switch falls through without break."
+   ]
+  },
+  "PF05": {
+   "oneLine": "**Loops** repeat a block while a condition holds: `for` (known count), `while` (test first) and `do–while` (runs at least once).",
+   "points": [
+    "`for (init; condition; update)` runs init once, then checks, runs the body, updates.",
+    "`while (cond)` may run **zero** times; `do { } while (cond);` runs **at least once**.",
+    "`break` leaves the loop; `continue` skips to the next iteration.",
+    "A loop whose condition never becomes false is **infinite**; an off-by-one mistake runs one time too many or too few.",
+    "**Nested loops** multiply: an outer loop of n and inner of m runs the body n × m times.",
+    "Python: `for i in range(a, b)` goes from a to **b − 1**."
+   ],
+   "code": {
+    "lang": "cpp",
+    "source": "int sum = 0;\nfor (int i = 1; i <= 10; i++) {\n    if (i % 2 == 0) continue;   // skip even numbers\n    if (i > 7) break;           // stop after 7\n    sum += i;\n}\ncout << sum;                    // 1 + 3 + 5 + 7",
+    "output": "16",
+    "title": "continue and break"
+   },
+   "table": {
+    "head": [
+     "Loop",
+     "Checks condition",
+     "Minimum runs"
+    ],
+    "rows": [
+     [
+      "for",
+      "Before each pass",
+      "0"
+     ],
+     [
+      "while",
+      "Before each pass",
+      "0"
+     ],
+     [
+      "do–while",
+      "After each pass",
+      "1"
+     ]
+    ]
+   },
+   "trap": "`for (int i = 0; i < 10; i++);` with a semicolon has an **empty body**; the block below runs once after the loop.",
+   "remember": "Count the runs: `for (i = a; i < b; i++)` runs b − a times; with `<=` it is b − a + 1.",
+   "mistakes": [
+    "Forgetting to update the loop variable in a while loop.",
+    "Using `<=` with an array of size n (index n is out of bounds)."
+   ],
+   "summary": [
+    "for, while, do–while.",
+    "break and continue.",
+    "Nested loops multiply the work."
+   ]
+  },
+  "PF06": {
+   "oneLine": "A **list/array** stores many values of one kind under one name, reached by an **index**; a **2-D array** is a table of rows and columns stored in memory **row by row**.",
+   "points": [
+    "C++ arrays have a **fixed size**, start at index **0** and end at **size − 1**; elements are **contiguous** in memory.",
+    "Address of `a[i]` = base address + i × size of one element. This is why access is **O(1)**.",
+    "C++ does **not check bounds**: `a[10]` in an array of 10 is undefined behaviour.",
+    "**Row-major** order (C/C++): `m[i][j]` of an R×C array is at base + (i × C + j) × element size.",
+    "Python **lists** grow and shrink, can hold mixed types and support slicing (`a[1:3]`) and negative indices (`a[-1]` is the last).",
+    "Passing an array to a C++ function passes its **address**, so the function can change the original."
+   ],
+   "code": {
+    "lang": "cpp",
+    "source": "int m[2][3] = { {1, 2, 3}, {4, 5, 6} };\nint total = 0;\nfor (int i = 0; i < 2; i++)\n    for (int j = 0; j < 3; j++)\n        total += m[i][j];\ncout << total << \" \" << m[1][0] << endl;   // memory order: 1 2 3 4 5 6",
+    "output": "21 4",
+    "title": "A 2-D array in row-major order"
+   },
+   "table": {
+    "head": [
+     "Feature",
+     "C++ array",
+     "Python list"
+    ],
+    "rows": [
+     [
+      "Size",
+      "Fixed at creation",
+      "Grows and shrinks"
+     ],
+     [
+      "Types",
+      "One type",
+      "Any mix"
+     ],
+     [
+      "Bounds check",
+      "No",
+      "Yes (IndexError)"
+     ],
+     [
+      "Negative index",
+      "Undefined",
+      "Counts from the end"
+     ]
+    ]
+   },
+   "trap": "For `int a[5]` starting at address 1000 (4-byte ints), `a[3]` is at **1012**, not 1015 or 1003.",
+   "remember": "Index from 0 to n − 1. Address = base + index × element size.",
+   "mistakes": [
+    "Looping `for (i = 0; i <= n; i++)` over an array of size n.",
+    "Assuming `b = a` copies a C++ array (it does not compile; Python makes both names refer to the same list)."
+   ],
+   "summary": [
+    "Contiguous, indexed, O(1) access.",
+    "Row-major address formula.",
+    "C++ fixed arrays vs Python lists."
+   ]
+  },
+  "PF07": {
+   "oneLine": "A **function** is a named block that does one job, takes **parameters** and may **return** a value; each call gets a **stack frame** that is pushed on call and popped on return.",
+   "points": [
+    "**Modular programming** splits a program into functions: easier to read, test, reuse and change.",
+    "A **prototype** (declaration) gives the name, return type and parameter types; the **definition** has the body.",
+    "**Pass by value** copies the argument; **pass by reference** (`int &x`) lets the function change the caller's variable.",
+    "A stack frame holds parameters, local variables and the **return address**. Calls push frames (**winding**); returns pop them (**unwinding**).",
+    "**Scope**: local variables exist only inside their function/block; **global** variables are visible everywhere (use sparingly). `static` locals keep their value between calls.",
+    "Too many nested calls (e.g. recursion without a base case) cause a **stack overflow**."
+   ],
+   "code": {
+    "lang": "cpp",
+    "source": "void byValue(int x)  { x = x + 10; }\nvoid byRef(int &x)   { x = x + 10; }\nint main() {\n    int a = 5, b = 5;\n    byValue(a);\n    byRef(b);\n    cout << a << \" \" << b;\n}",
+    "output": "5 15",
+    "title": "Value vs reference"
+   },
+   "table": {
+    "head": [
+     "",
+     "Pass by value",
+     "Pass by reference"
+    ],
+    "rows": [
+     [
+      "What is passed",
+      "A copy",
+      "An alias to the original"
+     ],
+     [
+      "Changes visible to caller",
+      "No",
+      "Yes"
+     ],
+     [
+      "Cost for big objects",
+      "Copying",
+      "No copy"
+     ],
+     [
+      "Syntax (C++)",
+      "f(int x)",
+      "f(int &x)"
+     ]
+    ]
+   },
+   "trap": "A function cannot change the caller's variable through a value parameter; swapping two values needs references (or pointers).",
+   "remember": "Call = push a frame; return = pop it. Last called, first finished.",
+   "mistakes": [
+    "Returning a reference or pointer to a local variable (it dies when the frame is popped).",
+    "Calling a function before declaring it in C++."
+   ],
+   "summary": [
+    "Functions: declaration, definition, call, return.",
+    "Value vs reference parameters.",
+    "Stack frames wind and unwind."
+   ]
+  },
+  "PF08": {
+   "oneLine": "A **string** is a sequence of characters. C uses **char arrays ending in '\\0'**; C++ `std::string` and Python `str` manage the length for you.",
+   "points": [
+    "C-strings: `char s[6] = \"Hello\";` needs room for the **null terminator** '\\0'. `strlen` counts characters before it.",
+    "C functions: `strlen`, `strcpy`, `strcat`, `strcmp` (returns 0 when equal). `==` on char arrays compares **addresses**, not text.",
+    "`std::string`: `s.length()`, `s + t`, `s.substr(pos, len)`, `s.find(\"x\")`, comparison with `==`.",
+    "Python strings are **immutable**: `s[0] = 'J'` fails; make a new string instead. Slicing: `s[1:4]`, `s[::-1]` reverses.",
+    "Characters are stored as codes (ASCII/Unicode): `'a'` is 97, `'A'` is 65, `'0'` is 48. `c - '0'` turns a digit character into its value."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "s = \"Multan\"\nprint(len(s), s[0], s[-1], s[1:4], s[::-1])\nprint(s.upper(), s.find(\"tan\"), \"ul\" in s)",
+    "output": "6 M n ult natluM\nMULTAN 3 True",
+    "title": "Python string operations"
+   },
+   "table": {
+    "head": [
+     "Task",
+     "C",
+     "C++ string",
+     "Python"
+    ],
+    "rows": [
+     [
+      "Length",
+      "strlen(s)",
+      "s.length()",
+      "len(s)"
+     ],
+     [
+      "Join",
+      "strcat(a, b)",
+      "a + b",
+      "a + b"
+     ],
+     [
+      "Compare",
+      "strcmp(a, b) == 0",
+      "a == b",
+      "a == b"
+     ],
+     [
+      "Part",
+      "manual loop",
+      "s.substr(1, 3)",
+      "s[1:4]"
+     ]
+    ]
+   },
+   "trap": "`char name[5] = \"Ahmed\";` is too small: \"Ahmed\" needs **6** chars including '\\0'.",
+   "remember": "C-string length + 1 for '\\0'. Python slice end is exclusive.",
+   "mistakes": [
+    "Comparing C-strings with `==`.",
+    "Trying to change a character of a Python string in place."
+   ],
+   "summary": [
+    "C-strings end with '\\0'.",
+    "std::string and Python str manage memory.",
+    "Character codes allow arithmetic."
+   ]
+  },
+  "PF09": {
+   "oneLine": "A **pointer** holds a memory address. **Static** memory is fixed at compile time (globals, stack locals); **dynamic** memory is requested at run time from the **heap** with `new` and must be freed with `delete`.",
+   "points": [
+    "`int *p = &x;` stores x's address; `*p` reads or writes x (**dereference**).",
+    "A **reference** (`int &r = x;`) is another name for x: it must be initialised and cannot be re-seated.",
+    "**Pointer arithmetic**: `p + 1` moves by the size of the pointed type (4 bytes for int).",
+    "`new int[n]` allocates an array on the heap; free it with `delete[]`. Forgetting causes a **memory leak**.",
+    "Using a pointer after `delete` (**dangling pointer**) or dereferencing `nullptr` is undefined behaviour.",
+    "Stack: automatic, fast, limited size, freed on return. Heap: manual (C++), larger, lives until deleted."
+   ],
+   "code": {
+    "lang": "cpp",
+    "source": "int x = 10;\nint *p = &x;\n*p = 25;                     // changes x\nint n = 3;\nint *arr = new int[n]{4, 5, 6};\ncout << x << \" \" << *(arr + 1) << \" \" << arr[2] << endl;\ndelete[] arr;                // free the heap memory\narr = nullptr;",
+    "output": "25 5 6",
+    "title": "Pointers and the heap"
+   },
+   "table": {
+    "head": [
+     "",
+     "Stack",
+     "Heap"
+    ],
+    "rows": [
+     [
+      "Allocated by",
+      "Function calls (automatic)",
+      "new / malloc (manual)"
+     ],
+     [
+      "Freed",
+      "On return",
+      "delete / free"
+     ],
+     [
+      "Size",
+      "Small, fixed",
+      "Large"
+     ],
+     [
+      "Problems",
+      "Stack overflow",
+      "Leaks, dangling pointers"
+     ]
+    ]
+   },
+   "trap": "`int *p, q;` declares **one** pointer (p) and one plain int (q).",
+   "remember": "&x gives the address; *p gives the value at the address. new → delete, new[] → delete[].",
+   "mistakes": [
+    "Using `delete` instead of `delete[]` for arrays.",
+    "Returning the address of a local variable."
+   ],
+   "summary": [
+    "Pointers, dereferencing and arithmetic.",
+    "References as aliases.",
+    "Heap memory needs freeing."
+   ]
+  },
+  "PF10": {
+   "oneLine": "**File I/O** lets a program save data permanently and read it back: open a file in a **mode**, read or write, then **close** it.",
+   "points": [
+    "C++: `ifstream` (read), `ofstream` (write), `fstream` (both), from `<fstream>`.",
+    "Modes: write (`ios::out`, truncates), append (`ios::app`), read (`ios::in`), binary (`ios::binary`).",
+    "Always check the file opened: `if (!in) { … }`. Reading stops at **end of file** (EOF).",
+    "**Text files** store characters (human-readable); **binary files** store raw bytes (compact, exact).",
+    "Python: `with open('marks.txt', 'r') as f:` closes the file automatically, even after an error. Modes `'r'`, `'w'`, `'a'`, `'rb'`.",
+    "Writing with mode `'w'`/`ios::out` **erases** the old content; use append to add."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "with open(\"marks.txt\", \"w\") as f:\n    f.write(\"Hira,88\\nZara,74\\n\")\ntotal = 0\nwith open(\"marks.txt\") as f:\n    for line in f:\n        name, m = line.strip().split(\",\")\n        total += int(m)\nprint(total)",
+    "output": "162",
+    "title": "Write, then read line by line"
+   },
+   "table": {
+    "head": [
+     "Mode (Python / C++)",
+     "Effect"
+    ],
+    "rows": [
+     [
+      "'r' / ios::in",
+      "Read; file must exist"
+     ],
+     [
+      "'w' / ios::out",
+      "Write; creates or empties the file"
+     ],
+     [
+      "'a' / ios::app",
+      "Write at the end; keeps old content"
+     ],
+     [
+      "'rb', 'wb' / ios::binary",
+      "Raw bytes"
+     ]
+    ]
+   },
+   "trap": "Opening an existing log with mode **'w'** silently deletes everything in it. Use **'a'** to add lines.",
+   "remember": "Open → check → read/write → close (or use `with`).",
+   "mistakes": [
+    "Forgetting that each line read keeps its '\\n' (use strip()).",
+    "Not checking whether the file opened."
+   ],
+   "summary": [
+    "Streams and modes.",
+    "Text vs binary.",
+    "with/close to release files."
+   ]
+  }
+ },
+ "questions": [
+  {
+   "id": "PF01-01",
+   "topic": "PF01",
+   "d": 1,
+   "skill": "understand",
+   "q": "In the Von Neumann architecture, where are program instructions stored?",
+   "o": [
+    "On the keyboard buffer",
+    "In the same memory as data",
+    "In a separate read-only instruction memory that data cannot use",
+    "Only in CPU registers"
+   ],
+   "a": "B",
+   "why": "The stored-program idea: instructions and data share main memory."
+  },
+  {
+   "id": "PF01-02",
+   "topic": "PF01",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which tool combines object files and libraries into one executable?",
+   "o": [
+    "Preprocessor",
+    "Linker",
+    "Debugger",
+    "Interpreter"
+   ],
+   "a": "B",
+   "why": "The linker resolves references between object files and libraries."
+  },
+  {
+   "id": "PF01-03",
+   "topic": "PF01",
+   "d": 2,
+   "skill": "apply",
+   "q": "A program compiles without errors but prints the average as 7 instead of 7.5. What kind of error is this?",
+   "o": [
+    "Logical error",
+    "Compile-time error",
+    "Syntax error",
+    "Linker error"
+   ],
+   "a": "A",
+   "why": "It runs but gives a wrong result (likely integer division): a logical error."
+  },
+  {
+   "id": "PF01-04",
+   "topic": "PF01",
+   "d": 2,
+   "skill": "understand",
+   "q": "What is the correct order of the CPU instruction cycle?",
+   "o": [
+    "Fetch, decode, execute",
+    "Fetch, execute, decode",
+    "Execute, fetch, decode",
+    "Decode, fetch, execute"
+   ],
+   "a": "A",
+   "why": "The control unit fetches the instruction, decodes it, then the CPU executes it."
+  },
+  {
+   "id": "PF01-05",
+   "topic": "PF01",
+   "d": 2,
+   "skill": "analyze",
+   "q": "`undefined reference to 'calculate()'` appears when building. The code has `int calculate();` declared and called in main.cpp. The likely cause:",
+   "o": [
+    "A missing semicolon",
+    "The file defining calculate() was not linked",
+    "Division by zero",
+    "An uninitialised variable"
+   ],
+   "a": "B",
+   "why": "The declaration lets it compile; the linker cannot find the definition."
+  },
+  {
+   "id": "PF01-06",
+   "topic": "PF01",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which property says every step of an algorithm must be precisely defined?",
+   "o": [
+    "Generality",
+    "Finiteness",
+    "Effectiveness",
+    "Definiteness"
+   ],
+   "a": "D",
+   "why": "Definiteness: no step may be ambiguous."
+  },
+  {
+   "id": "PF01-07",
+   "topic": "PF01",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A student says: 'An interpreter is always better than a compiler because it shows errors earlier.' Which response is most accurate?",
+   "o": [
+    "Wrong: interpreters cannot detect errors",
+    "Correct: interpreters produce faster programs",
+    "Partly true: interpreters stop at the first error at run time, while compilers report syntax errors before running and usually produce faster code",
+    "Wrong: compilers and interpreters are the same"
+   ],
+   "a": "C",
+   "why": "Each has trade-offs: compilers check the whole program first and give faster executables; interpreters are convenient for quick testing."
+  },
+  {
+   "id": "PF01-08",
+   "topic": "PF01",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Which part of the build handles `#define PI 3.14`?",
+   "o": [
+    "Preprocessor",
+    "Linker",
+    "Assembler",
+    "Loader"
+   ],
+   "a": "A",
+   "why": "Directives starting with # are processed by the preprocessor before compilation."
+  },
+  {
+   "id": "PF02-01",
+   "topic": "PF02",
+   "d": 1,
+   "skill": "understand",
+   "q": "How many bytes does a `char` take in C++?",
+   "o": [
+    "1",
+    "2",
+    "8",
+    "4"
+   ],
+   "a": "A",
+   "why": "char is defined as 1 byte."
+  },
+  {
+   "id": "PF02-02",
+   "topic": "PF02",
+   "d": 1,
+   "skill": "apply",
+   "q": "What does `cout << 9 / 4;` print in C++?",
+   "o": [
+    "2.0",
+    "2.25",
+    "3",
+    "2"
+   ],
+   "a": "D",
+   "why": "Both operands are int, so integer division drops the fraction."
+  },
+  {
+   "id": "PF02-03",
+   "topic": "PF02",
+   "d": 2,
+   "skill": "apply",
+   "q": "What is printed by `cout << (int)7.9 + 0.5;`?",
+   "o": [
+    "7",
+    "7.5",
+    "8",
+    "8.4"
+   ],
+   "a": "B",
+   "why": "The cast applies to 7.9 only, giving 7; then 7 + 0.5 = 7.5."
+  },
+  {
+   "id": "PF02-04",
+   "topic": "PF02",
+   "d": 2,
+   "skill": "analyze",
+   "q": "In Python, `x = input('Age: ')` and the user types 20. What is `type(x)`?",
+   "o": [
+    "bool",
+    "float",
+    "str",
+    "int"
+   ],
+   "a": "C",
+   "why": "input() always returns a string."
+  },
+  {
+   "id": "PF02-05",
+   "topic": "PF02",
+   "d": 2,
+   "skill": "apply",
+   "q": "`char c = 'a'; cout << c + 2;` prints:",
+   "o": [
+    "Error",
+    "99",
+    "c",
+    "a2"
+   ],
+   "a": "B",
+   "why": "c + 2 is an int expression: ASCII 97 + 2 = 99."
+  },
+  {
+   "id": "PF02-06",
+   "topic": "PF02",
+   "d": 2,
+   "skill": "understand",
+   "q": "What does a local `int` hold if declared in C++ without a value?",
+   "o": [
+    "An unpredictable (garbage) value",
+    "-1",
+    "Always 0",
+    "NULL"
+   ],
+   "a": "A",
+   "why": "Uninitialised local variables are not set automatically."
+  },
+  {
+   "id": "PF02-07",
+   "topic": "PF02",
+   "d": 3,
+   "skill": "analyze",
+   "q": "`int marks = 2147483647; marks = marks + 1;` What is the problem?",
+   "o": [
+    "Nothing, the result is 2147483648",
+    "Integer overflow: the value exceeds the int range",
+    "Syntax error",
+    "Linker error"
+   ],
+   "a": "B",
+   "why": "2,147,483,647 is the largest 32-bit signed int; adding 1 overflows."
+  },
+  {
+   "id": "PF02-08",
+   "topic": "PF02",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A program computes the average of three integer marks with `int avg = (m1 + m2 + m3) / 3;`. Which change gives a correct decimal average?",
+   "o": [
+    "Divide by 3 twice",
+    "Use `char avg`",
+    "Use `double avg = (m1 + m2 + m3) / 3.0;`",
+    "Use `int avg = (m1 + m2 + m3) % 3;`"
+   ],
+   "a": "C",
+   "why": "Dividing by 3.0 forces floating-point division, and double stores the fraction."
+  },
+  {
+   "id": "PF03-01",
+   "topic": "PF03",
+   "d": 1,
+   "skill": "apply",
+   "q": "What is the value of `23 % 4`?",
+   "o": [
+    "5.75",
+    "5",
+    "3",
+    "4"
+   ],
+   "a": "C",
+   "why": "23 = 4 × 5 + 3, so the remainder is 3."
+  },
+  {
+   "id": "PF03-02",
+   "topic": "PF03",
+   "d": 1,
+   "skill": "apply",
+   "q": "What is `5 + 2 * 3`?",
+   "o": [
+    "13",
+    "21",
+    "10",
+    "11"
+   ],
+   "a": "D",
+   "why": "Multiplication first: 2 × 3 = 6, then 5 + 6 = 11."
+  },
+  {
+   "id": "PF03-03",
+   "topic": "PF03",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Which condition correctly checks that `x` is between 1 and 100 inclusive in C++?",
+   "o": [
+    "1 <= x <= 100",
+    "x => 1 && x =< 100",
+    "x >= 1 && x <= 100",
+    "x >= 1 || x <= 100"
+   ],
+   "a": "C",
+   "why": "Both conditions must hold, so use &&. The chained form does not work in C++."
+  },
+  {
+   "id": "PF03-04",
+   "topic": "PF03",
+   "d": 2,
+   "skill": "apply",
+   "q": "After `int a = 4; int b = a++ * 2;` what are a and b?",
+   "o": [
+    "a = 4, b = 8",
+    "a = 5, b = 8",
+    "a = 4, b = 10",
+    "a = 5, b = 10"
+   ],
+   "a": "B",
+   "why": "Post-increment uses 4 in the expression (b = 8), then a becomes 5."
+  },
+  {
+   "id": "PF03-05",
+   "topic": "PF03",
+   "d": 2,
+   "skill": "understand",
+   "q": "In `(n != 0) && (total / n > 5)`, why is the order useful?",
+   "o": [
+    "If n is 0, the division is never evaluated because && short-circuits",
+    "It converts n to a boolean",
+    "It changes the result of the division",
+    "It makes the code run slower"
+   ],
+   "a": "A",
+   "why": "Short-circuit evaluation prevents division by zero."
+  },
+  {
+   "id": "PF03-06",
+   "topic": "PF03",
+   "d": 2,
+   "skill": "analyze",
+   "q": "`int x = 3; if (x = 0) cout << \"zero\"; else cout << \"not zero\";` prints:",
+   "o": [
+    "not zero",
+    "Nothing",
+    "Compile error",
+    "zero"
+   ],
+   "a": "A",
+   "why": "x = 0 assigns 0; the condition is 0 (false), so the else branch runs."
+  },
+  {
+   "id": "PF03-07",
+   "topic": "PF03",
+   "d": 3,
+   "skill": "apply",
+   "q": "What is the value of `!(3 > 2) || (4 % 2 == 0) && (1 > 2)`?",
+   "o": [
+    "true",
+    "Error",
+    "1 > 2",
+    "false"
+   ],
+   "a": "D",
+   "why": "!true = false; (true && false) = false; false || false = false. && binds before ||."
+  },
+  {
+   "id": "PF03-08",
+   "topic": "PF03",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Which expression best tests whether a year is a leap year (divisible by 4, but not by 100 unless also by 400)?",
+   "o": [
+    "(y % 4 == 0 && y % 100 != 0) || y % 400 == 0",
+    "y / 4 == 0",
+    "y % 4 == 0 || y % 100 != 0",
+    "y % 400 == 0 && y % 100 == 0"
+   ],
+   "a": "A",
+   "why": "It covers both cases: divisible by 4 and not 100, or divisible by 400."
+  },
+  {
+   "id": "PF04-01",
+   "topic": "PF04",
+   "d": 1,
+   "skill": "understand",
+   "q": "In an if / else-if / else chain, how many branches can run?",
+   "o": [
+    "All whose conditions are true",
+    "At most one",
+    "Always two",
+    "None"
+   ],
+   "a": "B",
+   "why": "Checking stops at the first true condition."
+  },
+  {
+   "id": "PF04-02",
+   "topic": "PF04",
+   "d": 1,
+   "skill": "understand",
+   "q": "What happens in a C++ switch when a case has no `break`?",
+   "o": [
+    "The program stops",
+    "A compile error",
+    "Execution falls through to the next case",
+    "The default case runs only"
+   ],
+   "a": "C",
+   "why": "Without break, control continues into the following case."
+  },
+  {
+   "id": "PF04-03",
+   "topic": "PF04",
+   "d": 2,
+   "skill": "apply",
+   "q": "`int x = 15; if (x > 10) cout << \"A\"; else if (x > 5) cout << \"B\"; else cout << \"C\";` prints:",
+   "o": [
+    "A",
+    "AB",
+    "B",
+    "ABC"
+   ],
+   "a": "A",
+   "why": "x > 10 is true, so A prints and the rest is skipped."
+  },
+  {
+   "id": "PF04-04",
+   "topic": "PF04",
+   "d": 2,
+   "skill": "apply",
+   "q": "`int n = 4; cout << (n % 2 == 0 ? \"even\" : \"odd\");` prints:",
+   "o": [
+    "even",
+    "4",
+    "odd",
+    "0"
+   ],
+   "a": "A",
+   "why": "4 % 2 == 0 is true, so the first value is chosen."
+  },
+  {
+   "id": "PF04-05",
+   "topic": "PF04",
+   "d": 2,
+   "skill": "analyze",
+   "q": "`if (a > 0) if (b > 0) cout << \"X\"; else cout << \"Y\";` With a = -1, what prints?",
+   "o": [
+    "XY",
+    "Y",
+    "Nothing",
+    "X"
+   ],
+   "a": "C",
+   "why": "The else belongs to the inner if; since a > 0 is false, neither runs."
+  },
+  {
+   "id": "PF04-06",
+   "topic": "PF04",
+   "d": 2,
+   "skill": "analyze",
+   "q": "`int x = 0; if (x == 0); { cout << \"zero\"; }` With x = 5 instead, what prints?",
+   "o": [
+    "Nothing",
+    "5",
+    "Compile error",
+    "zero"
+   ],
+   "a": "D",
+   "why": "The semicolon ends the if; the block always runs."
+  },
+  {
+   "id": "PF04-07",
+   "topic": "PF04",
+   "d": 3,
+   "skill": "analyze",
+   "q": "`int day = 2; switch(day){ case 1: cout<<\"Mon \"; case 2: cout<<\"Tue \"; case 3: cout<<\"Wed \"; break; default: cout<<\"Other\"; }` prints:",
+   "o": [
+    "Mon Tue Wed",
+    "Tue Wed Other",
+    "Tue",
+    "Tue Wed"
+   ],
+   "a": "D",
+   "why": "Execution starts at case 2 and falls through to case 3, then breaks."
+  },
+  {
+   "id": "PF04-08",
+   "topic": "PF04",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A fee discount: 50% if CGPA ≥ 3.8, 25% if ≥ 3.5, otherwise none. Which ordering is correct?",
+   "o": [
+    "switch (c) { case 3.8: … }",
+    "if (c >= 3.8) 50%; else if (c >= 3.5) 25%; else 0%;",
+    "if (c > 3.8) 50%; else if (c > 3.5) 25%; else 0%;",
+    "if (c >= 3.5) 25%; else if (c >= 3.8) 50%;"
+   ],
+   "a": "B",
+   "why": "Check the stricter condition first, with >= so 3.8 and 3.5 themselves qualify. switch cannot use floating ranges."
+  },
+  {
+   "id": "PF05-01",
+   "topic": "PF05",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which loop always runs its body at least once?",
+   "o": [
+    "while",
+    "do–while",
+    "for",
+    "None"
+   ],
+   "a": "B",
+   "why": "do–while checks its condition after the body."
+  },
+  {
+   "id": "PF05-02",
+   "topic": "PF05",
+   "d": 1,
+   "skill": "apply",
+   "q": "How many times does `for (int i = 0; i < 5; i++)` run?",
+   "o": [
+    "5",
+    "4",
+    "Infinite",
+    "6"
+   ],
+   "a": "A",
+   "why": "i takes 0, 1, 2, 3, 4: five times."
+  },
+  {
+   "id": "PF05-03",
+   "topic": "PF05",
+   "d": 2,
+   "skill": "apply",
+   "q": "How many times does `for (int i = 3; i <= 12; i += 3)` run?",
+   "o": [
+    "4",
+    "3",
+    "12",
+    "5"
+   ],
+   "a": "A",
+   "why": "i = 3, 6, 9, 12: four times."
+  },
+  {
+   "id": "PF05-04",
+   "topic": "PF05",
+   "d": 2,
+   "skill": "apply",
+   "q": "What does this print? `int i = 10; while (i > 0) { i -= 3; } cout << i;`",
+   "o": [
+    "1",
+    "0",
+    "-3",
+    "-2"
+   ],
+   "a": "D",
+   "why": "10 → 7 → 4 → 1 → -2; then i > 0 is false."
+  },
+  {
+   "id": "PF05-05",
+   "topic": "PF05",
+   "d": 2,
+   "skill": "analyze",
+   "q": "How many times is `x++` executed? `for (i = 0; i < 4; i++) for (j = 0; j < 3; j++) x++;`",
+   "o": [
+    "4",
+    "3",
+    "7",
+    "12"
+   ],
+   "a": "D",
+   "why": "The inner loop runs 3 times for each of 4 outer passes: 4 × 3 = 12."
+  },
+  {
+   "id": "PF05-06",
+   "topic": "PF05",
+   "d": 2,
+   "skill": "understand",
+   "q": "What does `continue` do inside a loop?",
+   "o": [
+    "Restarts the program",
+    "Ends the loop",
+    "Exits the function",
+    "Skips the rest of the current pass and starts the next"
+   ],
+   "a": "D",
+   "why": "continue jumps to the next iteration."
+  },
+  {
+   "id": "PF05-07",
+   "topic": "PF05",
+   "d": 3,
+   "skill": "analyze",
+   "q": "`int k = 1; while (k != 10) { k += 2; }` What happens?",
+   "o": [
+    "Runs 4 times",
+    "Infinite loop, because k takes only odd values and never equals 10",
+    "Compile error",
+    "Runs 5 times"
+   ],
+   "a": "B",
+   "why": "k = 1, 3, 5, 7, 9, 11, … never 10."
+  },
+  {
+   "id": "PF05-08",
+   "topic": "PF05",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A menu must be shown once and then repeated until the user chooses 0. Which loop fits best?",
+   "o": [
+    "for with a fixed count",
+    "while (choice != 0) with choice uninitialised",
+    "do { show menu; read choice; } while (choice != 0);",
+    "A loop with no condition and no exit"
+   ],
+   "a": "C",
+   "why": "do–while shows the menu at least once and repeats until 0."
+  },
+  {
+   "id": "PF06-01",
+   "topic": "PF06",
+   "d": 1,
+   "skill": "understand",
+   "q": "What is the index of the last element of an array of size 20?",
+   "o": [
+    "19",
+    "0",
+    "21",
+    "20"
+   ],
+   "a": "A",
+   "why": "Indexing starts at 0, so the last index is size − 1."
+  },
+  {
+   "id": "PF06-02",
+   "topic": "PF06",
+   "d": 1,
+   "skill": "apply",
+   "q": "In Python, `a = [4, 8, 15, 16, 23]`. What is `a[-2]`?",
+   "o": [
+    "16",
+    "23",
+    "15",
+    "8"
+   ],
+   "a": "A",
+   "why": "Negative indices count from the end: -1 is 23, -2 is 16."
+  },
+  {
+   "id": "PF06-03",
+   "topic": "PF06",
+   "d": 2,
+   "skill": "apply",
+   "q": "`int a[10]` starts at address 2000 and an int is 4 bytes. What is the address of `a[6]`?",
+   "o": [
+    "2006",
+    "2028",
+    "2060",
+    "2024"
+   ],
+   "a": "D",
+   "why": "2000 + 6 × 4 = 2024."
+  },
+  {
+   "id": "PF06-04",
+   "topic": "PF06",
+   "d": 2,
+   "skill": "apply",
+   "q": "For `int m[3][4]` stored row-major, which element comes right after `m[0][3]` in memory?",
+   "o": [
+    "m[1][3]",
+    "m[1][0]",
+    "m[0][4]",
+    "m[3][0]"
+   ],
+   "a": "B",
+   "why": "Row 0 ends at m[0][3]; row 1 starts with m[1][0]."
+  },
+  {
+   "id": "PF06-05",
+   "topic": "PF06",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why can a C++ function change the caller's array without returning it?",
+   "o": [
+    "The array's address is passed, so the function works on the original",
+    "C++ copies arrays twice",
+    "The function returns it automatically",
+    "Arrays are global"
+   ],
+   "a": "A",
+   "why": "An array argument decays to a pointer to its first element."
+  },
+  {
+   "id": "PF06-06",
+   "topic": "PF06",
+   "d": 2,
+   "skill": "understand",
+   "q": "Why is reading `a[i]` from an array O(1)?",
+   "o": [
+    "It uses binary search",
+    "The array is small",
+    "Its address is computed directly from the base address and i",
+    "The array is sorted"
+   ],
+   "a": "C",
+   "why": "Contiguous storage allows direct address calculation."
+  },
+  {
+   "id": "PF06-07",
+   "topic": "PF06",
+   "d": 3,
+   "skill": "apply",
+   "q": "For `double t[5][8]` (8-byte doubles) at base address 1000, row-major, what is the address of `t[2][3]`?",
+   "o": [
+    "1240",
+    "1019",
+    "1152",
+    "1160"
+   ],
+   "a": "C",
+   "why": "(2 × 8 + 3) = 19 elements come before it; 19 × 8 bytes = 152; 1000 + 152 = 1152."
+  },
+  {
+   "id": "PF06-08",
+   "topic": "PF06",
+   "d": 3,
+   "skill": "analyze",
+   "q": "`int a[5] = {1,2,3,4,5}; for (int i = 0; i <= 5; i++) sum += a[i];` What is wrong?",
+   "o": [
+    "sum should be a float",
+    "The array needs 6 initial values",
+    "It reads a[5], which is outside the array (undefined behaviour)",
+    "Nothing"
+   ],
+   "a": "C",
+   "why": "Valid indices are 0–4; i <= 5 reads one past the end."
+  },
+  {
+   "id": "PF07-01",
+   "topic": "PF07",
+   "d": 1,
+   "skill": "understand",
+   "q": "What does a function prototype tell the compiler?",
+   "o": [
+    "Where the function is stored in memory",
+    "The function's full body",
+    "How long the function takes",
+    "The function's name, return type and parameter types"
+   ],
+   "a": "D",
+   "why": "A prototype declares the interface so calls can be checked."
+  },
+  {
+   "id": "PF07-02",
+   "topic": "PF07",
+   "d": 1,
+   "skill": "understand",
+   "q": "When a function returns, what happens to its stack frame?",
+   "o": [
+    "It moves to the heap",
+    "It is saved to disk",
+    "It is popped off the stack",
+    "It is kept forever"
+   ],
+   "a": "C",
+   "why": "Returning unwinds the stack: the frame's local variables are gone."
+  },
+  {
+   "id": "PF07-03",
+   "topic": "PF07",
+   "d": 2,
+   "skill": "apply",
+   "q": "`void f(int &n) { n *= 2; } int x = 4; f(x); f(x);` What is x?",
+   "o": [
+    "32",
+    "8",
+    "4",
+    "16"
+   ],
+   "a": "D",
+   "why": "x is passed by reference: 4 → 8 → 16."
+  },
+  {
+   "id": "PF07-04",
+   "topic": "PF07",
+   "d": 2,
+   "skill": "apply",
+   "q": "`void g(int n) { n = 0; } int y = 9; g(y);` What is y after the call?",
+   "o": [
+    "Undefined",
+    "0",
+    "Compile error",
+    "9"
+   ],
+   "a": "D",
+   "why": "Pass by value changes only the copy."
+  },
+  {
+   "id": "PF07-05",
+   "topic": "PF07",
+   "d": 2,
+   "skill": "analyze",
+   "q": "main calls A, A calls B, B calls C. Which function's frame is on top of the stack while C runs, and which finishes first?",
+   "o": [
+    "main on top; main finishes first",
+    "B on top; A finishes first",
+    "A on top; B finishes first",
+    "C on top; C finishes first"
+   ],
+   "a": "D",
+   "why": "Last-in, first-out: C was pushed last and returns first."
+  },
+  {
+   "id": "PF07-06",
+   "topic": "PF07",
+   "d": 2,
+   "skill": "understand",
+   "q": "What is special about a `static` local variable in C++?",
+   "o": [
+    "It keeps its value between calls to the function",
+    "It is visible in every file",
+    "It cannot be changed",
+    "It is stored in a register"
+   ],
+   "a": "A",
+   "why": "A static local is created once and lives for the whole program."
+  },
+  {
+   "id": "PF07-07",
+   "topic": "PF07",
+   "d": 3,
+   "skill": "analyze",
+   "q": "`int* make() { int v = 7; return &v; }` What is wrong?",
+   "o": [
+    "Nothing",
+    "It returns a copy",
+    "It returns the address of a local that no longer exists after the call",
+    "int* is not a valid return type"
+   ],
+   "a": "C",
+   "why": "v lives in make()'s frame, which is popped on return: a dangling pointer."
+  },
+  {
+   "id": "PF07-08",
+   "topic": "PF07",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A function needs to give back both the minimum and maximum of an array. Which design is cleanest in C++?",
+   "o": [
+    "Call the function twice with a flag",
+    "Pass two reference parameters, `void minMax(const int a[], int n, int &mn, int &mx)`",
+    "Print them and return nothing",
+    "Use global variables min and max"
+   ],
+   "a": "B",
+   "why": "Reference parameters return several results without globals."
+  },
+  {
+   "id": "PF08-01",
+   "topic": "PF08",
+   "d": 1,
+   "skill": "understand",
+   "q": "What marks the end of a C-style string?",
+   "o": [
+    "Its length stored in front",
+    "A space",
+    "The null character '\\0'",
+    "A newline"
+   ],
+   "a": "C",
+   "why": "C-strings are null-terminated."
+  },
+  {
+   "id": "PF08-02",
+   "topic": "PF08",
+   "d": 1,
+   "skill": "apply",
+   "q": "In Python, what is `\"programming\"[3:6]`?",
+   "o": [
+    "gra",
+    "amm",
+    "ogr",
+    "ram"
+   ],
+   "a": "A",
+   "why": "p-r-o-g-r-a-m…: indices 3, 4, 5 are 'g', 'r', 'a'; the end index 6 is not included."
+  },
+  {
+   "id": "PF08-03",
+   "topic": "PF08",
+   "d": 2,
+   "skill": "apply",
+   "q": "What is the minimum size of a char array to hold \"NSCT2027\" as a C-string?",
+   "o": [
+    "7",
+    "9",
+    "8",
+    "10"
+   ],
+   "a": "B",
+   "why": "8 characters plus the null terminator = 9."
+  },
+  {
+   "id": "PF08-04",
+   "topic": "PF08",
+   "d": 2,
+   "skill": "analyze",
+   "q": "`char a[] = \"cat\", b[] = \"cat\"; if (a == b) cout << \"same\"; else cout << \"diff\";` prints:",
+   "o": [
+    "diff",
+    "cat",
+    "Compile error",
+    "same"
+   ],
+   "a": "A",
+   "why": "== compares the two array addresses, which differ. Use strcmp."
+  },
+  {
+   "id": "PF08-05",
+   "topic": "PF08",
+   "d": 2,
+   "skill": "apply",
+   "q": "`char c = '7'; int d = c - '0';` What is d?",
+   "o": [
+    "7",
+    "55",
+    "'7'",
+    "0"
+   ],
+   "a": "A",
+   "why": "'7' is 55 and '0' is 48; 55 − 48 = 7."
+  },
+  {
+   "id": "PF08-06",
+   "topic": "PF08",
+   "d": 2,
+   "skill": "understand",
+   "q": "What does `strcmp(\"apple\", \"apple\")` return?",
+   "o": [
+    "-1",
+    "1",
+    "0",
+    "true"
+   ],
+   "a": "C",
+   "why": "strcmp returns 0 for equal strings."
+  },
+  {
+   "id": "PF08-07",
+   "topic": "PF08",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Python: `s = \"data\"; s[0] = \"D\"` What happens?",
+   "o": [
+    "TypeError, because strings are immutable",
+    "s becomes 'Data'",
+    "Nothing",
+    "s becomes 'Ddata'"
+   ],
+   "a": "A",
+   "why": "Strings cannot be changed in place; use s = 'D' + s[1:]."
+  },
+  {
+   "id": "PF08-08",
+   "topic": "PF08",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "To check if a word is a palindrome in Python, which is simplest and correct?",
+   "o": [
+    "len(word) % 2 == 0",
+    "word[0] == word[-1]",
+    "word == word.upper()",
+    "word == word[::-1]"
+   ],
+   "a": "D",
+   "why": "Reversing with [::-1] and comparing checks every position."
+  },
+  {
+   "id": "PF09-01",
+   "topic": "PF09",
+   "d": 1,
+   "skill": "understand",
+   "q": "What does the `&` operator give in `p = &x;`?",
+   "o": [
+    "The address of x",
+    "The size of x",
+    "The value of x",
+    "A copy of x"
+   ],
+   "a": "A",
+   "why": "& is the address-of operator."
+  },
+  {
+   "id": "PF09-02",
+   "topic": "PF09",
+   "d": 1,
+   "skill": "apply",
+   "q": "`int a = 5; int *p = &a; *p = *p + 3;` What is a?",
+   "o": [
+    "5",
+    "An address",
+    "3",
+    "8"
+   ],
+   "a": "D",
+   "why": "*p refers to a, so a becomes 8."
+  },
+  {
+   "id": "PF09-03",
+   "topic": "PF09",
+   "d": 2,
+   "skill": "apply",
+   "q": "`int v[] = {10, 20, 30, 40}; int *p = v; p += 2;` What is `*p`?",
+   "o": [
+    "10",
+    "20",
+    "30",
+    "40"
+   ],
+   "a": "C",
+   "why": "p moves two ints forward to v[2]."
+  },
+  {
+   "id": "PF09-04",
+   "topic": "PF09",
+   "d": 2,
+   "skill": "understand",
+   "q": "Memory allocated with `new` that is never deleted causes:",
+   "o": [
+    "A stack overflow",
+    "A syntax error",
+    "A memory leak",
+    "A dangling reference"
+   ],
+   "a": "C",
+   "why": "The heap block stays reserved but can no longer be reached or freed."
+  },
+  {
+   "id": "PF09-05",
+   "topic": "PF09",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Which is the correct way to free `int *a = new int[100];`?",
+   "o": [
+    "a = 0;",
+    "delete[] a;",
+    "delete a;",
+    "free(a[0]);"
+   ],
+   "a": "B",
+   "why": "Arrays allocated with new[] must be freed with delete[]."
+  },
+  {
+   "id": "PF09-06",
+   "topic": "PF09",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which statement about a C++ reference is true?",
+   "o": [
+    "It stores a copy of the value",
+    "It can be re-pointed later",
+    "It must be initialised and always refers to the same object",
+    "It can be NULL"
+   ],
+   "a": "C",
+   "why": "A reference is a permanent alias."
+  },
+  {
+   "id": "PF09-07",
+   "topic": "PF09",
+   "d": 3,
+   "skill": "analyze",
+   "q": "`int *p = new int(5); delete p; cout << *p;` What is the problem?",
+   "o": [
+    "Nothing",
+    "Memory leak",
+    "Wrong syntax for new",
+    "Use of a dangling pointer after delete"
+   ],
+   "a": "D",
+   "why": "After delete, p points to freed memory; reading it is undefined behaviour."
+  },
+  {
+   "id": "PF09-08",
+   "topic": "PF09",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A program must store marks for a class whose size is only known when it runs. Which is best in modern C++?",
+   "o": [
+    "A fixed `int marks[30]`",
+    "A pointer to a local array",
+    "std::vector<int> marks(n); (or new int[n] with a matching delete[])",
+    "A global array of 1,000,000"
+   ],
+   "a": "C",
+   "why": "Dynamic size needs heap memory; std::vector manages it safely."
+  },
+  {
+   "id": "PF10-01",
+   "topic": "PF10",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which C++ class is used to read from a file?",
+   "o": [
+    "ifstream",
+    "ofstream",
+    "cin",
+    "iostream only"
+   ],
+   "a": "A",
+   "why": "ifstream = input file stream."
+  },
+  {
+   "id": "PF10-02",
+   "topic": "PF10",
+   "d": 1,
+   "skill": "understand",
+   "q": "What does opening an existing file with Python mode 'w' do?",
+   "o": [
+    "Raises an error",
+    "Erases its content and writes from the start",
+    "Opens it read-only",
+    "Adds to the end"
+   ],
+   "a": "B",
+   "why": "'w' truncates the file."
+  },
+  {
+   "id": "PF10-03",
+   "topic": "PF10",
+   "d": 2,
+   "skill": "apply",
+   "q": "A program must add today's attendance to an existing log without losing old lines. Which mode?",
+   "o": [
+    "'r'",
+    "'w'",
+    "'a'",
+    "'rb'"
+   ],
+   "a": "C",
+   "why": "Append mode writes at the end."
+  },
+  {
+   "id": "PF10-04",
+   "topic": "PF10",
+   "d": 2,
+   "skill": "understand",
+   "q": "What is the main benefit of `with open(...) as f:` in Python?",
+   "o": [
+    "It allows binary only",
+    "The file is closed automatically, even if an error occurs",
+    "It reads faster",
+    "It encrypts the file"
+   ],
+   "a": "B",
+   "why": "The with block guarantees close."
+  },
+  {
+   "id": "PF10-05",
+   "topic": "PF10",
+   "d": 2,
+   "skill": "analyze",
+   "q": "A line read from a file is 'Zara,74\\n'. `int(line.split(',')[1])` works, but comparing `line.split(',')[1] == '74'` is False. Why?",
+   "o": [
+    "The second part is '74\\n', which includes the newline",
+    "int() changed the string",
+    "Files are binary",
+    "split does not work on files"
+   ],
+   "a": "A",
+   "why": "Each line keeps its newline; strip() removes it."
+  },
+  {
+   "id": "PF10-06",
+   "topic": "PF10",
+   "d": 2,
+   "skill": "understand",
+   "q": "Compared to text files, binary files are usually:",
+   "o": [
+    "Only for images",
+    "Human-readable",
+    "Always larger",
+    "Compact and stored exactly as in memory"
+   ],
+   "a": "D",
+   "why": "Binary files hold raw bytes without text conversion."
+  },
+  {
+   "id": "PF10-07",
+   "topic": "PF10",
+   "d": 3,
+   "skill": "analyze",
+   "q": "`ifstream in(\"data.txt\"); int x; while (in >> x) sum += x;` If data.txt does not exist, what happens?",
+   "o": [
+    "A new file is created",
+    "The program crashes immediately",
+    "The loop does not run, because the stream is in a failed state",
+    "sum becomes -1"
+   ],
+   "a": "C",
+   "why": "Opening fails silently; checking `if (!in)` should report it."
+  },
+  {
+   "id": "PF10-08",
+   "topic": "PF10",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A program stores 1 million numbers that only it will read back, and speed and size matter. Which choice is best?",
+   "o": [
+    "A binary file",
+    "A text file with commas",
+    "A text file with one number per line",
+    "Printing them to the screen"
+   ],
+   "a": "A",
+   "why": "Binary avoids text conversion and is more compact."
+  }
+ ]
+}
