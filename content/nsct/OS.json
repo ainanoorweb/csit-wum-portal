@@ -1,0 +1,2167 @@
+{
+ "course": "OS",
+ "notes": {
+  "OS01": {
+   "oneLine": "An **operating system** manages hardware and gives programs services. User programs ask for services through **system calls**, which switch the CPU from **user mode** to **kernel mode**.",
+   "points": [
+    "OS goals: convenience, efficiency, resource management (CPU, memory, files, devices), protection.",
+    "**Dual mode**: a **mode bit** separates user mode (restricted) and kernel mode (privileged instructions, I/O, memory management).",
+    "**System call** categories: process control (fork, exec, exit, wait), file management (open, read, write, close), device management, information (getpid, time), communication (pipe, socket), protection (chmod).",
+    "An **interrupt** (hardware) or **trap** (software, e.g. system call or divide-by-zero) transfers control to the kernel.",
+    "Structures: **monolithic** (one big kernel, fast; Linux), **layered**, **microkernel** (minimal kernel, services in user space; more robust, more message passing), **modular** (loadable modules), **hybrid** (Windows, macOS).",
+    "Types: batch, time-sharing (multitasking), real-time (hard/soft deadlines), distributed, embedded, mobile.",
+    "**Booting**: firmware (BIOS/UEFI) → bootloader → kernel → init/systemd."
+   ],
+   "code": {
+    "lang": "c",
+    "source": "#include <unistd.h>\n#include <fcntl.h>\nint main(void) {\n    int fd = open(\"notes.txt\", O_RDONLY);   /* system call: enter kernel */\n    char buf[64];\n    ssize_t n = read(fd, buf, sizeof buf);  /* system call */\n    write(1, buf, n);                        /* system call: fd 1 = stdout */\n    close(fd);\n    return 0;\n}",
+    "title": "Each of these is a system call"
+   },
+   "table": {
+    "head": [
+     "Kernel design",
+     "Idea",
+     "Trade-off"
+    ],
+    "rows": [
+     [
+      "Monolithic",
+      "All services in kernel space",
+      "Fast; a bug can crash everything"
+     ],
+     [
+      "Microkernel",
+      "Minimal kernel, services as user processes",
+      "Robust; message-passing overhead"
+     ],
+     [
+      "Layered",
+      "Each layer uses only lower ones",
+      "Clean; can be slow, hard to define layers"
+     ],
+     [
+      "Modular / hybrid",
+      "Core kernel plus loadable modules",
+      "Flexible; common today"
+     ]
+    ]
+   },
+   "trap": "A **system call** is how a program asks the kernel for a service; a library function like `printf` is **not** itself a system call, though it may call `write` inside.",
+   "remember": "User mode for apps, kernel mode for the OS; system calls cross the line.",
+   "mistakes": [
+    "Thinking user programs can run privileged instructions directly.",
+    "Confusing a trap (software-caused) with a hardware interrupt."
+   ],
+   "summary": [
+    "OS roles and dual mode.",
+    "System calls and interrupts.",
+    "Kernel structures and OS types."
+   ]
+  },
+  "OS02": {
+   "oneLine": "A **process** is a program in execution with its own memory, registers and state. The OS tracks each one in a **process control block (PCB)**, moves it through **states**, and lets processes cooperate through **inter-process communication (IPC)**.",
+   "points": [
+    "Process memory: **text** (code), **data** (globals), **heap** (dynamic), **stack** (calls).",
+    "States: **new → ready → running → waiting (blocked) → ready … → terminated**. Running → ready on a timer interrupt; running → waiting on I/O.",
+    "**PCB**: process ID, state, program counter, registers, scheduling info, memory info, open files.",
+    "**Context switch**: save the running process's state into its PCB and load another's: pure overhead.",
+    "UNIX `fork()` creates a child copy; returns **0 in the child** and the **child's PID in the parent**. `exec()` replaces the program; `wait()` waits for a child. A **zombie** has exited but not been waited for; an **orphan** lost its parent.",
+    "Schedulers: long-term (admits jobs), short-term (picks next to run), medium-term (swaps out).",
+    "**IPC**: **shared memory** (fast; needs synchronisation) and **message passing** (send/receive; pipes, sockets, message queues)."
+   ],
+   "code": {
+    "lang": "c",
+    "source": "#include <stdio.h>\n#include <unistd.h>\nint main(void) {\n    fork();\n    fork();\n    printf(\"hi\\n\");      /* how many times? */\n    return 0;\n}\n/* Each fork doubles the processes: 2^2 = 4 processes, so \"hi\" prints 4 times */",
+    "title": "Counting fork() calls"
+   },
+   "table": {
+    "head": [
+     "Transition",
+     "Cause"
+    ],
+    "rows": [
+     [
+      "Ready → Running",
+      "Scheduler dispatches the process"
+     ],
+     [
+      "Running → Ready",
+      "Time slice ends (interrupt) or preemption"
+     ],
+     [
+      "Running → Waiting",
+      "Requests I/O or waits for an event"
+     ],
+     [
+      "Waiting → Ready",
+      "I/O completes or the event happens"
+     ],
+     [
+      "Running → Terminated",
+      "Process exits"
+     ]
+    ]
+   },
+   "trap": "A process that finishes I/O goes from **waiting to ready**, not straight to running; it must be scheduled again.",
+   "remember": "n fork() calls in a row → 2ⁿ processes.",
+   "mistakes": [
+    "Thinking fork() returns 0 in the parent.",
+    "Confusing a program (passive file) with a process (active execution)."
+   ],
+   "summary": [
+    "Process memory and states.",
+    "PCB and context switching.",
+    "fork/exec/wait and IPC."
+   ]
+  },
+  "OS03": {
+   "oneLine": "A **thread** is a unit of execution inside a process. Threads of one process **share code, data, heap and open files** but each has its **own stack, registers and program counter**, so they are cheaper to create and switch than processes.",
+   "points": [
+    "Benefits: responsiveness, resource sharing, economy, use of **multicore** CPUs.",
+    "**User-level threads**: managed by a library; fast to switch; but one blocking system call can block all threads (in many-to-one).",
+    "**Kernel-level threads**: managed by the OS; can run on different cores; more overhead.",
+    "Mapping models: **many-to-one**, **one-to-one** (Linux, Windows), **many-to-many**.",
+    "**Concurrency** (making progress on several tasks) vs **parallelism** (running at the same instant on several cores).",
+    "**Amdahl's law**: speedup ≤ 1 / (S + (1 − S)/N), where S is the serial fraction and N cores.",
+    "APIs: POSIX **Pthreads**, Java threads, Windows threads; implicit threading with thread pools and OpenMP.",
+    "Shared data between threads needs **synchronisation** (next topic)."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "Amdahl's law: 20% of a program is serial (S = 0.2), N = 4 cores\nspeedup = 1 / (0.2 + 0.8 / 4) = 1 / (0.2 + 0.2) = 2.5\nEven with infinite cores: 1 / 0.2 = 5 (the serial part limits everything)",
+    "title": "Why more cores do not always help"
+   },
+   "table": {
+    "head": [
+     "",
+     "Process",
+     "Thread"
+    ],
+    "rows": [
+     [
+      "Memory",
+      "Own address space",
+      "Shares the process's address space"
+     ],
+     [
+      "Creation cost",
+      "High",
+      "Low"
+     ],
+     [
+      "Context switch",
+      "Slower",
+      "Faster"
+     ],
+     [
+      "Own",
+      "Code, data, heap, stack, files",
+      "Stack, registers, program counter"
+     ],
+     [
+      "A crash affects",
+      "Usually that process only",
+      "The whole process"
+     ]
+    ]
+   },
+   "trap": "Threads of the same process **share** global variables and the heap, but each has a **private stack**.",
+   "remember": "Speedup is capped by the serial part: max = 1 / S.",
+   "mistakes": [
+    "Thinking threads have separate heaps.",
+    "Expecting 8 cores to give an 8× speedup for any program."
+   ],
+   "summary": [
+    "Threads vs processes.",
+    "User vs kernel threads and mapping models.",
+    "Concurrency, parallelism, Amdahl's law."
+   ]
+  },
+  "OS04": {
+   "oneLine": "**CPU scheduling** chooses which ready process runs next. Algorithms include **FCFS, SJF, SRTF, Priority, Round Robin** and multilevel queues, compared by **waiting time, turnaround time, response time, throughput and CPU utilisation**.",
+   "points": [
+    "**Turnaround time** = completion − arrival. **Waiting time** = turnaround − burst. **Response time** = first run − arrival.",
+    "**FCFS**: non-preemptive, simple; long jobs first cause the **convoy effect**.",
+    "**SJF** (non-preemptive) gives the **minimum average waiting time** for known bursts; **SRTF** is its preemptive form. Problem: bursts must be predicted; long jobs may **starve**.",
+    "**Priority**: may starve low priority; fix with **ageing** (raise priority over time).",
+    "**Round Robin**: each process gets a **time quantum**; good response time; too small a quantum → many context switches; too large → becomes FCFS.",
+    "**Multilevel (feedback) queues**: separate queues (e.g. interactive vs batch), processes can move between them.",
+    "**Preemptive** schedulers can take the CPU away; **non-preemptive** wait until the process blocks or ends."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "Process  Arrival  Burst        FCFS order: P1 P2 P3\nP1       0        8            Gantt: P1 0-8 | P2 8-12 | P3 12-14\nP2       1        4            Waiting: P1 0, P2 8-1 = 7, P3 12-2 = 10  -> average 17/3 ≈ 5.67\nP3       2        2\n                               SJF (non-preemptive): P1 0-8 | P3 8-10 | P2 10-14\n                               Waiting: P1 0, P3 6, P2 9  -> average 15/3 = 5",
+    "title": "FCFS vs SJF on the same jobs"
+   },
+   "table": {
+    "head": [
+     "Algorithm",
+     "Preemptive?",
+     "Strength",
+     "Weakness"
+    ],
+    "rows": [
+     [
+      "FCFS",
+      "No",
+      "Simple, fair by arrival",
+      "Convoy effect"
+     ],
+     [
+      "SJF",
+      "No",
+      "Minimum average waiting time",
+      "Needs burst estimates; starvation"
+     ],
+     [
+      "SRTF",
+      "Yes",
+      "Even lower waiting for short jobs",
+      "Starvation, overhead"
+     ],
+     [
+      "Priority",
+      "Either",
+      "Important work first",
+      "Starvation (fix: ageing)"
+     ],
+     [
+      "Round Robin",
+      "Yes",
+      "Good response time, fair",
+      "Quantum choice matters"
+     ]
+    ]
+   },
+   "trap": "Round Robin with a **very large quantum** behaves like **FCFS**; with a very small one, context switches dominate.",
+   "remember": "Turnaround = finish − arrival. Waiting = turnaround − burst.",
+   "mistakes": [
+    "Forgetting to subtract arrival time.",
+    "Calling SJF starvation-free."
+   ],
+   "summary": [
+    "Scheduling criteria and formulas.",
+    "FCFS, SJF, SRTF, Priority, RR.",
+    "Starvation, ageing, multilevel queues."
+   ]
+  },
+  "OS05": {
+   "oneLine": "When processes or threads share data, **race conditions** can corrupt it. The **critical-section problem** is solved with **mutex locks, semaphores and monitors**, which must provide **mutual exclusion, progress and bounded waiting**.",
+   "points": [
+    "**Race condition**: the result depends on the order of access (e.g. two threads doing `count++` at the same time).",
+    "Critical-section requirements: **mutual exclusion** (one at a time), **progress** (no needless blocking), **bounded waiting** (no starvation).",
+    "**Peterson's solution**: classic two-process software solution (flag[] and turn).",
+    "Hardware support: atomic **test-and-set**, **compare-and-swap**.",
+    "**Mutex lock**: acquire/release; **spinlock** busy-waits (fine for short waits on multicore).",
+    "**Semaphore** S: **wait (P)**: S−−, block if S < 0; **signal (V)**: S++, wake one. **Binary** (0/1) or **counting** (number of resources).",
+    "**Monitor**: high-level construct; only one thread inside at a time; **condition variables** with wait/signal.",
+    "Classic problems: **bounded buffer (producer–consumer)**, **readers–writers**, **dining philosophers**."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "Bounded buffer with semaphores (n slots):\n  mutex = 1, empty = n, full = 0\n\nProducer:                 Consumer:\n  wait(empty)               wait(full)\n  wait(mutex)               wait(mutex)\n    add item                  remove item\n  signal(mutex)             signal(mutex)\n  signal(full)              signal(empty)",
+    "title": "Producer–consumer"
+   },
+   "table": {
+    "head": [
+     "Tool",
+     "Value / idea",
+     "Typical use"
+    ],
+    "rows": [
+     [
+      "Mutex",
+      "Locked or unlocked",
+      "Protect one critical section"
+     ],
+     [
+      "Binary semaphore",
+      "0 or 1",
+      "Mutual exclusion or signalling"
+     ],
+     [
+      "Counting semaphore",
+      "0 … n",
+      "n identical resources (buffer slots, printers)"
+     ],
+     [
+      "Monitor",
+      "One thread inside; condition variables",
+      "Language-level synchronisation"
+     ]
+    ]
+   },
+   "trap": "In producer–consumer, swapping the order to **wait(mutex)** before **wait(empty)** can **deadlock**: the producer holds the lock while waiting for space that the consumer can never free.",
+   "remember": "wait = P = decrement (maybe block); signal = V = increment (maybe wake).",
+   "mistakes": [
+    "Thinking `count++` is a single atomic step (it is load, add, store).",
+    "Forgetting to signal, leaving threads blocked forever."
+   ],
+   "summary": [
+    "Race conditions and the critical-section problem.",
+    "Mutexes, semaphores, monitors.",
+    "Classic synchronisation problems."
+   ]
+  },
+  "OS06": {
+   "oneLine": "A **deadlock** happens when processes each hold resources and wait for others in a cycle, so none can continue. It needs **four conditions** together; systems **prevent**, **avoid** (Banker's algorithm), or **detect and recover**.",
+   "points": [
+    "Coffman conditions (all four needed): **mutual exclusion**, **hold and wait**, **no preemption**, **circular wait**.",
+    "**Resource-allocation graph**: request edges P → R, assignment edges R → P. A cycle with single-instance resources means **deadlock**; with multi-instance resources a cycle means **possible** deadlock.",
+    "**Prevention**: break one condition (e.g. request all resources at once; order resources numerically to stop circular wait; allow preemption).",
+    "**Avoidance**: only grant requests that keep the system in a **safe state**. **Banker's algorithm**: Need = Max − Allocation; find a sequence where each process's Need ≤ Available, then it releases its allocation.",
+    "**Detection**: periodically look for cycles/unsafe states; **recovery** by terminating processes or preempting resources (rollback).",
+    "**Ignore** it (ostrich approach): many general OSs leave it to applications.",
+    "Deadlock differs from **starvation** (waiting indefinitely while others progress) and **livelock** (busy but no progress)."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "Available: A=3 B=3\n        Allocation   Max     Need (Max - Alloc)\nP0      0 1          2 3     2 2\nP1      2 0          3 2     1 2\nP2      1 1          3 3     2 2\n\nNeed P0 (2,2) <= (3,3)? yes -> run P0, Available = (3,3)+(0,1) = (3,4)\nNeed P1 (1,2) <= (3,4)? yes -> Available = (5,4)\nNeed P2 (2,2) <= (5,4)? yes -> Available = (6,5)\nSafe sequence: P0, P1, P2",
+    "title": "Banker's safety check"
+   },
+   "table": {
+    "head": [
+     "Strategy",
+     "How",
+     "Cost"
+    ],
+    "rows": [
+     [
+      "Prevention",
+      "Make one Coffman condition impossible",
+      "Low resource use, inflexible"
+     ],
+     [
+      "Avoidance",
+      "Grant only safe requests (Banker's)",
+      "Needs maximum needs in advance"
+     ],
+     [
+      "Detection + recovery",
+      "Find deadlocks, then kill or roll back",
+      "Lost work, detection overhead"
+     ],
+     [
+      "Ignore",
+      "Do nothing; reboot if it happens",
+      "Rare failures accepted"
+     ]
+    ]
+   },
+   "trap": "An **unsafe state** is **not necessarily** a deadlock; it only means deadlock **might** happen. A safe state guarantees it will not.",
+   "remember": "Mutual exclusion + hold and wait + no preemption + circular wait = deadlock.",
+   "mistakes": [
+    "Thinking any cycle in a multi-instance graph means deadlock.",
+    "Computing Need as Max + Allocation."
+   ],
+   "summary": [
+    "Four necessary conditions.",
+    "Resource-allocation graphs.",
+    "Prevention, avoidance (Banker's), detection, recovery."
+   ]
+  },
+  "OS07": {
+   "oneLine": "**Memory management** shares main memory among processes. Programs use **logical addresses** that the **MMU** maps to **physical addresses**. Early schemes used **swapping** and **contiguous allocation** with fixed or variable partitions.",
+   "points": [
+    "**Address binding** at compile time, load time or (usually) **execution time** with an MMU.",
+    "**Base (relocation) and limit registers**: physical = base + logical, if logical < limit; otherwise a trap.",
+    "**Swapping**: move a whole process to disk and back to free memory (costly; modern systems swap pages instead).",
+    "**Fixed partitions**: wasted space inside a partition = **internal fragmentation**.",
+    "**Variable (dynamic) partitions**: holes appear between processes = **external fragmentation**; fixed by **compaction** (moving processes together).",
+    "Placement: **first fit** (first hole big enough; fast), **best fit** (smallest adequate hole; leaves tiny holes), **worst fit** (largest hole).",
+    "**50-percent rule** (first fit): for N allocated blocks, about 0.5N blocks are lost to fragmentation."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "Holes (in order): 100K, 500K, 200K, 300K, 600K\nRequests: 212K, 417K, 112K, 426K\n\nFirst fit:  212 -> 500 (288 left) | 417 -> 600 | 112 -> 288 | 426 -> must wait\nBest fit:   212 -> 300 | 417 -> 500 | 112 -> 200 | 426 -> 600   (all placed)\nWorst fit:  212 -> 600 (388 left) | 417 -> 500 | 112 -> 388 | 426 -> must wait",
+    "title": "Placement strategies"
+   },
+   "table": {
+    "head": [
+     "Scheme",
+     "Fragmentation",
+     "Notes"
+    ],
+    "rows": [
+     [
+      "Fixed partitions",
+      "Internal",
+      "Simple; limits number and size of processes"
+     ],
+     [
+      "Variable partitions",
+      "External",
+      "Flexible; needs compaction"
+     ],
+     [
+      "Paging (next topic)",
+      "Internal (last page only)",
+      "No external fragmentation"
+     ],
+     [
+      "Segmentation",
+      "External",
+      "Matches program structure"
+     ]
+    ]
+   },
+   "trap": "**Internal** fragmentation = wasted space **inside** an allocated block; **external** = free space split **between** blocks.",
+   "remember": "Physical = base + logical (if logical < limit).",
+   "mistakes": [
+    "Saying best fit always uses memory best (it creates many tiny holes).",
+    "Confusing compaction (moving processes) with swapping."
+   ],
+   "summary": [
+    "Logical vs physical addresses; base/limit.",
+    "Swapping.",
+    "Contiguous allocation, fragmentation, fit strategies."
+   ]
+  },
+  "OS08": {
+   "oneLine": "**Paging** splits logical memory into fixed-size **pages** and physical memory into **frames** of the same size; a **page table** maps pages to frames. **Segmentation** divides memory into variable-size logical **segments** (code, data, stack). A **TLB** caches recent translations.",
+   "points": [
+    "Logical address = **page number p** + **offset d**. With page size 2^n, the low n bits are the offset.",
+    "Physical address = frame number × page size + offset.",
+    "Paging has **no external fragmentation**; internal fragmentation only in the last page (average half a page).",
+    "Page tables can be huge: use **multi-level (hierarchical)**, **hashed** or **inverted** page tables.",
+    "**TLB** (translation look-aside buffer): small, fast cache. **Effective access time** EAT = h × (TLB + mem) + (1 − h) × (TLB + 2 × mem), with hit ratio h.",
+    "Page table entries also hold **valid/invalid**, protection (read/write/execute), dirty and reference bits.",
+    "**Segmentation**: address = (segment, offset); segment table holds **base and limit**; matches the programmer's view; external fragmentation. Some systems combine segmentation with paging."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "Page size 4 KB = 2^12 -> 12-bit offset. Logical address 20,500:\n  page   = 20500 // 4096 = 5\n  offset = 20500 %  4096 = 20\nPage table: page 5 -> frame 9\n  physical = 9 × 4096 + 20 = 36,884\n\nTLB: hit ratio 80%, TLB 10 ns, memory 100 ns\n  EAT = 0.8 × (10 + 100) + 0.2 × (10 + 200) = 88 + 42 = 130 ns",
+    "title": "Translating an address and computing EAT"
+   },
+   "table": {
+    "head": [
+     "",
+     "Paging",
+     "Segmentation"
+    ],
+    "rows": [
+     [
+      "Unit size",
+      "Fixed (pages)",
+      "Variable (segments)"
+     ],
+     [
+      "Visible to programmer?",
+      "No",
+      "Yes (logical units)"
+     ],
+     [
+      "Fragmentation",
+      "Internal",
+      "External"
+     ],
+     [
+      "Table entry",
+      "Frame number + bits",
+      "Base + limit + bits"
+     ]
+    ]
+   },
+   "trap": "With a TLB **miss**, the CPU needs **two** memory accesses (page table, then data), plus the TLB lookup.",
+   "remember": "Offset bits = log₂(page size). Pages are logical, frames are physical.",
+   "mistakes": [
+    "Changing the offset during translation (only the page number is replaced).",
+    "Thinking paging causes external fragmentation."
+   ],
+   "summary": [
+    "Pages, frames, page tables.",
+    "Address translation and TLB EAT.",
+    "Multi-level tables; segmentation."
+   ]
+  },
+  "OS09": {
+   "oneLine": "**Virtual memory** lets a process run without being fully in RAM: pages are loaded **on demand**. A missing page causes a **page fault**; when memory is full, a **page replacement** algorithm chooses a victim. Too much paging causes **thrashing**.",
+   "points": [
+    "**Demand paging**: load a page only when it is first used; invalid bit → page fault → OS loads the page from disk → restarts the instruction.",
+    "EAT with page faults = (1 − p) × memory time + p × page-fault service time; even a tiny p makes things much slower.",
+    "Replacement algorithms: **FIFO** (oldest page; suffers **Belady's anomaly**: more frames can give more faults), **Optimal (OPT)** (replace the page used furthest in the future; lowest faults; not implementable, used as a benchmark), **LRU** (least recently used; good approximation), **Clock / second chance** (approximates LRU with reference bits), LFU/MFU.",
+    "**Copy-on-write**: after fork(), parent and child share pages until one writes.",
+    "**Thrashing**: processes spend more time paging than running, because their **working sets** do not fit. Fix: reduce the degree of multiprogramming, use the working-set model or page-fault frequency control.",
+    "**Locality of reference** (temporal and spatial) is why virtual memory works."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "Reference string: 7 0 1 2 0 3 0 4 2 3 0 3 2, frames = 3\n\nFIFO: 7 0 1 | 2 (out 7) | 0 hit | 3 (out 0) | 0 (out 1) | 4 (out 2) | 2 (out 3) | 3 (out 0) | 0 (out 4) | 3 hit | 2 hit\n      faults = 10\nLRU:  7 0 1 | 2 (out 7) | 0 hit | 3 (out 1) | 0 hit | 4 (out 2) | 2 (out 3) | 3 (out 0) | 0 (out 4) | 3 hit | 2 hit\n      faults = 9\nOPT:  faults = 7",
+    "title": "Counting page faults (13 references)"
+   },
+   "table": {
+    "head": [
+     "Algorithm",
+     "Replaces",
+     "Belady's anomaly?",
+     "Practical?"
+    ],
+    "rows": [
+     [
+      "FIFO",
+      "Oldest loaded page",
+      "Yes",
+      "Yes, simple"
+     ],
+     [
+      "Optimal",
+      "Page not needed for longest",
+      "No",
+      "No (needs the future)"
+     ],
+     [
+      "LRU",
+      "Least recently used page",
+      "No",
+      "Costly exactly; approximated"
+     ],
+     [
+      "Clock",
+      "First page with reference bit 0",
+      "No (in practice)",
+      "Yes"
+     ]
+    ]
+   },
+   "trap": "**Belady's anomaly** (more frames → more faults) happens with **FIFO**, not with LRU or Optimal (stack algorithms).",
+   "remember": "OPT looks forward; LRU looks back; FIFO looks at arrival.",
+   "mistakes": [
+    "Counting the first loads into empty frames as hits (they are faults).",
+    "Adding more processes when the system is thrashing."
+   ],
+   "summary": [
+    "Demand paging and page faults.",
+    "FIFO, OPT, LRU, Clock.",
+    "Thrashing, working sets, locality."
+   ]
+  },
+  "OS10": {
+   "oneLine": "A **file system** organises data on storage into **files** and **directories**, and manages **allocation** of disk blocks and **free space**. Each file has metadata in a structure like a UNIX **inode**.",
+   "points": [
+    "File attributes: name, type, size, location, protection, timestamps, owner. Operations: create, open, read, write, seek, close, delete.",
+    "Access methods: **sequential**, **direct (random)**, indexed.",
+    "Directory structures: single-level, two-level, **tree** (hierarchical), **acyclic graph** (shared files via links), general graph.",
+    "**Allocation**: **contiguous** (fast, simple; external fragmentation, hard to grow), **linked** (no fragmentation; slow random access, pointer loss risk; **FAT** keeps the links in a table), **indexed** (an index block lists all blocks; good random access; **inode** uses direct, single, double and triple indirect pointers).",
+    "**Free-space management**: bit vector (bitmap), linked free list, grouping, counting.",
+    "Links: **hard link** (another name for the same inode; same file system) vs **symbolic link** (a file holding a path; can dangle).",
+    "**Journaling** file systems (ext4, NTFS) log changes to recover quickly after crashes. Mounting attaches a file system to the directory tree."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "UNIX inode: 12 direct pointers, 1 single, 1 double, 1 triple indirect.\nBlock = 4 KB, pointer = 4 bytes -> 1,024 pointers per block\n\nDirect:          12 × 4 KB              = 48 KB\nSingle indirect: 1,024 × 4 KB           = 4 MB\nDouble indirect: 1,024² × 4 KB          = 4 GB\nTriple indirect: 1,024³ × 4 KB          = 4 TB",
+    "title": "How large can an inode-based file be?"
+   },
+   "table": {
+    "head": [
+     "Allocation",
+     "Random access",
+     "Fragmentation",
+     "Growing a file"
+    ],
+    "rows": [
+     [
+      "Contiguous",
+      "Fast",
+      "External",
+      "Hard"
+     ],
+     [
+      "Linked",
+      "Slow (follow links)",
+      "None",
+      "Easy"
+     ],
+     [
+      "Linked with FAT",
+      "Faster (table in memory)",
+      "None",
+      "Easy"
+     ],
+     [
+      "Indexed (inode)",
+      "Fast",
+      "None (index overhead)",
+      "Easy"
+     ]
+    ]
+   },
+   "trap": "Deleting the original file breaks a **symbolic link** (it dangles), but a **hard link** still reaches the data, because the inode stays until its link count reaches 0.",
+   "remember": "Contiguous = fast but rigid; linked = flexible but slow to seek; indexed = balanced.",
+   "mistakes": [
+    "Thinking a hard link can cross file systems.",
+    "Confusing a file's name with its inode."
+   ],
+   "summary": [
+    "Files, attributes, access methods, directories.",
+    "Contiguous, linked, FAT, indexed allocation.",
+    "Free space, links, journaling."
+   ]
+  },
+  "OS11": {
+   "oneLine": "**Disk scheduling** orders pending I/O requests to reduce **seek time** on hard disks. Algorithms: **FCFS, SSTF, SCAN (elevator), C-SCAN, LOOK, C-LOOK**. Access time = **seek + rotational latency + transfer**.",
+   "points": [
+    "HDD terms: platters, tracks, **cylinders**, sectors, read/write head. **Seek time**: move the arm; **rotational latency**: wait for the sector (average half a rotation).",
+    "**FCFS**: fair but often long head movement.",
+    "**SSTF** (shortest seek time first): pick the nearest request; good average; can **starve** far requests.",
+    "**SCAN** (elevator): move to one end serving requests, then reverse. **C-SCAN**: serve in one direction, jump back to the start without serving (more uniform waits).",
+    "**LOOK / C-LOOK**: like SCAN/C-SCAN but turn around at the **last request**, not the disk end.",
+    "**SSDs** have no moving head, so seek-based scheduling matters little; they use simple queues (e.g. NOOP/none) and need **TRIM** and wear levelling.",
+    "**RAID**: RAID 0 striping (speed, no redundancy), RAID 1 mirroring, RAID 5 striping with distributed parity (survives one disk failure), RAID 6 (two), RAID 10 (mirror + stripe)."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "Head at 53, queue: 98 183 37 122 14 124 65 67 (cylinders 0-199)\n\nFCFS: 53-98-183-37-122-14-124-65-67               total = 640\nSSTF: 53-65-67-37-14-98-122-124-183                total = 236\nSCAN (towards 0): 53-37-14-0-65-67-98-122-124-183  total = 53 + 183 = 236\nC-LOOK (upwards): 53-65-67-98-122-124-183-14-37    total = 130 + 169 + 23 = 322",
+    "title": "Total head movement for the same queue"
+   },
+   "table": {
+    "head": [
+     "Algorithm",
+     "Starvation?",
+     "Note"
+    ],
+    "rows": [
+     [
+      "FCFS",
+      "No",
+      "Simple, large movement"
+     ],
+     [
+      "SSTF",
+      "Possible",
+      "Like SJF for disks"
+     ],
+     [
+      "SCAN",
+      "No",
+      "Goes to the disk end"
+     ],
+     [
+      "C-SCAN",
+      "No",
+      "One direction; uniform wait"
+     ],
+     [
+      "LOOK / C-LOOK",
+      "No",
+      "Turns at the last request"
+     ]
+    ]
+   },
+   "trap": "SCAN goes all the way to the **end of the disk** (e.g. cylinder 0) before reversing; LOOK reverses at the **last pending request**.",
+   "remember": "Access time = seek + rotation + transfer. Average rotational latency = half a turn.",
+   "mistakes": [
+    "Forgetting the trip to cylinder 0 (or the max) in SCAN.",
+    "Applying seek-time optimisation reasoning to SSDs."
+   ],
+   "summary": [
+    "Disk access time.",
+    "FCFS, SSTF, SCAN, C-SCAN, LOOK, C-LOOK.",
+    "SSDs and RAID levels."
+   ]
+  },
+  "OS12": {
+   "oneLine": "**Protection** controls which processes and users may access which resources; **security** defends the system against threats. **Virtual machines** let several operating systems share one computer through a **hypervisor**.",
+   "points": [
+    "**Domain of protection**: the set of (object, rights) pairs a process may use. The **access matrix** (domains × objects) is stored as **ACLs** (per object) or **capability lists** (per domain).",
+    "**Principle of least privilege**; **need to know**.",
+    "UNIX permissions: owner/group/others × read/write/execute (e.g. 754 = rwx r-x r--); setuid runs a program with its owner's rights.",
+    "Security threats: malware, buffer overflows, privilege escalation, denial of service. Defences: authentication, encryption, firewalls, patching, auditing, sandboxing.",
+    "**Virtual machines**: **Type 1 (bare-metal) hypervisor** runs directly on hardware (VMware ESXi, Hyper-V, Xen, KVM); **Type 2 (hosted)** runs on a host OS (VirtualBox, VMware Workstation).",
+    "Benefits: isolation, consolidation, snapshots, testing several OSs. Hardware support: Intel VT-x, AMD-V.",
+    "**Containers** (Docker) share the host kernel: lighter and faster to start than VMs, but weaker isolation."
+   ],
+   "code": {
+    "lang": "bash",
+    "source": "chmod 754 report.sh     # owner rwx (7), group r-x (5), others r-- (4)\nls -l report.sh         # -rwxr-xr-- 1 hira staff ... report.sh",
+    "title": "UNIX permission bits"
+   },
+   "table": {
+    "head": [
+     "",
+     "Virtual machine",
+     "Container"
+    ],
+    "rows": [
+     [
+      "Includes",
+      "Full guest OS and kernel",
+      "App + libraries; shares host kernel"
+     ],
+     [
+      "Start time",
+      "Seconds to minutes",
+      "Milliseconds to seconds"
+     ],
+     [
+      "Size",
+      "GBs",
+      "MBs"
+     ],
+     [
+      "Isolation",
+      "Strong (hypervisor)",
+      "Weaker (shared kernel)"
+     ],
+     [
+      "Example",
+      "VirtualBox, KVM",
+      "Docker"
+     ]
+    ]
+   },
+   "trap": "A **Type 1** hypervisor runs **directly on the hardware**; a **Type 2** runs **as an application on a host OS**.",
+   "remember": "rwx = 4 + 2 + 1. ACL = per object; capability = per subject.",
+   "mistakes": [
+    "Reading 644 as 'everyone can write' (only the owner can).",
+    "Thinking containers include their own kernel."
+   ],
+   "summary": [
+    "Protection domains, access matrix, ACLs, capabilities.",
+    "UNIX permissions and threats.",
+    "Hypervisors, VMs and containers."
+   ]
+  }
+ },
+ "questions": [
+  {
+   "id": "OS01-01",
+   "topic": "OS01",
+   "d": 1,
+   "skill": "understand",
+   "q": "How does a user program request a service from the operating system?",
+   "o": [
+    "By running privileged instructions directly",
+    "By editing the kernel",
+    "Through a system call",
+    "By rebooting"
+   ],
+   "a": "C",
+   "why": "System calls switch to kernel mode safely."
+  },
+  {
+   "id": "OS01-02",
+   "topic": "OS01",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which kernel design runs most services such as file systems and drivers as user-space processes?",
+   "o": [
+    "Batch",
+    "Microkernel",
+    "Real-time",
+    "Monolithic"
+   ],
+   "a": "B",
+   "why": "The microkernel keeps only minimal functions in kernel space."
+  },
+  {
+   "id": "OS01-03",
+   "topic": "OS01",
+   "d": 2,
+   "skill": "apply",
+   "q": "Which is a process-control system call in UNIX?",
+   "o": [
+    "open()",
+    "read()",
+    "chmod()",
+    "fork()"
+   ],
+   "a": "D",
+   "why": "fork creates a new process."
+  },
+  {
+   "id": "OS01-04",
+   "topic": "OS01",
+   "d": 2,
+   "skill": "understand",
+   "q": "Why does the CPU have user mode and kernel mode?",
+   "o": [
+    "To stop user programs from executing privileged instructions that could harm the system",
+    "To run two OSs at once",
+    "To speed up I/O",
+    "To save power"
+   ],
+   "a": "A",
+   "why": "Protection depends on the mode bit."
+  },
+  {
+   "id": "OS01-05",
+   "topic": "OS01",
+   "d": 2,
+   "skill": "analyze",
+   "q": "A program divides by zero. What happens first?",
+   "o": [
+    "A trap (exception) transfers control to the OS",
+    "The disk restarts",
+    "The program continues with 0",
+    "Nothing happens"
+   ],
+   "a": "A",
+   "why": "The OS handles the exception, usually ending the program."
+  },
+  {
+   "id": "OS01-06",
+   "topic": "OS01",
+   "d": 2,
+   "skill": "understand",
+   "q": "An airbag controller must respond within strict deadlines every time. Which OS type fits?",
+   "o": [
+    "Time-sharing OS",
+    "Hard real-time OS",
+    "Network OS",
+    "Batch OS"
+   ],
+   "a": "B",
+   "why": "Missing a deadline counts as a failure."
+  },
+  {
+   "id": "OS01-07",
+   "topic": "OS01",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Why might a microkernel be slower than a monolithic kernel?",
+   "o": [
+    "It cannot use interrupts",
+    "It does not support files",
+    "It has more code in kernel space",
+    "Services communicate by message passing across user/kernel boundaries, adding overhead"
+   ],
+   "a": "D",
+   "why": "More context switches and messages."
+  },
+  {
+   "id": "OS01-08",
+   "topic": "OS01",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Is `printf()` in C a system call?",
+   "o": [
+    "Yes, always",
+    "Only on Windows",
+    "Only in kernel mode",
+    "No: it is a library function that may call the write() system call internally"
+   ],
+   "a": "D",
+   "why": "Libraries wrap system calls."
+  },
+  {
+   "id": "OS02-01",
+   "topic": "OS02",
+   "d": 1,
+   "skill": "understand",
+   "q": "Where does the OS store a process's state, program counter and registers?",
+   "o": [
+    "Page table only",
+    "Process control block (PCB)",
+    "Boot sector",
+    "File allocation table"
+   ],
+   "a": "B",
+   "why": "The PCB represents the process."
+  },
+  {
+   "id": "OS02-02",
+   "topic": "OS02",
+   "d": 1,
+   "skill": "understand",
+   "q": "A running process asks to read from the disk. Which state does it move to?",
+   "o": [
+    "Ready",
+    "New",
+    "Terminated",
+    "Waiting (blocked)"
+   ],
+   "a": "D",
+   "why": "It waits for the I/O to finish."
+  },
+  {
+   "id": "OS02-03",
+   "topic": "OS02",
+   "d": 2,
+   "skill": "apply",
+   "q": "How many processes exist after three consecutive fork() calls (counting the original)?",
+   "o": [
+    "8",
+    "3",
+    "4",
+    "6"
+   ],
+   "a": "A",
+   "why": "2³ = 8."
+  },
+  {
+   "id": "OS02-04",
+   "topic": "OS02",
+   "d": 2,
+   "skill": "understand",
+   "q": "What does fork() return in the child process?",
+   "o": [
+    "-1",
+    "The parent's PID",
+    "0",
+    "The child's PID"
+   ],
+   "a": "C",
+   "why": "The parent receives the child's PID."
+  },
+  {
+   "id": "OS02-05",
+   "topic": "OS02",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why is a context switch considered overhead?",
+   "o": [
+    "It deletes processes",
+    "It writes the disk",
+    "The CPU does no useful user work while saving and loading process state",
+    "It increases memory"
+   ],
+   "a": "C",
+   "why": "Frequent switches waste CPU time."
+  },
+  {
+   "id": "OS02-06",
+   "topic": "OS02",
+   "d": 2,
+   "skill": "understand",
+   "q": "A child process has exited, but its parent has not called wait(). The child is a:",
+   "o": [
+    "Zombie",
+    "Orphan",
+    "Daemon",
+    "Thread"
+   ],
+   "a": "A",
+   "why": "Its entry stays in the process table until reaped."
+  },
+  {
+   "id": "OS02-07",
+   "topic": "OS02",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Which IPC method is usually fastest for large data, but needs explicit synchronisation?",
+   "o": [
+    "Pipes",
+    "Sockets over the network",
+    "Message queues",
+    "Shared memory"
+   ],
+   "a": "D",
+   "why": "Processes read and write the same memory without kernel copies."
+  },
+  {
+   "id": "OS02-08",
+   "topic": "OS02",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A timer interrupt arrives while process P runs and its time slice is used up. What is P's next state?",
+   "o": [
+    "Terminated",
+    "Ready",
+    "New",
+    "Waiting"
+   ],
+   "a": "B",
+   "why": "Preempted processes go back to the ready queue."
+  },
+  {
+   "id": "OS03-01",
+   "topic": "OS03",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which of these does each thread have privately?",
+   "o": [
+    "Its own stack",
+    "Its own heap",
+    "Its own open-file table",
+    "Its own code section"
+   ],
+   "a": "A",
+   "why": "Threads share code, data, heap and files."
+  },
+  {
+   "id": "OS03-02",
+   "topic": "OS03",
+   "d": 1,
+   "skill": "understand",
+   "q": "Linux and Windows mainly use which threading model?",
+   "o": [
+    "Many-to-one",
+    "No threads",
+    "One-to-one",
+    "Many-to-many only"
+   ],
+   "a": "C",
+   "why": "Each user thread maps to a kernel thread."
+  },
+  {
+   "id": "OS03-03",
+   "topic": "OS03",
+   "d": 2,
+   "skill": "apply",
+   "q": "A program is 25% serial. What is the maximum speedup on 3 cores by Amdahl's law?",
+   "o": [
+    "3",
+    "1.5",
+    "2",
+    "4"
+   ],
+   "a": "C",
+   "why": "1 / (0.25 + 0.75 / 3) = 1 / 0.5 = 2."
+  },
+  {
+   "id": "OS03-04",
+   "topic": "OS03",
+   "d": 2,
+   "skill": "understand",
+   "q": "In the many-to-one model, what happens when one thread makes a blocking system call?",
+   "o": [
+    "The entire process blocks",
+    "A new process is created",
+    "The kernel creates more threads",
+    "Only that thread blocks"
+   ],
+   "a": "A",
+   "why": "The kernel sees only one schedulable entity."
+  },
+  {
+   "id": "OS03-05",
+   "topic": "OS03",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why is creating a thread cheaper than creating a process?",
+   "o": [
+    "Threads have no stack",
+    "Processes are always single-core",
+    "Threads do not use the CPU",
+    "The new thread shares the existing address space and resources"
+   ],
+   "a": "D",
+   "why": "No new address space or file table is needed."
+  },
+  {
+   "id": "OS03-06",
+   "topic": "OS03",
+   "d": 2,
+   "skill": "understand",
+   "q": "Running two tasks at the same instant on two cores is:",
+   "o": [
+    "Parallelism",
+    "Context switching",
+    "Virtualisation",
+    "Concurrency only"
+   ],
+   "a": "A",
+   "why": "Concurrency can also happen on one core by interleaving."
+  },
+  {
+   "id": "OS03-07",
+   "topic": "OS03",
+   "d": 3,
+   "skill": "analyze",
+   "q": "A program's serial part is 10%. What is the upper limit on speedup no matter how many cores are added?",
+   "o": [
+    "10×",
+    "100×",
+    "Unlimited",
+    "2×"
+   ],
+   "a": "A",
+   "why": "1 / S = 1 / 0.1 = 10."
+  },
+  {
+   "id": "OS03-08",
+   "topic": "OS03",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A web server handles thousands of short requests. Which design is most efficient?",
+   "o": [
+    "A new process per request",
+    "One single thread for everything",
+    "A pool of reusable threads",
+    "Restart the server per request"
+   ],
+   "a": "C",
+   "why": "Thread pools avoid repeated creation costs."
+  },
+  {
+   "id": "OS04-01",
+   "topic": "OS04",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which algorithm gives the minimum average waiting time when burst times are known?",
+   "o": [
+    "FCFS",
+    "SJF",
+    "Round Robin",
+    "Random"
+   ],
+   "a": "B",
+   "why": "Running short jobs first minimises waiting."
+  },
+  {
+   "id": "OS04-02",
+   "topic": "OS04",
+   "d": 1,
+   "skill": "understand",
+   "q": "What technique prevents starvation in priority scheduling?",
+   "o": [
+    "Paging",
+    "Convoying",
+    "Ageing",
+    "Thrashing"
+   ],
+   "a": "C",
+   "why": "Waiting processes gradually gain priority."
+  },
+  {
+   "id": "OS04-03",
+   "topic": "OS04",
+   "d": 2,
+   "skill": "apply",
+   "q": "P1 (burst 6), P2 (3), P3 (1) all arrive at time 0 and run FCFS in that order. What is the average waiting time?",
+   "o": [
+    "5",
+    "4",
+    "6",
+    "3"
+   ],
+   "a": "A",
+   "why": "Waits: 0, 6, 9 → 15 / 3 = 5."
+  },
+  {
+   "id": "OS04-04",
+   "topic": "OS04",
+   "d": 2,
+   "skill": "apply",
+   "q": "Same processes, SJF. What is the average waiting time?",
+   "o": [
+    "1.67",
+    "4.33",
+    "5",
+    "3"
+   ],
+   "a": "A",
+   "why": "Order P3, P2, P1: waits 0, 1, 4 → 5 / 3 ≈ 1.67."
+  },
+  {
+   "id": "OS04-05",
+   "topic": "OS04",
+   "d": 2,
+   "skill": "apply",
+   "q": "Round Robin, quantum 2: P1 (burst 5), P2 (3), both at time 0, P1 first. When does P2 finish?",
+   "o": [
+    "6",
+    "8",
+    "7",
+    "5"
+   ],
+   "a": "C",
+   "why": "P1 0–2, P2 2–4, P1 4–6, P2 6–7 (done), P1 7–8."
+  },
+  {
+   "id": "OS04-06",
+   "topic": "OS04",
+   "d": 2,
+   "skill": "analyze",
+   "q": "A long CPU-bound job runs first under FCFS while many short jobs wait behind it. This is the:",
+   "o": [
+    "Thrashing",
+    "Dining philosophers problem",
+    "Convoy effect",
+    "Belady's anomaly"
+   ],
+   "a": "C",
+   "why": "Short jobs queue behind a long one."
+  },
+  {
+   "id": "OS04-07",
+   "topic": "OS04",
+   "d": 3,
+   "skill": "analyze",
+   "q": "What happens to Round Robin if the quantum is made larger than every burst time?",
+   "o": [
+    "It never ends",
+    "It behaves like FCFS",
+    "It becomes priority scheduling",
+    "It becomes SJF"
+   ],
+   "a": "B",
+   "why": "Each process finishes within one quantum, in arrival order."
+  },
+  {
+   "id": "OS04-08",
+   "topic": "OS04",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "An interactive system must keep response times low for many users. Which algorithm is most suitable?",
+   "o": [
+    "Non-preemptive SJF",
+    "Round Robin with a sensible quantum",
+    "FCFS",
+    "Non-preemptive priority"
+   ],
+   "a": "B",
+   "why": "RR gives every process regular CPU turns."
+  },
+  {
+   "id": "OS05-01",
+   "topic": "OS05",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which requirement says only one process may be in its critical section at a time?",
+   "o": [
+    "Mutual exclusion",
+    "Ageing",
+    "Progress",
+    "Bounded waiting"
+   ],
+   "a": "A",
+   "why": "It prevents simultaneous access to shared data."
+  },
+  {
+   "id": "OS05-02",
+   "topic": "OS05",
+   "d": 1,
+   "skill": "understand",
+   "q": "The semaphore operation that decrements the value and may block is:",
+   "o": [
+    "exec",
+    "fork",
+    "wait (P)",
+    "signal (V)"
+   ],
+   "a": "C",
+   "why": "wait/P; signal/V increments."
+  },
+  {
+   "id": "OS05-03",
+   "topic": "OS05",
+   "d": 2,
+   "skill": "apply",
+   "q": "A counting semaphore starts at 3. Five processes call wait() in turn without any signal. How many are blocked?",
+   "o": [
+    "0",
+    "2",
+    "3",
+    "5"
+   ],
+   "a": "B",
+   "why": "Three pass (3 → 0); the next two block."
+  },
+  {
+   "id": "OS05-04",
+   "topic": "OS05",
+   "d": 2,
+   "skill": "understand",
+   "q": "Two threads each run `x = x + 1` 1,000 times on a shared x starting at 0, with no lock. The final value can be:",
+   "o": [
+    "Always 2,000",
+    "Less than 2,000 because updates can be lost",
+    "Always 1,000",
+    "Always 0"
+   ],
+   "a": "B",
+   "why": "Interleaved load–add–store causes lost updates."
+  },
+  {
+   "id": "OS05-05",
+   "topic": "OS05",
+   "d": 2,
+   "skill": "analyze",
+   "q": "In the bounded-buffer solution, what do the semaphores empty and full count?",
+   "o": [
+    "Free slots and filled slots",
+    "Reads and writes",
+    "Locks and keys",
+    "Producers and consumers"
+   ],
+   "a": "A",
+   "why": "empty starts at n; full starts at 0."
+  },
+  {
+   "id": "OS05-06",
+   "topic": "OS05",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which construct allows only one thread inside at a time and provides condition variables?",
+   "o": [
+    "Page table",
+    "Pipe",
+    "Spooler",
+    "Monitor"
+   ],
+   "a": "D",
+   "why": "Monitors encapsulate shared data with synchronisation."
+  },
+  {
+   "id": "OS05-07",
+   "topic": "OS05",
+   "d": 3,
+   "skill": "analyze",
+   "q": "In the dining philosophers problem, every philosopher picks up the left fork, then waits for the right. What can happen?",
+   "o": [
+    "Nothing",
+    "Higher throughput",
+    "Deadlock: everyone holds one fork and waits forever",
+    "Starvation of one only"
+   ],
+   "a": "C",
+   "why": "Circular wait for forks."
+  },
+  {
+   "id": "OS05-08",
+   "topic": "OS05",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A spinlock is used on a single-core machine for a lock held during long I/O. Why is that a poor choice?",
+   "o": [
+    "Spinlocks cannot work at all",
+    "They use too much disk",
+    "They are too fair",
+    "The waiting thread wastes the only CPU busy-waiting, while the holder cannot run"
+   ],
+   "a": "D",
+   "why": "Blocking locks are better for long waits or one core."
+  },
+  {
+   "id": "OS06-01",
+   "topic": "OS06",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which is NOT one of the four necessary conditions for deadlock?",
+   "o": [
+    "Mutual exclusion",
+    "Preemption",
+    "Circular wait",
+    "Hold and wait"
+   ],
+   "a": "B",
+   "why": "The condition is NO preemption."
+  },
+  {
+   "id": "OS06-02",
+   "topic": "OS06",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which algorithm avoids deadlock by checking for a safe state before granting a request?",
+   "o": [
+    "Round Robin",
+    "LRU",
+    "Banker's algorithm",
+    "Peterson's solution"
+   ],
+   "a": "C",
+   "why": "It simulates whether all processes can finish."
+  },
+  {
+   "id": "OS06-03",
+   "topic": "OS06",
+   "d": 2,
+   "skill": "apply",
+   "q": "A process has Max = (7, 5) and Allocation = (3, 2). What is its Need?",
+   "o": [
+    "(3, 2)",
+    "(10, 7)",
+    "(7, 5)",
+    "(4, 3)"
+   ],
+   "a": "D",
+   "why": "Need = Max − Allocation."
+  },
+  {
+   "id": "OS06-04",
+   "topic": "OS06",
+   "d": 2,
+   "skill": "understand",
+   "q": "Numbering all resource types and requiring processes to request them in increasing order prevents which condition?",
+   "o": [
+    "Hold and wait",
+    "No preemption",
+    "Mutual exclusion",
+    "Circular wait"
+   ],
+   "a": "D",
+   "why": "A cycle cannot form if everyone follows the order."
+  },
+  {
+   "id": "OS06-05",
+   "topic": "OS06",
+   "d": 2,
+   "skill": "analyze",
+   "q": "A resource-allocation graph with only single-instance resources contains a cycle. What does this mean?",
+   "o": [
+    "Deadlock is only possible",
+    "The system is safe",
+    "A deadlock exists",
+    "Nothing"
+   ],
+   "a": "C",
+   "why": "With single instances, a cycle is both necessary and sufficient."
+  },
+  {
+   "id": "OS06-06",
+   "topic": "OS06",
+   "d": 2,
+   "skill": "understand",
+   "q": "Requiring a process to request all its resources before it starts prevents:",
+   "o": [
+    "Circular wait",
+    "Starvation",
+    "Hold and wait",
+    "Mutual exclusion"
+   ],
+   "a": "C",
+   "why": "It never holds some while waiting for others."
+  },
+  {
+   "id": "OS06-07",
+   "topic": "OS06",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Available = (1, 1). P1 needs (1, 0) and holds (2, 1); P2 needs (2, 2) and holds (1, 0). Is there a safe sequence?",
+   "o": [
+    "Cannot tell",
+    "Yes: P1 then P2",
+    "No",
+    "Only P2 then P1"
+   ],
+   "a": "B",
+   "why": "P1 runs (Available → (3, 2)); then P2's need (2, 2) fits."
+  },
+  {
+   "id": "OS06-08",
+   "topic": "OS06",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Two processes keep politely releasing and re-requesting locks, so both stay active but neither makes progress. This is:",
+   "o": [
+    "Livelock",
+    "Deadlock",
+    "Starvation",
+    "Thrashing"
+   ],
+   "a": "A",
+   "why": "They are not blocked, but nothing gets done."
+  },
+  {
+   "id": "OS07-01",
+   "topic": "OS07",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which hardware maps logical addresses to physical addresses?",
+   "o": [
+    "Disk controller",
+    "ALU",
+    "DMA controller",
+    "Memory management unit (MMU)"
+   ],
+   "a": "D",
+   "why": "The MMU translates every memory access."
+  },
+  {
+   "id": "OS07-02",
+   "topic": "OS07",
+   "d": 1,
+   "skill": "understand",
+   "q": "Free memory split into many small holes between processes is:",
+   "o": [
+    "Internal fragmentation",
+    "Thrashing",
+    "External fragmentation",
+    "Paging"
+   ],
+   "a": "C",
+   "why": "No single hole may be large enough."
+  },
+  {
+   "id": "OS07-03",
+   "topic": "OS07",
+   "d": 2,
+   "skill": "apply",
+   "q": "Base = 30000 and limit = 12000. What physical address does logical address 5000 map to?",
+   "o": [
+    "35000",
+    "Trap",
+    "5000",
+    "42000"
+   ],
+   "a": "A",
+   "why": "5000 < 12000, so 30000 + 5000 = 35000."
+  },
+  {
+   "id": "OS07-04",
+   "topic": "OS07",
+   "d": 2,
+   "skill": "apply",
+   "q": "Same registers: logical address 13000?",
+   "o": [
+    "A trap (addressing error)",
+    "17000",
+    "13000",
+    "43000"
+   ],
+   "a": "A",
+   "why": "13000 ≥ limit 12000, so access is illegal."
+  },
+  {
+   "id": "OS07-05",
+   "topic": "OS07",
+   "d": 2,
+   "skill": "apply",
+   "q": "Holes of 50K, 150K, 300K (in order). Best fit for a 120K request uses which hole?",
+   "o": [
+    "None",
+    "300K",
+    "150K",
+    "50K"
+   ],
+   "a": "C",
+   "why": "Smallest hole that is large enough."
+  },
+  {
+   "id": "OS07-06",
+   "topic": "OS07",
+   "d": 2,
+   "skill": "understand",
+   "q": "Moving processes together to combine free holes into one block is:",
+   "o": [
+    "Compaction",
+    "Swapping",
+    "Caching",
+    "Paging"
+   ],
+   "a": "A",
+   "why": "It fixes external fragmentation, at a cost."
+  },
+  {
+   "id": "OS07-07",
+   "topic": "OS07",
+   "d": 3,
+   "skill": "analyze",
+   "q": "A 2 MB fixed partition holds a 1.3 MB process. What is the 0.7 MB left over called?",
+   "o": [
+    "A segment",
+    "A page fault",
+    "External fragmentation",
+    "Internal fragmentation"
+   ],
+   "a": "D",
+   "why": "Unused space inside an allocated partition."
+  },
+  {
+   "id": "OS07-08",
+   "topic": "OS07",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Why did systems move from contiguous allocation to paging?",
+   "o": [
+    "Paging needs no hardware",
+    "Paging removes external fragmentation and lets a process occupy non-contiguous frames",
+    "Contiguous allocation has no fragmentation",
+    "Paging uses no tables"
+   ],
+   "a": "B",
+   "why": "Any free frame can hold any page."
+  },
+  {
+   "id": "OS08-01",
+   "topic": "OS08",
+   "d": 1,
+   "skill": "understand",
+   "q": "In paging, physical memory is divided into fixed-size blocks called:",
+   "o": [
+    "Sectors",
+    "Segments",
+    "Frames",
+    "Pages"
+   ],
+   "a": "C",
+   "why": "Logical memory is divided into pages of the same size."
+  },
+  {
+   "id": "OS08-02",
+   "topic": "OS08",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which cache speeds up page-table lookups?",
+   "o": [
+    "TLB",
+    "L3 data cache",
+    "Disk cache",
+    "Write buffer"
+   ],
+   "a": "A",
+   "why": "The TLB stores recent page-to-frame translations."
+  },
+  {
+   "id": "OS08-03",
+   "topic": "OS08",
+   "d": 2,
+   "skill": "apply",
+   "q": "With a 1 KB page size, how many bits of a logical address are the offset?",
+   "o": [
+    "10",
+    "12",
+    "8",
+    "16"
+   ],
+   "a": "A",
+   "why": "1 KB = 2¹⁰."
+  },
+  {
+   "id": "OS08-04",
+   "topic": "OS08",
+   "d": 2,
+   "skill": "apply",
+   "q": "Page size 1,024 bytes; logical address 3,100. What are the page number and offset?",
+   "o": [
+    "2 and 1,052",
+    "3 and 100",
+    "3 and 28",
+    "4 and 28"
+   ],
+   "a": "C",
+   "why": "3100 // 1024 = 3; 3100 − 3072 = 28."
+  },
+  {
+   "id": "OS08-05",
+   "topic": "OS08",
+   "d": 2,
+   "skill": "apply",
+   "q": "TLB hit ratio 90%, TLB time 0 ns (ignored), memory 100 ns. What is the effective access time?",
+   "o": [
+    "110 ns",
+    "200 ns",
+    "100 ns",
+    "190 ns"
+   ],
+   "a": "A",
+   "why": "0.9 × 100 + 0.1 × 200 = 90 + 20 = 110 ns."
+  },
+  {
+   "id": "OS08-06",
+   "topic": "OS08",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which memory scheme matches the programmer's view of code, data and stack as separate units?",
+   "o": [
+    "Contiguous fixed partitions",
+    "Paging",
+    "Swapping",
+    "Segmentation"
+   ],
+   "a": "D",
+   "why": "Segments are logical units of variable size."
+  },
+  {
+   "id": "OS08-07",
+   "topic": "OS08",
+   "d": 3,
+   "skill": "analyze",
+   "q": "A 32-bit logical address space with 4 KB pages and 4-byte page-table entries needs how large a single-level page table?",
+   "o": [
+    "4 GB",
+    "4 KB",
+    "4 MB",
+    "1 MB"
+   ],
+   "a": "C",
+   "why": "2³² / 2¹² = 2²⁰ entries × 4 bytes = 4 MB per process."
+  },
+  {
+   "id": "OS08-08",
+   "topic": "OS08",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Why do 64-bit systems use multi-level page tables?",
+   "o": [
+    "To create external fragmentation",
+    "To avoid TLBs",
+    "A single flat table would be impossibly large; multi-level tables store only the parts in use",
+    "To make every access faster"
+   ],
+   "a": "C",
+   "why": "Unused regions need no lower-level tables."
+  },
+  {
+   "id": "OS09-01",
+   "topic": "OS09",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which page replacement algorithm can show Belady's anomaly?",
+   "o": [
+    "LRU",
+    "None",
+    "FIFO",
+    "Optimal"
+   ],
+   "a": "C",
+   "why": "More frames can increase faults under FIFO."
+  },
+  {
+   "id": "OS09-02",
+   "topic": "OS09",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which algorithm gives the fewest page faults but cannot be implemented exactly?",
+   "o": [
+    "Clock",
+    "Optimal (OPT)",
+    "LRU",
+    "FIFO"
+   ],
+   "a": "B",
+   "why": "It needs knowledge of future references."
+  },
+  {
+   "id": "OS09-03",
+   "topic": "OS09",
+   "d": 2,
+   "skill": "apply",
+   "q": "Reference string 1 2 3 1 4 2, 3 frames, FIFO. How many page faults?",
+   "o": [
+    "5",
+    "3",
+    "4",
+    "6"
+   ],
+   "a": "C",
+   "why": "1F 2F 3F, 1 hit, 4 fault (replaces 1, the oldest), 2 hit: 4 faults."
+  },
+  {
+   "id": "OS09-04",
+   "topic": "OS09",
+   "d": 2,
+   "skill": "apply",
+   "q": "Reference string 1 2 3 4 1 2, 3 frames, LRU. How many page faults?",
+   "o": [
+    "4",
+    "3",
+    "5",
+    "6"
+   ],
+   "a": "D",
+   "why": "1F 2F 3F, 4F (out 1), 1F (out 2), 2F (out 3): every reference faults, 6 in total."
+  },
+  {
+   "id": "OS09-05",
+   "topic": "OS09",
+   "d": 2,
+   "skill": "understand",
+   "q": "A process spends more time paging than executing because it has too few frames. This is:",
+   "o": [
+    "Starvation",
+    "Deadlock",
+    "Thrashing",
+    "Compaction"
+   ],
+   "a": "C",
+   "why": "Its working set does not fit in memory."
+  },
+  {
+   "id": "OS09-06",
+   "topic": "OS09",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why does demand paging work well for most programs?",
+   "o": [
+    "Page faults are free",
+    "Locality: programs use a small set of pages at any time",
+    "Programs never use memory",
+    "Disks are faster than RAM"
+   ],
+   "a": "B",
+   "why": "Temporal and spatial locality keep the working set small."
+  },
+  {
+   "id": "OS09-07",
+   "topic": "OS09",
+   "d": 3,
+   "skill": "apply",
+   "q": "Memory access 100 ns, page fault service 8 ms. To keep EAT under 200 ns, the page-fault rate must be roughly below:",
+   "o": [
+    "1 in 100",
+    "1 in 1,000",
+    "1 in 80,000",
+    "1 in 10"
+   ],
+   "a": "C",
+   "why": "100 + p × 8,000,000 < 200 → p < 1.25 × 10⁻⁵ ≈ 1 in 80,000."
+  },
+  {
+   "id": "OS09-08",
+   "topic": "OS09",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "CPU utilisation drops sharply while disk activity is very high, after more programs were started. What should the OS do?",
+   "o": [
+    "Increase the time quantum",
+    "Disable the TLB",
+    "Reduce the degree of multiprogramming (suspend some processes)",
+    "Start even more programs"
+   ],
+   "a": "C",
+   "why": "Freeing frames lets the remaining processes hold their working sets."
+  },
+  {
+   "id": "OS10-01",
+   "topic": "OS10",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which allocation method gives each file an index block listing all its data blocks?",
+   "o": [
+    "Linked allocation",
+    "Contiguous allocation",
+    "Sequential allocation",
+    "Indexed allocation"
+   ],
+   "a": "D",
+   "why": "UNIX inodes use this idea."
+  },
+  {
+   "id": "OS10-02",
+   "topic": "OS10",
+   "d": 1,
+   "skill": "understand",
+   "q": "In UNIX, what stores a file's metadata such as owner, size and block pointers?",
+   "o": [
+    "The boot block",
+    "The swap area",
+    "The inode",
+    "The directory name"
+   ],
+   "a": "C",
+   "why": "Directory entries map names to inode numbers."
+  },
+  {
+   "id": "OS10-03",
+   "topic": "OS10",
+   "d": 2,
+   "skill": "apply",
+   "q": "A disk has 1 TB with 4 KB blocks. How large is a bitmap for free-space management?",
+   "o": [
+    "1 MB",
+    "4 MB",
+    "256 MB",
+    "32 MB"
+   ],
+   "a": "D",
+   "why": "2⁴⁰ / 2¹² = 2²⁸ blocks → 2²⁸ bits = 2²⁵ bytes = 32 MB."
+  },
+  {
+   "id": "OS10-04",
+   "topic": "OS10",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which allocation method makes random access slow because blocks must be followed one by one?",
+   "o": [
+    "Contiguous",
+    "Indexed",
+    "Linked",
+    "Inode"
+   ],
+   "a": "C",
+   "why": "Reaching block k requires k pointer reads."
+  },
+  {
+   "id": "OS10-05",
+   "topic": "OS10",
+   "d": 2,
+   "skill": "analyze",
+   "q": "A file has a hard link and a symbolic link. The original name is deleted. What still works?",
+   "o": [
+    "Both",
+    "The hard link only",
+    "Neither",
+    "The symbolic link only"
+   ],
+   "a": "B",
+   "why": "The inode survives while hard links exist; the symlink points to a missing path."
+  },
+  {
+   "id": "OS10-06",
+   "topic": "OS10",
+   "d": 2,
+   "skill": "understand",
+   "q": "Why do journaling file systems recover quickly after a crash?",
+   "o": [
+    "They never crash",
+    "They replay or discard a log of recent changes instead of scanning the whole disk",
+    "They store everything twice",
+    "They use no metadata"
+   ],
+   "a": "B",
+   "why": "The journal records pending updates."
+  },
+  {
+   "id": "OS10-07",
+   "topic": "OS10",
+   "d": 3,
+   "skill": "apply",
+   "q": "An inode has 10 direct pointers, block size 1 KB, pointer size 4 bytes, and one single indirect pointer. What is the maximum file size?",
+   "o": [
+    "256 KB",
+    "10 KB",
+    "266 KB",
+    "1 MB"
+   ],
+   "a": "C",
+   "why": "Direct 10 KB + single indirect 256 × 1 KB = 266 KB."
+  },
+  {
+   "id": "OS10-08",
+   "topic": "OS10",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A video player needs fast sequential reads of large files that rarely change size. Which allocation is most efficient?",
+   "o": [
+    "Linked",
+    "Triple indirect only",
+    "Linked without FAT",
+    "Contiguous (or extent-based)"
+   ],
+   "a": "D",
+   "why": "Consecutive blocks give the fastest sequential reads."
+  },
+  {
+   "id": "OS11-01",
+   "topic": "OS11",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which disk scheduling algorithm is also called the elevator algorithm?",
+   "o": [
+    "Random",
+    "SCAN",
+    "SSTF",
+    "FCFS"
+   ],
+   "a": "B",
+   "why": "The arm sweeps back and forth like a lift."
+  },
+  {
+   "id": "OS11-02",
+   "topic": "OS11",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which algorithm may starve requests far from the head?",
+   "o": [
+    "C-LOOK",
+    "FCFS",
+    "SSTF",
+    "C-SCAN"
+   ],
+   "a": "C",
+   "why": "Nearby requests keep getting chosen."
+  },
+  {
+   "id": "OS11-03",
+   "topic": "OS11",
+   "d": 2,
+   "skill": "apply",
+   "q": "A disk spins at 7,200 RPM. What is the average rotational latency?",
+   "o": [
+    "1 ms",
+    "8.33 ms",
+    "16.7 ms",
+    "4.17 ms"
+   ],
+   "a": "D",
+   "why": "One turn = 60 / 7200 s = 8.33 ms; average is half = 4.17 ms."
+  },
+  {
+   "id": "OS11-04",
+   "topic": "OS11",
+   "d": 2,
+   "skill": "apply",
+   "q": "Head at 50, requests 40, 60, 90 using SSTF (when tied, take the lower cylinder first). What is the total head movement?",
+   "o": [
+    "40",
+    "60",
+    "80",
+    "70"
+   ],
+   "a": "B",
+   "why": "50→40 (10), 40→60 (20), 60→90 (30): 10 + 20 + 30 = 60."
+  },
+  {
+   "id": "OS11-05",
+   "topic": "OS11",
+   "d": 2,
+   "skill": "analyze",
+   "q": "How does C-SCAN differ from SCAN?",
+   "o": [
+    "It never moves",
+    "It goes in random order",
+    "It serves the nearest request first",
+    "It serves requests in one direction only, then jumps back to the start"
+   ],
+   "a": "D",
+   "why": "This gives more uniform waiting times."
+  },
+  {
+   "id": "OS11-06",
+   "topic": "OS11",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which RAID level stripes data with distributed parity and survives one disk failure?",
+   "o": [
+    "RAID 0",
+    "RAID 1",
+    "RAID 5",
+    "JBOD"
+   ],
+   "a": "C",
+   "why": "Parity lets the missing disk's data be rebuilt."
+  },
+  {
+   "id": "OS11-07",
+   "topic": "OS11",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Why do Linux systems often use a simple 'none' or 'NOOP' I/O scheduler for SSDs?",
+   "o": [
+    "SSDs cannot queue requests",
+    "SSDs need SCAN",
+    "SSDs are slower",
+    "SSDs have no moving head, so reordering to reduce seeks gives little benefit"
+   ],
+   "a": "D",
+   "why": "Access time is almost the same for any block."
+  },
+  {
+   "id": "OS11-08",
+   "topic": "OS11",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A database server needs fast writes and must survive one disk failure, with good read speed. Which RAID level is a common choice?",
+   "o": [
+    "RAID 0 with no backup",
+    "RAID 10 (mirroring plus striping)",
+    "RAID 0",
+    "Single disk"
+   ],
+   "a": "B",
+   "why": "Mirroring gives redundancy; striping gives speed."
+  },
+  {
+   "id": "OS12-01",
+   "topic": "OS12",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which hypervisor type runs directly on the hardware?",
+   "o": [
+    "Type 0",
+    "Type 1 (bare-metal)",
+    "Container engine",
+    "Type 2 (hosted)"
+   ],
+   "a": "B",
+   "why": "Examples: ESXi, Xen, Hyper-V."
+  },
+  {
+   "id": "OS12-02",
+   "topic": "OS12",
+   "d": 1,
+   "skill": "understand",
+   "q": "What do UNIX permissions 640 mean?",
+   "o": [
+    "Owner read/write, group read, others none",
+    "Group full access",
+    "Owner execute only",
+    "Everyone can read and write"
+   ],
+   "a": "A",
+   "why": "6 = rw-, 4 = r--, 0 = ---."
+  },
+  {
+   "id": "OS12-03",
+   "topic": "OS12",
+   "d": 2,
+   "skill": "apply",
+   "q": "Which octal value gives owner rwx, group r-x and others r-x?",
+   "o": [
+    "700",
+    "755",
+    "644",
+    "777"
+   ],
+   "a": "B",
+   "why": "7 = rwx, 5 = r-x."
+  },
+  {
+   "id": "OS12-04",
+   "topic": "OS12",
+   "d": 2,
+   "skill": "understand",
+   "q": "An access control list is stored with each:",
+   "o": [
+    "Domain",
+    "Process",
+    "User",
+    "Object (resource)"
+   ],
+   "a": "D",
+   "why": "Capability lists are stored per subject/domain."
+  },
+  {
+   "id": "OS12-05",
+   "topic": "OS12",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why do containers start much faster than virtual machines?",
+   "o": [
+    "They run on special hardware",
+    "They skip the file system",
+    "They use more memory",
+    "They share the host's kernel instead of booting a full guest OS"
+   ],
+   "a": "D",
+   "why": "No guest kernel boot is needed."
+  },
+  {
+   "id": "OS12-06",
+   "topic": "OS12",
+   "d": 2,
+   "skill": "understand",
+   "q": "VirtualBox running on a Windows laptop is an example of:",
+   "o": [
+    "A microkernel",
+    "A Type 1 hypervisor",
+    "A container",
+    "A Type 2 hypervisor"
+   ],
+   "a": "D",
+   "why": "It runs as an application on the host OS."
+  },
+  {
+   "id": "OS12-07",
+   "topic": "OS12",
+   "d": 3,
+   "skill": "analyze",
+   "q": "A program has the setuid bit set and is owned by root. What happens when a normal user runs it?",
+   "o": [
+    "It cannot run",
+    "It runs in a VM",
+    "It runs with root's privileges, so bugs in it can lead to privilege escalation",
+    "It runs with the user's rights only"
+   ],
+   "a": "C",
+   "why": "setuid programs must be written very carefully."
+  },
+  {
+   "id": "OS12-08",
+   "topic": "OS12",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A cloud provider must run untrusted customers' workloads on the same physical server with strong isolation. Which is safer?",
+   "o": [
+    "Plain processes under one user account",
+    "Separate virtual machines on a hypervisor",
+    "Running everything as root",
+    "Containers sharing one kernel with no extra hardening"
+   ],
+   "a": "B",
+   "why": "Hypervisor isolation is stronger than a shared kernel."
+  }
+ ]
+}
