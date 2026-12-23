@@ -1,0 +1,1808 @@
+{
+ "course": "PDC",
+ "notes": {
+  "PDC01": {
+   "oneLine": "**Parallel computing** uses many processors at once on one problem; **distributed computing** uses networked computers that communicate by messages. Programs follow **synchronous** (blocking, step-by-step) or **asynchronous** (non-blocking, event-driven) models.",
+   "points": [
+    "Why parallel: limits on clock speed (power wall), large data, faster results.",
+    "Parallel: usually **shared memory**, tightly coupled. Distributed: **separate memories**, loosely coupled, communication over a network, partial failures possible.",
+    "**Synchronous** call: the caller waits until the operation finishes. **Asynchronous**: the caller continues; the result arrives later via callback, future/promise, or event.",
+    "**Synchronous distributed systems** have known bounds on message delay and processing speed; **asynchronous** ones have none (harder to reason about failures).",
+    "Programming models: **shared memory** (threads, OpenMP), **message passing** (MPI), **data parallel** (GPU/CUDA, MapReduce), **task parallel**, **actor** model.",
+    "Decomposition: **domain (data) decomposition** splits the data; **functional (task) decomposition** splits the work.",
+    "Granularity: **fine-grained** (small tasks, much communication) vs **coarse-grained**."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "import asyncio\n\nasync def fetch(name, secs):\n    await asyncio.sleep(secs)          # non-blocking wait\n    return name\n\nasync def main():\n    results = await asyncio.gather(fetch(\"marks\", 0.2), fetch(\"fees\", 0.1))\n    print(results)                      # both waits overlap: ~0.2 s total\n\nasyncio.run(main())",
+    "output": "['marks', 'fees']",
+    "title": "Asynchronous calls overlap their waiting"
+   },
+   "table": {
+    "head": [
+     "",
+     "Parallel (shared memory)",
+     "Distributed"
+    ],
+    "rows": [
+     [
+      "Memory",
+      "Shared",
+      "Separate per node"
+     ],
+     [
+      "Communication",
+      "Shared variables",
+      "Messages over a network"
+     ],
+     [
+      "Failures",
+      "Usually all or nothing",
+      "Partial failures"
+     ],
+     [
+      "Example",
+      "Multicore laptop with OpenMP",
+      "Web services, Hadoop cluster"
+     ]
+    ]
+   },
+   "trap": "An **asynchronous** call does not make the work itself faster; it lets the program do other things (or other waits) while waiting.",
+   "remember": "Synchronous = wait for it. Asynchronous = carry on, get told later.",
+   "mistakes": [
+    "Treating a distributed system as if messages always arrive quickly and in order.",
+    "Using fine-grained tasks where communication costs more than the work."
+   ],
+   "summary": [
+    "Parallel vs distributed.",
+    "Synchronous vs asynchronous models.",
+    "Programming models, decomposition, granularity."
+   ]
+  },
+  "PDC02": {
+   "oneLine": "**Concurrency** means several activities make progress in overlapping time. Shared data needs **synchronisation** (locks, semaphores, barriers, atomics) to avoid **race conditions**, while avoiding **deadlock**, **livelock** and **starvation**.",
+   "points": [
+    "**Race condition**: the outcome depends on timing (e.g. unsynchronised `counter++`).",
+    "**Mutex/lock**: one thread in the critical section. **Read–write lock**: many readers or one writer.",
+    "**Semaphore**: counter with wait/signal. **Condition variable**: wait until a condition holds.",
+    "**Barrier**: all threads wait until everyone reaches the same point (common between phases of parallel algorithms).",
+    "**Atomic operations** (compare-and-swap, fetch-and-add) build **lock-free** data structures.",
+    "**Deadlock** needs mutual exclusion, hold and wait, no preemption, circular wait. Avoid by **lock ordering**.",
+    "Distributed synchronisation: **logical clocks** (Lamport: if a → b then L(a) < L(b)), vector clocks, **mutual exclusion** algorithms, **leader election** (bully, ring), consensus (Paxos, Raft)."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "import threading\ncount = 0\nlock = threading.Lock()\n\ndef work():\n    global count\n    for _ in range(100000):\n        with lock:              # remove the lock and updates may be lost\n            count += 1\n\nts = [threading.Thread(target=work) for _ in range(4)]\nfor t in ts: t.start()\nfor t in ts: t.join()\nprint(count)",
+    "output": "400000",
+    "title": "A lock protects a shared counter"
+   },
+   "table": {
+    "head": [
+     "Tool",
+     "Use"
+    ],
+    "rows": [
+     [
+      "Mutex",
+      "Protect a critical section"
+     ],
+     [
+      "Semaphore",
+      "Limit access to n resources"
+     ],
+     [
+      "Condition variable",
+      "Wait for a state change"
+     ],
+     [
+      "Barrier",
+      "Wait for all threads before the next phase"
+     ],
+     [
+      "Atomic CAS",
+      "Lock-free updates"
+     ],
+     [
+      "Lamport clock",
+      "Order events across machines"
+     ]
+    ]
+   },
+   "trap": "Lamport clocks: a → b implies L(a) < L(b), but **L(a) < L(b) does not imply a → b**; vector clocks capture causality exactly.",
+   "remember": "Acquire locks in one global order to avoid deadlock.",
+   "mistakes": [
+    "Holding a lock while doing slow I/O.",
+    "Assuming machine clocks are perfectly synchronised."
+   ],
+   "summary": [
+    "Races and critical sections.",
+    "Locks, semaphores, barriers, atomics.",
+    "Deadlock and distributed coordination."
+   ]
+  },
+  "PDC03": {
+   "oneLine": "Parallel computers differ in **memory organisation** (shared, distributed, hybrid) and **interconnection network** **topology** (bus, ring, mesh, torus, hypercube, tree, fat tree), measured by **diameter**, **bisection width**, degree and cost.",
+   "points": [
+    "Flynn: SISD, SIMD, MISD, **MIMD** (most parallel computers).",
+    "**Shared memory**: UMA (SMP) or NUMA. **Distributed memory**: each node has its own memory (clusters, MPPs). **Hybrid**: clusters of multicore nodes.",
+    "Metrics: **diameter** (longest shortest path, affects latency), **bisection width** (links cut to split the network in half, affects bandwidth), **degree** (links per node, affects cost).",
+    "**Ring** of p nodes: diameter ⌊p/2⌋, bisection 2. **2-D mesh** √p × √p: diameter 2(√p − 1), bisection √p. **2-D torus**: diameter 2⌊√p/2⌋, bisection 2√p.",
+    "**Hypercube** of dimension d (p = 2ᵈ nodes): degree d, **diameter d = log₂ p**, bisection p/2.",
+    "**Fully connected**: diameter 1, bisection p²/4, degree p − 1 (expensive).",
+    "**Fat tree**: links get wider near the root; common in data centres and supercomputers."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "p = 16 nodes\nRing:       diameter 8,  bisection 2\n4×4 mesh:   diameter 6,  bisection 4\n4×4 torus:  diameter 4,  bisection 8\nHypercube:  d = 4, diameter 4, bisection 8, degree 4",
+    "title": "Comparing topologies for 16 nodes"
+   },
+   "table": {
+    "head": [
+     "Topology (p nodes)",
+     "Diameter",
+     "Bisection width",
+     "Degree"
+    ],
+    "rows": [
+     [
+      "Ring",
+      "⌊p/2⌋",
+      "2",
+      "2"
+     ],
+     [
+      "2-D mesh",
+      "2(√p − 1)",
+      "√p",
+      "≤ 4"
+     ],
+     [
+      "2-D torus",
+      "2⌊√p/2⌋",
+      "2√p",
+      "4"
+     ],
+     [
+      "Hypercube",
+      "log₂ p",
+      "p/2",
+      "log₂ p"
+     ],
+     [
+      "Fully connected",
+      "1",
+      "p²/4",
+      "p − 1"
+     ]
+    ]
+   },
+   "trap": "In a **hypercube**, two nodes are neighbours if their binary labels differ in **exactly one bit**; the distance is the number of differing bits (Hamming distance).",
+   "remember": "Small diameter → low latency; large bisection → high bandwidth.",
+   "mistakes": [
+    "Confusing diameter with the number of nodes.",
+    "Forgetting that a torus has wrap-around links (smaller diameter than a mesh)."
+   ],
+   "summary": [
+    "Shared, distributed, hybrid memory.",
+    "Topology metrics.",
+    "Ring, mesh, torus, hypercube, fat tree."
+   ]
+  },
+  "PDC04": {
+   "oneLine": "A **GPU** has thousands of simple cores designed for **data-parallel throughput**. Work is organised into **threads, blocks and grids**; threads run in **warps** (groups of 32) in **SIMT** style. Performance depends on **occupancy**, **memory coalescing** and avoiding **divergence**.",
+   "points": [
+    "CPU: few powerful cores, big caches, low latency. GPU: many simple cores, high throughput, hides latency by switching between warps.",
+    "Execution: a **kernel** launches a **grid** of **thread blocks**; each block runs on a **streaming multiprocessor (SM)**.",
+    "Memory hierarchy: **registers**, **shared memory** (per block, fast, programmer-managed), L1/L2 caches, **global memory** (large, slow), constant and texture memory.",
+    "**Coalesced** access: neighbouring threads read neighbouring addresses, combined into few transactions.",
+    "**Warp divergence**: threads in a warp taking different branches run the paths one after another.",
+    "Host–device transfers over PCIe are slow: keep data on the GPU and minimise copies.",
+    "Uses: graphics, deep learning, scientific simulation, video processing, cryptography."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "Kernel launch: myKernel<<<numBlocks, threadsPerBlock>>>(...)\nGlobal thread index (1-D): i = blockIdx.x * blockDim.x + threadIdx.x\n\nExample: 1,000,000 elements, 256 threads per block\nblocks = ceil(1,000,000 / 256) = 3,907  (last block has idle threads -> check i < n)",
+    "title": "Indexing GPU threads"
+   },
+   "table": {
+    "head": [
+     "",
+     "CPU",
+     "GPU"
+    ],
+    "rows": [
+     [
+      "Cores",
+      "Few, complex",
+      "Thousands, simple"
+     ],
+     [
+      "Goal",
+      "Low latency per task",
+      "High throughput"
+     ],
+     [
+      "Caches",
+      "Large",
+      "Smaller; shared memory"
+     ],
+     [
+      "Best for",
+      "Branchy, sequential code",
+      "Same operation on lots of data"
+     ]
+    ]
+   },
+   "trap": "Copying data between CPU and GPU memory can take longer than the computation; small problems may run **slower** on a GPU.",
+   "remember": "Global index = blockIdx × blockDim + threadIdx.",
+   "mistakes": [
+    "Forgetting the bounds check i < n in the last block.",
+    "Accessing global memory with large strides (uncoalesced)."
+   ],
+   "summary": [
+    "GPU vs CPU design.",
+    "Grids, blocks, threads, warps.",
+    "Memory hierarchy, coalescing, divergence."
+   ]
+  },
+  "PDC05": {
+   "oneLine": "A **memory consistency model** defines the order in which memory operations from different processors appear to happen. **Sequential consistency** is the simplest; real hardware uses **relaxed** models, so programmers use **synchronisation** and **memory fences**.",
+   "points": [
+    "**Coherence**: all processors agree on the order of writes to **one** location. **Consistency**: rules for ordering across **different** locations.",
+    "**Sequential consistency (SC)** (Lamport): the result is as if all operations ran in some single order that respects each processor's program order.",
+    "**Relaxed models** (TSO on x86, weaker on ARM/POWER) allow reordering (e.g. a later load passing an earlier store) for speed.",
+    "**Memory fences/barriers** stop reordering across them; **acquire/release** semantics order operations around locks.",
+    "**Data-race-free** programs (all shared accesses properly synchronised) behave as if sequentially consistent on modern languages and hardware (SC for DRF).",
+    "Distributed consistency models: **strong/linearizable**, sequential, causal, **eventual consistency** (replicas converge if updates stop).",
+    "**CAP theorem**: under a network **partition**, a distributed store must choose **consistency** or **availability**."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "Initially x = 0, y = 0\nThread 1:  x = 1;  r1 = y;\nThread 2:  y = 1;  r2 = x;\n\nSequential consistency: (r1, r2) can be (0,1), (1,0) or (1,1), never (0,0)\nx86 TSO (stores buffered, loads may pass them): (0,0) is possible\nA fence between the store and the load in each thread forbids (0,0)",
+    "title": "The store-buffer litmus test"
+   },
+   "table": {
+    "head": [
+     "Model",
+     "Guarantee",
+     "Example"
+    ],
+    "rows": [
+     [
+      "Linearizable",
+      "Each operation appears instant, in real-time order",
+      "A single strongly consistent database"
+     ],
+     [
+      "Sequential",
+      "One global order respecting each program order",
+      "SC hardware model"
+     ],
+     [
+      "Causal",
+      "Causally related operations seen in order",
+      "Comment replies after posts"
+     ],
+     [
+      "Eventual",
+      "Replicas converge eventually",
+      "DNS, many NoSQL stores"
+     ]
+    ]
+   },
+   "trap": "**Coherence** is about one memory location; **consistency** is about the order of accesses to **different** locations.",
+   "remember": "Synchronise properly (no data races) and the program behaves sequentially consistent.",
+   "mistakes": [
+    "Assuming the hardware executes memory operations in program order.",
+    "Using a plain flag variable to publish data between threads without atomics or fences."
+   ],
+   "summary": [
+    "Coherence vs consistency.",
+    "SC, relaxed models, fences, acquire/release.",
+    "Distributed consistency and CAP."
+   ]
+  },
+  "PDC06": {
+   "oneLine": "**MPI (Message Passing Interface)** is the standard for distributed-memory programs: processes with **ranks** exchange messages with **point-to-point** and **collective** operations. **Multithreading** (Pthreads, OpenMP, Java threads) parallelises within shared memory.",
+   "points": [
+    "MPI basics: `MPI_Init`, `MPI_Comm_rank` (my id), `MPI_Comm_size` (number of processes), `MPI_Finalize`. Programs are usually **SPMD** (same program, different data).",
+    "Point-to-point: `MPI_Send` / `MPI_Recv` (blocking), `MPI_Isend` / `MPI_Irecv` (non-blocking) + `MPI_Wait`.",
+    "Collectives: **Bcast** (one → all), **Scatter** (split data to all), **Gather** (collect to one), **Reduce** (combine, e.g. sum, to one), **Allreduce** (result to all), **Barrier**.",
+    "Deadlock risk: two processes both doing blocking Send to each other before Receive (if messages are not buffered).",
+    "**Pthreads**: `pthread_create`, `pthread_join`, mutexes, condition variables.",
+    "**OpenMP**: compiler directives: `#pragma omp parallel for`, `reduction(+:sum)`, `private`, `shared`, scheduling (static, dynamic).",
+    "Hybrid: MPI between nodes, OpenMP/threads inside each node."
+   ],
+   "code": {
+    "lang": "c",
+    "source": "#include <mpi.h>\n#include <stdio.h>\nint main(int argc, char **argv) {\n    int rank, size, local, total;\n    MPI_Init(&argc, &argv);\n    MPI_Comm_rank(MPI_COMM_WORLD, &rank);\n    MPI_Comm_size(MPI_COMM_WORLD, &size);\n    local = rank + 1;                                  /* each process's value */\n    MPI_Reduce(&local, &total, 1, MPI_INT, MPI_SUM, 0, MPI_COMM_WORLD);\n    if (rank == 0) printf(\"sum = %d\\n\", total);       /* 4 processes -> 10 */\n    MPI_Finalize();\n    return 0;\n}",
+    "title": "Summing values with MPI_Reduce"
+   },
+   "table": {
+    "head": [
+     "Collective",
+     "Data flow"
+    ],
+    "rows": [
+     [
+      "MPI_Bcast",
+      "Root sends the same data to all"
+     ],
+     [
+      "MPI_Scatter",
+      "Root sends a different piece to each"
+     ],
+     [
+      "MPI_Gather",
+      "Each sends its piece to the root"
+     ],
+     [
+      "MPI_Reduce",
+      "Combine values (sum, max) at the root"
+     ],
+     [
+      "MPI_Allreduce",
+      "Combine and give the result to everyone"
+     ],
+     [
+      "MPI_Barrier",
+      "Wait until all arrive"
+     ]
+    ]
+   },
+   "trap": "**Scatter** sends **different** pieces to each process; **Broadcast** sends the **same** data to all.",
+   "remember": "SPMD: one program, behaviour chosen by rank.",
+   "mistakes": [
+    "Two ranks both calling blocking MPI_Send to each other first (possible deadlock).",
+    "Forgetting a reduction clause in OpenMP, causing a race on sum."
+   ],
+   "summary": [
+    "MPI ranks, send/receive, collectives.",
+    "Blocking vs non-blocking; deadlock.",
+    "Pthreads and OpenMP; hybrid programming."
+   ]
+  },
+  "PDC07": {
+   "oneLine": "**Parallel algorithms** are designed by **partitioning, communication, agglomeration and mapping (Foster's PCAM)**. Classic examples: parallel **reduction**, **prefix sum (scan)**, matrix multiplication, sorting (parallel merge, **bitonic**, odd–even), and graph algorithms.",
+   "points": [
+    "**Work** = total operations; **span (depth)** = longest chain of dependent steps. Time with p processors ≥ max(work/p, span).",
+    "**Parallel reduction** (sum of n numbers): tree of additions, **span O(log n)**, work O(n).",
+    "**Prefix sum (scan)**: output[i] = sum of input[0..i]; parallel scan in O(log n) steps; used in stream compaction, radix sort.",
+    "**Matrix multiplication**: split by rows or blocks (Cannon's, SUMMA); each output element is independent.",
+    "Sorting: **odd–even transposition** (n phases), **bitonic sort** (O(log² n) steps), parallel merge sort, sample sort.",
+    "**Embarrassingly parallel** problems need little communication (Monte Carlo, image filters, rendering frames).",
+    "**PRAM** model (EREW, CREW, CRCW) for theoretical analysis."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "# Simulating a tree reduction: each round halves the active values\nvals = [3, 1, 4, 1, 5, 9, 2, 6]\nrounds = 0\nwhile len(vals) > 1:\n    vals = [vals[i] + vals[i + 1] for i in range(0, len(vals), 2)]   # all pairs at once\n    rounds += 1\nprint(vals[0], rounds)        # 8 values -> 3 rounds (log2 8)",
+    "output": "31 3",
+    "title": "Reduction in log₂ n rounds"
+   },
+   "table": {
+    "head": [
+     "Algorithm",
+     "Work",
+     "Span (depth)"
+    ],
+    "rows": [
+     [
+      "Sequential sum",
+      "O(n)",
+      "O(n)"
+     ],
+     [
+      "Tree reduction",
+      "O(n)",
+      "O(log n)"
+     ],
+     [
+      "Parallel prefix sum",
+      "O(n)",
+      "O(log n)"
+     ],
+     [
+      "Bitonic sort",
+      "O(n log² n)",
+      "O(log² n)"
+     ],
+     [
+      "Matrix multiply (n × n)",
+      "O(n³)",
+      "O(log n)"
+     ]
+    ]
+   },
+   "trap": "Adding processors cannot make a program finish faster than its **span**; a long dependency chain limits speedup no matter how many cores.",
+   "remember": "PCAM: Partition, Communicate, Agglomerate, Map.",
+   "mistakes": [
+    "Ignoring communication cost when partitioning.",
+    "Thinking a sequential loop with dependencies (prefix sum) cannot be parallelised."
+   ],
+   "summary": [
+    "Foster's PCAM design.",
+    "Work and span.",
+    "Reduction, scan, matrix multiply, parallel sorting."
+   ]
+  },
+  "PDC08": {
+   "oneLine": "Parallel **performance** is measured by **speedup**, **efficiency** and **scalability**. **Amdahl's law** (fixed problem size) and **Gustafson's law** (problem grows with p) set limits; **load balancing** keeps processors busy.",
+   "points": [
+    "**Speedup** S(p) = T₁ / Tₚ. **Efficiency** E = S / p (1 = perfect). **Cost** = p × Tₚ.",
+    "**Amdahl's law**: S ≤ 1 / (f + (1 − f)/p), where f is the serial fraction; maximum 1/f.",
+    "**Gustafson's law**: scaled speedup = p − f(p − 1): with bigger problems, more processors stay useful.",
+    "**Strong scaling**: same problem, more processors. **Weak scaling**: problem size grows with processors.",
+    "Overheads: communication, synchronisation, load imbalance, redundant work, idle time.",
+    "**Load balancing**: **static** (decided in advance: block, cyclic) vs **dynamic** (work queues, **work stealing**, master–worker).",
+    "**Superlinear speedup** (S > p) can happen when the data fits in the combined caches."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "T1 = 100 s, T8 = 16 s on 8 processors\nspeedup    = 100 / 16 = 6.25\nefficiency = 6.25 / 8 ≈ 78%\n\nAmdahl, serial fraction 5%, p = 20:   1 / (0.05 + 0.95/20) ≈ 10.3\nGustafson, serial fraction 5%, p = 20: 20 - 0.05 × 19 = 19.05",
+    "title": "Speedup, efficiency, Amdahl and Gustafson"
+   },
+   "table": {
+    "head": [
+     "",
+     "Amdahl's law",
+     "Gustafson's law"
+    ],
+    "rows": [
+     [
+      "Problem size",
+      "Fixed",
+      "Grows with p"
+     ],
+     [
+      "Message",
+      "Serial part caps speedup at 1/f",
+      "Large problems scale well"
+     ],
+     [
+      "Matches",
+      "Strong scaling",
+      "Weak scaling"
+     ]
+    ]
+   },
+   "trap": "Amdahl's law assumes a **fixed problem size**; Gustafson's law assumes the **problem grows** with processors, so the two do not contradict each other.",
+   "remember": "E = S / p. Max Amdahl speedup = 1 / serial fraction.",
+   "mistakes": [
+    "Reporting speedup without saying whether it is strong or weak scaling.",
+    "Using static block distribution when task times vary a lot."
+   ],
+   "summary": [
+    "Speedup, efficiency, cost.",
+    "Amdahl vs Gustafson; strong vs weak scaling.",
+    "Overheads and load balancing."
+   ]
+  },
+  "PDC09": {
+   "oneLine": "Large parallel and distributed systems must handle **failures**, **power** limits and **data storage** at scale. Techniques include **replication**, **checkpointing**, **redundancy**, energy-aware scheduling, and **distributed file systems**.",
+   "points": [
+    "With thousands of nodes, failures are normal: **MTBF** of a system falls roughly as 1/(number of components).",
+    "Failure types: **crash** (stop), **omission** (lost messages), **timing**, **Byzantine** (arbitrary or malicious; tolerating f faults needs **3f + 1** nodes).",
+    "**Checkpoint/restart**: save state periodically; after a failure, roll back to the last checkpoint. Trade-off between checkpoint cost and lost work.",
+    "**Replication**: active (all replicas process requests) or passive (primary–backup). Majority **quorums** (e.g. 2 of 3) keep data available.",
+    "**Heartbeats** and timeouts detect failed nodes (cannot perfectly tell slow from dead in asynchronous systems).",
+    "**Power**: dynamic power ∝ C·V²·f; **DVFS** (dynamic voltage and frequency scaling) saves energy; data centres measure **PUE**.",
+    "**Storage**: parallel file systems (Lustre, GPFS), distributed file systems (**HDFS**: large blocks, 3 replicas by default), object storage; RAID inside nodes."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "1,000 nodes, each with MTBF 5 years (~43,800 hours)\nSystem MTBF ≈ 43,800 / 1,000 ≈ 44 hours  -> expect a failure about every 2 days\n\nByzantine fault tolerance for f = 1 faulty node: need 3f + 1 = 4 nodes\nCrash fault tolerance with majority quorums for f = 1: need 2f + 1 = 3 nodes",
+    "title": "Failures at scale"
+   },
+   "table": {
+    "head": [
+     "Technique",
+     "Protects against",
+     "Cost"
+    ],
+    "rows": [
+     [
+      "Checkpointing",
+      "Losing long computations",
+      "I/O time, storage"
+     ],
+     [
+      "Replication",
+      "Node and disk failures",
+      "Extra hardware, consistency work"
+     ],
+     [
+      "Heartbeats",
+      "Undetected crashes",
+      "Network messages"
+     ],
+     [
+      "DVFS",
+      "Wasted energy",
+      "Lower performance when slowed"
+     ]
+    ]
+   },
+   "trap": "Tolerating **f crash** failures with majorities needs **2f + 1** replicas; tolerating **f Byzantine** failures needs **3f + 1**.",
+   "remember": "More components → more frequent failures. Plan for failure.",
+   "mistakes": [
+    "Checkpointing so often that saving state dominates run time.",
+    "Assuming a timeout proves a node has crashed."
+   ],
+   "summary": [
+    "Failure models and MTBF at scale.",
+    "Checkpointing, replication, quorums.",
+    "Power management and distributed storage."
+   ]
+  },
+  "PDC10": {
+   "oneLine": "Real parallel and distributed work uses tools: **CUDA** for GPUs, **OpenMP** for shared memory, **MPI/MPICH** for clusters, **Hadoop/MapReduce** and **Spark** for big data, and **cloud computing** for on-demand resources.",
+   "points": [
+    "**CUDA**: NVIDIA's platform; write kernels in C/C++ (`__global__`), launch with `<<<blocks, threads>>>`, manage device memory (`cudaMalloc`, `cudaMemcpy`).",
+    "**OpenMP**: `#pragma omp parallel for`, set threads with `OMP_NUM_THREADS`; easy incremental parallelism.",
+    "**MPICH** (and Open MPI): implementations of the MPI standard; compile with `mpicc`, run with `mpirun -np 4 ./prog`.",
+    "**Hadoop**: **HDFS** (distributed storage) + **MapReduce** (map → shuffle/sort → reduce) + YARN (resource manager). Moves computation to the data.",
+    "**Spark**: in-memory processing with RDDs/DataFrames; much faster than disk-based MapReduce for iterative jobs.",
+    "**Cloud computing**: on-demand, elastic, pay-as-you-go. Service models **IaaS** (VMs), **PaaS** (platforms), **SaaS** (applications); deployment public, private, hybrid. Containers (Docker) and orchestration (Kubernetes); serverless functions.",
+    "Choose the tool by memory model and data: GPU kernels for dense data-parallel maths, MPI for tightly coupled simulations, Spark for large data analytics."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "# MapReduce word count, simulated\nfrom collections import defaultdict\ndocs = [\"nsct prep portal\", \"prep for nsct\", \"portal\"]\nmapped = [(w, 1) for d in docs for w in d.split()]          # map\ngroups = defaultdict(list)\nfor k, v in mapped: groups[k].append(v)                     # shuffle\ncounts = {k: sum(v) for k, v in sorted(groups.items())}     # reduce\nprint(counts)",
+    "output": "{'for': 1, 'nsct': 2, 'portal': 2, 'prep': 2}",
+    "title": "The MapReduce pattern"
+   },
+   "table": {
+    "head": [
+     "Tool",
+     "Memory model",
+     "Typical use"
+    ],
+    "rows": [
+     [
+      "CUDA",
+      "GPU device memory",
+      "Deep learning, simulations"
+     ],
+     [
+      "OpenMP",
+      "Shared memory",
+      "Multicore loops"
+     ],
+     [
+      "MPI (MPICH, Open MPI)",
+      "Distributed memory",
+      "HPC simulations"
+     ],
+     [
+      "Hadoop MapReduce",
+      "Distributed storage (HDFS)",
+      "Batch processing of huge data"
+     ],
+     [
+      "Spark",
+      "Distributed, in-memory",
+      "Iterative analytics, ML"
+     ],
+     [
+      "Cloud (IaaS/PaaS/SaaS)",
+      "On-demand resources",
+      "Elastic services"
+     ]
+    ]
+   },
+   "trap": "**IaaS** gives you virtual machines to manage; **PaaS** gives a managed platform where you deploy code; **SaaS** is a finished application.",
+   "remember": "Map → shuffle → reduce. Move computation to the data.",
+   "mistakes": [
+    "Using Hadoop MapReduce for iterative algorithms where Spark is far faster.",
+    "Forgetting cudaMemcpy costs when timing GPU code."
+   ],
+   "summary": [
+    "CUDA, OpenMP, MPICH.",
+    "Hadoop and Spark.",
+    "Cloud service and deployment models."
+   ]
+  }
+ },
+ "questions": [
+  {
+   "id": "PDC01-01",
+   "topic": "PDC01",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which feature mainly distinguishes distributed from shared-memory parallel computing?",
+   "o": [
+    "It never fails",
+    "Nodes have separate memories and communicate by messages",
+    "It uses one CPU",
+    "It has no network"
+   ],
+   "a": "B",
+   "why": "Memory is not shared."
+  },
+  {
+   "id": "PDC01-02",
+   "topic": "PDC01",
+   "d": 1,
+   "skill": "understand",
+   "q": "In an asynchronous call, the caller:",
+   "o": [
+    "Runs on the GPU",
+    "Continues working and gets the result later",
+    "Waits until the result is ready",
+    "Crashes"
+   ],
+   "a": "B",
+   "why": "Via callbacks, futures or events."
+  },
+  {
+   "id": "PDC01-03",
+   "topic": "PDC01",
+   "d": 2,
+   "skill": "understand",
+   "q": "Splitting a large image into four parts processed by four workers is:",
+   "o": [
+    "Functional decomposition",
+    "Pipelining only",
+    "Serialisation",
+    "Domain (data) decomposition"
+   ],
+   "a": "D",
+   "why": "The data is divided."
+  },
+  {
+   "id": "PDC01-04",
+   "topic": "PDC01",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which model communicates only by sending and receiving messages?",
+   "o": [
+    "SIMD",
+    "MPI message passing",
+    "OpenMP",
+    "Shared-memory threads"
+   ],
+   "a": "B",
+   "why": "Processes have separate address spaces."
+  },
+  {
+   "id": "PDC01-05",
+   "topic": "PDC01",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Two web requests each take 1 s of waiting on a remote server. Called asynchronously and concurrently, about how long do both take?",
+   "o": [
+    "About 2 s",
+    "About 1 s",
+    "About 0.5 s",
+    "About 4 s"
+   ],
+   "a": "B",
+   "why": "The waits overlap."
+  },
+  {
+   "id": "PDC01-06",
+   "topic": "PDC01",
+   "d": 2,
+   "skill": "understand",
+   "q": "In an asynchronous distributed system model, what is NOT assumed?",
+   "o": [
+    "Known upper bounds on message delays",
+    "Messages can be sent",
+    "Processes exist",
+    "Nodes can compute"
+   ],
+   "a": "A",
+   "why": "Delays can be arbitrarily long."
+  },
+  {
+   "id": "PDC01-07",
+   "topic": "PDC01",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Why can very fine-grained parallel tasks run slower than a serial program?",
+   "o": [
+    "They avoid caches",
+    "They need no synchronisation",
+    "Communication and scheduling overhead outweighs the small amount of work per task",
+    "They use less memory"
+   ],
+   "a": "C",
+   "why": "Overhead dominates."
+  },
+  {
+   "id": "PDC01-08",
+   "topic": "PDC01",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A server handles thousands of clients that mostly wait on the network. Which model scales well with few threads?",
+   "o": [
+    "A fixed sleep between requests",
+    "Busy polling each socket",
+    "An asynchronous, event-driven model",
+    "One process per client"
+   ],
+   "a": "C",
+   "why": "One thread can manage many waiting connections."
+  },
+  {
+   "id": "PDC02-01",
+   "topic": "PDC02",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which construct makes all threads wait until every thread reaches the same point?",
+   "o": [
+    "Mutex",
+    "Semaphore with value 1",
+    "Barrier",
+    "Future"
+   ],
+   "a": "C",
+   "why": "Used between phases."
+  },
+  {
+   "id": "PDC02-02",
+   "topic": "PDC02",
+   "d": 1,
+   "skill": "understand",
+   "q": "What is a race condition?",
+   "o": [
+    "A fast algorithm",
+    "A result that depends on the timing of concurrent accesses",
+    "A deadlock",
+    "A network delay"
+   ],
+   "a": "B",
+   "why": "Unsynchronised shared updates."
+  },
+  {
+   "id": "PDC02-03",
+   "topic": "PDC02",
+   "d": 2,
+   "skill": "apply",
+   "q": "Thread A locks L1 then L2; thread B locks L2 then L1. What can happen?",
+   "o": [
+    "Deadlock",
+    "Starvation only",
+    "Faster execution",
+    "Nothing"
+   ],
+   "a": "A",
+   "why": "Each may hold one lock and wait for the other."
+  },
+  {
+   "id": "PDC02-04",
+   "topic": "PDC02",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which lock lets many readers in at once but only one writer?",
+   "o": [
+    "Spinlock",
+    "Binary semaphore",
+    "Read–write lock",
+    "Barrier"
+   ],
+   "a": "C",
+   "why": "Good for read-heavy data."
+  },
+  {
+   "id": "PDC02-05",
+   "topic": "PDC02",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Event a happens before event b in a distributed system. What do Lamport clocks guarantee?",
+   "o": [
+    "L(a) = L(b)",
+    "L(a) < L(b)",
+    "L(a) > L(b)",
+    "Nothing"
+   ],
+   "a": "B",
+   "why": "The clock condition."
+  },
+  {
+   "id": "PDC02-06",
+   "topic": "PDC02",
+   "d": 2,
+   "skill": "understand",
+   "q": "Compare-and-swap is mainly used to build:",
+   "o": [
+    "Lock-free data structures",
+    "Page tables",
+    "Disk schedulers",
+    "Routing tables"
+   ],
+   "a": "A",
+   "why": "Atomic update without locks."
+  },
+  {
+   "id": "PDC02-07",
+   "topic": "PDC02",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Which algorithm elects the process with the highest ID as coordinator by challenging higher-numbered processes?",
+   "o": [
+    "Round robin",
+    "Lamport's algorithm",
+    "The bully algorithm",
+    "Dijkstra's algorithm"
+   ],
+   "a": "C",
+   "why": "Higher IDs 'bully' lower ones."
+  },
+  {
+   "id": "PDC02-08",
+   "topic": "PDC02",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A distributed key-value store must keep replicas agreeing on the order of updates despite node failures. What does it need?",
+   "o": [
+    "Faster CPUs",
+    "Only local locks",
+    "A consensus protocol such as Raft or Paxos",
+    "A bigger cache"
+   ],
+   "a": "C",
+   "why": "Consensus agrees on a log of operations."
+  },
+  {
+   "id": "PDC03-01",
+   "topic": "PDC03",
+   "d": 1,
+   "skill": "understand",
+   "q": "Most modern parallel computers are in which Flynn class?",
+   "o": [
+    "MISD",
+    "SISD",
+    "MIMD",
+    "SIMD only"
+   ],
+   "a": "C",
+   "why": "Independent instruction streams on different data."
+  },
+  {
+   "id": "PDC03-02",
+   "topic": "PDC03",
+   "d": 1,
+   "skill": "understand",
+   "q": "What is the diameter of a hypercube with 32 nodes?",
+   "o": [
+    "32",
+    "5",
+    "6",
+    "16"
+   ],
+   "a": "B",
+   "why": "log₂ 32 = 5."
+  },
+  {
+   "id": "PDC03-03",
+   "topic": "PDC03",
+   "d": 2,
+   "skill": "apply",
+   "q": "In a hypercube, what is the distance between nodes 0110 and 1011?",
+   "o": [
+    "2",
+    "4",
+    "1",
+    "3"
+   ],
+   "a": "D",
+   "why": "Labels differ in 3 bits."
+  },
+  {
+   "id": "PDC03-04",
+   "topic": "PDC03",
+   "d": 2,
+   "skill": "apply",
+   "q": "What is the bisection width of a ring of 12 nodes?",
+   "o": [
+    "12",
+    "2",
+    "1",
+    "6"
+   ],
+   "a": "B",
+   "why": "Cutting it in half breaks two links."
+  },
+  {
+   "id": "PDC03-05",
+   "topic": "PDC03",
+   "d": 2,
+   "skill": "understand",
+   "q": "A large bisection width mainly means:",
+   "o": [
+    "Fewer nodes",
+    "No routing needed",
+    "High total bandwidth across the network",
+    "Low cost"
+   ],
+   "a": "C",
+   "why": "More links cross the middle."
+  },
+  {
+   "id": "PDC03-06",
+   "topic": "PDC03",
+   "d": 2,
+   "skill": "apply",
+   "q": "What is the diameter of a 4 × 4 two-dimensional mesh (no wrap-around)?",
+   "o": [
+    "4",
+    "3",
+    "8",
+    "6"
+   ],
+   "a": "D",
+   "why": "2(√16 − 1) = 6."
+  },
+  {
+   "id": "PDC03-07",
+   "topic": "PDC03",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Why is a fully connected network rarely used for large machines?",
+   "o": [
+    "The number of links grows as p², making it too costly",
+    "It has low bandwidth",
+    "It cannot route messages",
+    "Its diameter is too large"
+   ],
+   "a": "A",
+   "why": "Each node needs p − 1 links."
+  },
+  {
+   "id": "PDC03-08",
+   "topic": "PDC03",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A cluster of multicore nodes uses threads inside each node and MPI between nodes. This is a:",
+   "o": [
+    "Pure shared-memory machine",
+    "Single NUMA node",
+    "Hybrid (distributed shared-memory nodes) architecture",
+    "SISD machine"
+   ],
+   "a": "C",
+   "why": "Shared memory within, message passing between."
+  },
+  {
+   "id": "PDC04-01",
+   "topic": "PDC04",
+   "d": 1,
+   "skill": "understand",
+   "q": "How many threads are in an NVIDIA warp?",
+   "o": [
+    "16",
+    "1024",
+    "64",
+    "32"
+   ],
+   "a": "D",
+   "why": "Warps execute in lockstep."
+  },
+  {
+   "id": "PDC04-02",
+   "topic": "PDC04",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which GPU memory is fast and shared by threads of the same block?",
+   "o": [
+    "Shared memory",
+    "Disk",
+    "Host memory",
+    "Global memory"
+   ],
+   "a": "A",
+   "why": "Programmer-managed on-chip memory."
+  },
+  {
+   "id": "PDC04-03",
+   "topic": "PDC04",
+   "d": 2,
+   "skill": "apply",
+   "q": "With blockDim.x = 128, what is the global index of thread 5 in block 3?",
+   "o": [
+    "133",
+    "384",
+    "389",
+    "8"
+   ],
+   "a": "C",
+   "why": "3 × 128 + 5 = 389."
+  },
+  {
+   "id": "PDC04-04",
+   "topic": "PDC04",
+   "d": 2,
+   "skill": "apply",
+   "q": "How many blocks of 512 threads are needed for 10,000 elements?",
+   "o": [
+    "10",
+    "512",
+    "19",
+    "20"
+   ],
+   "a": "D",
+   "why": "ceil(10000 / 512) = 20."
+  },
+  {
+   "id": "PDC04-05",
+   "topic": "PDC04",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why does memory coalescing improve GPU performance?",
+   "o": [
+    "Neighbouring threads' accesses are combined into fewer memory transactions",
+    "It uses less shared memory",
+    "It removes branches",
+    "It disables caches"
+   ],
+   "a": "A",
+   "why": "Bandwidth is used efficiently."
+  },
+  {
+   "id": "PDC04-06",
+   "topic": "PDC04",
+   "d": 2,
+   "skill": "understand",
+   "q": "What does a GPU do to hide memory latency?",
+   "o": [
+    "Switches quickly between many ready warps",
+    "Uses disk caching",
+    "Large branch predictors",
+    "Out-of-order execution of one thread"
+   ],
+   "a": "A",
+   "why": "High occupancy hides waiting."
+  },
+  {
+   "id": "PDC04-07",
+   "topic": "PDC04",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Half the threads in each warp take the if-branch and half the else-branch. What is the effect?",
+   "o": [
+    "The kernel fails",
+    "No effect",
+    "Twice the speed",
+    "The two paths execute one after the other, roughly halving efficiency"
+   ],
+   "a": "D",
+   "why": "Warp divergence."
+  },
+  {
+   "id": "PDC04-08",
+   "topic": "PDC04",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Adding two 1,000-element arrays once, starting with data on the CPU. Is a GPU likely to help?",
+   "o": [
+    "Yes, always",
+    "Yes, 100× faster",
+    "Only with more threads",
+    "Probably not: transfer overhead outweighs the tiny computation"
+   ],
+   "a": "D",
+   "why": "GPUs pay off for large or repeated work on device-resident data."
+  },
+  {
+   "id": "PDC05-01",
+   "topic": "PDC05",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which model says the result equals some interleaving that keeps each processor's program order?",
+   "o": [
+    "Sequential consistency",
+    "Release consistency only",
+    "Weak ordering only",
+    "Eventual consistency"
+   ],
+   "a": "A",
+   "why": "Lamport's definition."
+  },
+  {
+   "id": "PDC05-02",
+   "topic": "PDC05",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which instruction prevents memory operations being reordered across it?",
+   "o": [
+    "NOP",
+    "Jump",
+    "Branch",
+    "Memory fence (barrier)"
+   ],
+   "a": "D",
+   "why": "Fences enforce ordering."
+  },
+  {
+   "id": "PDC05-03",
+   "topic": "PDC05",
+   "d": 2,
+   "skill": "understand",
+   "q": "Cache coherence ensures agreement about:",
+   "o": [
+    "Clock speeds",
+    "The order of all memory operations",
+    "Disk writes",
+    "The order of writes to a single memory location"
+   ],
+   "a": "D",
+   "why": "Consistency covers multiple locations."
+  },
+  {
+   "id": "PDC05-04",
+   "topic": "PDC05",
+   "d": 2,
+   "skill": "understand",
+   "q": "In the CAP theorem, during a network partition a system must choose between:",
+   "o": [
+    "Latency and throughput",
+    "Caching and paging",
+    "Speed and cost",
+    "Consistency and availability"
+   ],
+   "a": "D",
+   "why": "Partition tolerance is assumed necessary."
+  },
+  {
+   "id": "PDC05-05",
+   "topic": "PDC05",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Replicas of a shopping cart may briefly show different contents but agree once updates stop. This is:",
+   "o": [
+    "Linearizability",
+    "Eventual consistency",
+    "Sequential consistency",
+    "Strict serialisability"
+   ],
+   "a": "B",
+   "why": "They converge over time."
+  },
+  {
+   "id": "PDC05-06",
+   "topic": "PDC05",
+   "d": 2,
+   "skill": "apply",
+   "q": "In the store-buffer test (x = 1; r1 = y | y = 1; r2 = x), which result is impossible under sequential consistency?",
+   "o": [
+    "r1 = 0, r2 = 0",
+    "r1 = 1, r2 = 1",
+    "r1 = 1, r2 = 0",
+    "r1 = 0, r2 = 1"
+   ],
+   "a": "A",
+   "why": "One store must come first in any single order."
+  },
+  {
+   "id": "PDC05-07",
+   "topic": "PDC05",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Thread 1 writes data, then sets ready = true; thread 2 waits for ready then reads data. On a relaxed machine, what is needed?",
+   "o": [
+    "Nothing",
+    "A slower clock",
+    "A bigger cache",
+    "Release semantics on the write of ready and acquire on the read (or fences)"
+   ],
+   "a": "D",
+   "why": "Otherwise data may be seen stale."
+  },
+  {
+   "id": "PDC05-08",
+   "topic": "PDC05",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "What does 'SC for DRF' promise programmers?",
+   "o": [
+    "Every program is sequentially consistent",
+    "No fences are ever needed",
+    "Programs free of data races behave as if sequentially consistent",
+    "Hardware never reorders"
+   ],
+   "a": "C",
+   "why": "Proper synchronisation hides the relaxed model."
+  },
+  {
+   "id": "PDC06-01",
+   "topic": "PDC06",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which MPI function returns the calling process's id?",
+   "o": [
+    "MPI_Comm_size",
+    "MPI_Bcast",
+    "MPI_Comm_rank",
+    "MPI_Init"
+   ],
+   "a": "C",
+   "why": "Ranks run from 0 to size − 1."
+  },
+  {
+   "id": "PDC06-02",
+   "topic": "PDC06",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which collective sends the same data from one process to all others?",
+   "o": [
+    "MPI_Reduce",
+    "MPI_Scatter",
+    "MPI_Bcast",
+    "MPI_Gather"
+   ],
+   "a": "C",
+   "why": "Broadcast."
+  },
+  {
+   "id": "PDC06-03",
+   "topic": "PDC06",
+   "d": 2,
+   "skill": "apply",
+   "q": "Four MPI processes each contribute rank × 2 to MPI_Reduce with MPI_SUM. What does the root get?",
+   "o": [
+    "6",
+    "24",
+    "8",
+    "12"
+   ],
+   "a": "D",
+   "why": "0 + 2 + 4 + 6 = 12."
+  },
+  {
+   "id": "PDC06-04",
+   "topic": "PDC06",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which OpenMP clause safely sums into one variable from many threads?",
+   "o": [
+    "shared(sum)",
+    "reduction(+:sum)",
+    "private(sum)",
+    "nowait"
+   ],
+   "a": "B",
+   "why": "Each thread gets a private copy, combined at the end."
+  },
+  {
+   "id": "PDC06-05",
+   "topic": "PDC06",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Process 0 does MPI_Send to 1 then MPI_Recv from 1; process 1 does the same toward 0. With large unbuffered messages, what can happen?",
+   "o": [
+    "Faster transfer",
+    "Messages are lost silently",
+    "Nothing",
+    "Deadlock: both wait in Send for a matching Receive"
+   ],
+   "a": "D",
+   "why": "Order one side's calls differently or use non-blocking calls."
+  },
+  {
+   "id": "PDC06-06",
+   "topic": "PDC06",
+   "d": 2,
+   "skill": "understand",
+   "q": "What does MPI_Allreduce do?",
+   "o": [
+    "Sends data to the root only",
+    "Waits only",
+    "Splits an array",
+    "Combines values and gives the result to every process"
+   ],
+   "a": "D",
+   "why": "Reduce plus broadcast."
+  },
+  {
+   "id": "PDC06-07",
+   "topic": "PDC06",
+   "d": 3,
+   "skill": "analyze",
+   "q": "An array of 1,000 numbers on rank 0 must be split evenly among 4 processes. Which call fits?",
+   "o": [
+    "MPI_Barrier",
+    "MPI_Bcast",
+    "MPI_Scatter",
+    "MPI_Gather"
+   ],
+   "a": "C",
+   "why": "Each process gets 250 different elements."
+  },
+  {
+   "id": "PDC06-08",
+   "topic": "PDC06",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A cluster has 10 nodes with 16 cores each. Which programming approach is common?",
+   "o": [
+    "One MPI process for the whole cluster",
+    "MPI between nodes with OpenMP threads inside each node",
+    "Sequential code",
+    "Pthreads across all nodes"
+   ],
+   "a": "B",
+   "why": "Hybrid MPI + OpenMP."
+  },
+  {
+   "id": "PDC07-01",
+   "topic": "PDC07",
+   "d": 1,
+   "skill": "understand",
+   "q": "How many parallel steps does a tree reduction of 1,024 numbers take?",
+   "o": [
+    "1,024",
+    "10",
+    "512",
+    "32"
+   ],
+   "a": "B",
+   "why": "log₂ 1024 = 10."
+  },
+  {
+   "id": "PDC07-02",
+   "topic": "PDC07",
+   "d": 1,
+   "skill": "understand",
+   "q": "In Foster's methodology, combining small tasks into larger ones to reduce communication is:",
+   "o": [
+    "Partitioning",
+    "Communication",
+    "Agglomeration",
+    "Mapping"
+   ],
+   "a": "C",
+   "why": "PCAM's third step."
+  },
+  {
+   "id": "PDC07-03",
+   "topic": "PDC07",
+   "d": 2,
+   "skill": "apply",
+   "q": "What is the inclusive prefix sum of [2, 4, 1, 3]?",
+   "o": [
+    "[10, 8, 4, 3]",
+    "[2, 6, 7, 10]",
+    "[0, 2, 6, 7]",
+    "[2, 4, 1, 3]"
+   ],
+   "a": "B",
+   "why": "Running totals; [0, 2, 6, 7] would be exclusive."
+  },
+  {
+   "id": "PDC07-04",
+   "topic": "PDC07",
+   "d": 2,
+   "skill": "understand",
+   "q": "Monte Carlo simulations where each sample is independent are described as:",
+   "o": [
+    "Span-limited",
+    "Embarrassingly parallel",
+    "Inherently serial",
+    "Communication-bound"
+   ],
+   "a": "B",
+   "why": "Almost no communication is needed."
+  },
+  {
+   "id": "PDC07-05",
+   "topic": "PDC07",
+   "d": 2,
+   "skill": "analyze",
+   "q": "An algorithm has work 10⁶ operations and span 10³. What is the best possible speedup over sequential?",
+   "o": [
+    "About 1,000",
+    "Unlimited",
+    "About 10",
+    "About 10⁶"
+   ],
+   "a": "A",
+   "why": "Parallelism = work / span = 1,000."
+  },
+  {
+   "id": "PDC07-06",
+   "topic": "PDC07",
+   "d": 2,
+   "skill": "understand",
+   "q": "In the PRAM model, CREW means:",
+   "o": [
+    "Concurrent read, concurrent write",
+    "Exclusive read, exclusive write",
+    "Concurrent read, exclusive write",
+    "Cached read, early write"
+   ],
+   "a": "C",
+   "why": "Many may read a cell at once; only one may write."
+  },
+  {
+   "id": "PDC07-07",
+   "topic": "PDC07",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Odd–even transposition sort on n elements with n processors needs how many phases?",
+   "o": [
+    "n",
+    "log n",
+    "1",
+    "n²"
+   ],
+   "a": "A",
+   "why": "Alternating odd and even compare-exchanges, n phases."
+  },
+  {
+   "id": "PDC07-08",
+   "topic": "PDC07",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Why is block-based matrix multiplication preferred on distributed-memory machines?",
+   "o": [
+    "It needs fewer multiplications",
+    "It works only on GPUs",
+    "It avoids all communication",
+    "Each process works on blocks that fit in local memory, reducing communication relative to computation"
+   ],
+   "a": "D",
+   "why": "Better computation-to-communication ratio."
+  },
+  {
+   "id": "PDC08-01",
+   "topic": "PDC08",
+   "d": 1,
+   "skill": "understand",
+   "q": "How is parallel efficiency defined?",
+   "o": [
+    "Serial fraction",
+    "Processors × time",
+    "Speedup divided by the number of processors",
+    "Time on one processor"
+   ],
+   "a": "C",
+   "why": "E = S / p."
+  },
+  {
+   "id": "PDC08-02",
+   "topic": "PDC08",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which law assumes the problem size grows with the number of processors?",
+   "o": [
+    "Gustafson's law",
+    "Moore's law",
+    "Little's law",
+    "Amdahl's law"
+   ],
+   "a": "A",
+   "why": "Scaled speedup."
+  },
+  {
+   "id": "PDC08-03",
+   "topic": "PDC08",
+   "d": 2,
+   "skill": "apply",
+   "q": "A job takes 120 s on 1 core and 20 s on 8 cores. What is the efficiency?",
+   "o": [
+    "60%",
+    "100%",
+    "75%",
+    "6%"
+   ],
+   "a": "C",
+   "why": "Speedup 6; 6 / 8 = 75%."
+  },
+  {
+   "id": "PDC08-04",
+   "topic": "PDC08",
+   "d": 2,
+   "skill": "apply",
+   "q": "With a 10% serial fraction, what is the maximum possible speedup by Amdahl's law?",
+   "o": [
+    "1.1",
+    "90",
+    "10",
+    "100"
+   ],
+   "a": "C",
+   "why": "1 / 0.1 = 10."
+  },
+  {
+   "id": "PDC08-05",
+   "topic": "PDC08",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Tasks take very different and unpredictable times. Which load-balancing strategy suits best?",
+   "o": [
+    "Random static assignment once",
+    "Giving all tasks to one processor",
+    "Dynamic scheduling, such as a shared work queue or work stealing",
+    "Static block distribution"
+   ],
+   "a": "C",
+   "why": "Idle processors take more work."
+  },
+  {
+   "id": "PDC08-06",
+   "topic": "PDC08",
+   "d": 2,
+   "skill": "understand",
+   "q": "Keeping the problem size fixed while adding processors measures:",
+   "o": [
+    "Superlinear scaling",
+    "Strong scaling",
+    "Weak scaling",
+    "Gustafson scaling"
+   ],
+   "a": "B",
+   "why": "Strong scaling."
+  },
+  {
+   "id": "PDC08-07",
+   "topic": "PDC08",
+   "d": 3,
+   "skill": "analyze",
+   "q": "A program shows speedup 9 on 8 processors. What is a common explanation?",
+   "o": [
+    "It cannot happen",
+    "Measurement errors only",
+    "Amdahl's law is wrong",
+    "The data now fits in the combined caches, so memory access is much faster"
+   ],
+   "a": "D",
+   "why": "Superlinear speedup from cache effects."
+  },
+  {
+   "id": "PDC08-08",
+   "topic": "PDC08",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Efficiency drops from 90% on 8 cores to 40% on 64 cores for the same problem. What is the most likely cause?",
+   "o": [
+    "Communication, synchronisation and serial overheads dominate as each core's share shrinks",
+    "Caches got bigger",
+    "The problem became larger",
+    "The compiler improved"
+   ],
+   "a": "A",
+   "why": "Strong scaling limits."
+  },
+  {
+   "id": "PDC09-01",
+   "topic": "PDC09",
+   "d": 1,
+   "skill": "understand",
+   "q": "How many replicas are needed to tolerate 1 Byzantine fault?",
+   "o": [
+    "2",
+    "3",
+    "1",
+    "4"
+   ],
+   "a": "D",
+   "why": "3f + 1 = 4."
+  },
+  {
+   "id": "PDC09-02",
+   "topic": "PDC09",
+   "d": 1,
+   "skill": "understand",
+   "q": "Periodically saving a program's state so it can restart after a failure is called:",
+   "o": [
+    "Sharding",
+    "Replication",
+    "Heartbeating",
+    "Checkpointing"
+   ],
+   "a": "D",
+   "why": "Roll back to the last checkpoint."
+  },
+  {
+   "id": "PDC09-03",
+   "topic": "PDC09",
+   "d": 2,
+   "skill": "apply",
+   "q": "Each of 500 nodes has an MTBF of 10,000 hours. Roughly what is the system MTBF?",
+   "o": [
+    "20 hours",
+    "500 hours",
+    "10,000 hours",
+    "2 hours"
+   ],
+   "a": "A",
+   "why": "10,000 / 500 = 20 hours."
+  },
+  {
+   "id": "PDC09-04",
+   "topic": "PDC09",
+   "d": 2,
+   "skill": "understand",
+   "q": "How many copies of each block does HDFS keep by default?",
+   "o": [
+    "3",
+    "1",
+    "5",
+    "2"
+   ],
+   "a": "A",
+   "why": "The default replication factor is 3."
+  },
+  {
+   "id": "PDC09-05",
+   "topic": "PDC09",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why can't a node in an asynchronous system be sure another node has crashed after a timeout?",
+   "o": [
+    "Crashes are impossible",
+    "The other node may just be slow or its messages delayed",
+    "Timeouts are illegal",
+    "Heartbeats encrypt data"
+   ],
+   "a": "B",
+   "why": "Slow and dead look the same."
+  },
+  {
+   "id": "PDC09-06",
+   "topic": "PDC09",
+   "d": 2,
+   "skill": "understand",
+   "q": "DVFS saves energy mainly by:",
+   "o": [
+    "Replicating data",
+    "Adding more cores",
+    "Using larger disks",
+    "Lowering voltage and frequency when full speed is not needed"
+   ],
+   "a": "D",
+   "why": "Power ∝ V²f."
+  },
+  {
+   "id": "PDC09-07",
+   "topic": "PDC09",
+   "d": 3,
+   "skill": "analyze",
+   "q": "With 3 replicas and majority quorums, how many replica failures can the system survive while still serving reads and writes?",
+   "o": [
+    "3",
+    "1",
+    "2",
+    "0"
+   ],
+   "a": "B",
+   "why": "A majority of 3 is 2, so one may fail."
+  },
+  {
+   "id": "PDC09-08",
+   "topic": "PDC09",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A 5-day simulation on a large cluster keeps losing all progress when a node fails. What should be added first?",
+   "o": [
+    "A bigger network",
+    "More RAM",
+    "Faster CPUs",
+    "Periodic checkpointing to reliable storage"
+   ],
+   "a": "D",
+   "why": "Failures will happen; limit lost work."
+  },
+  {
+   "id": "PDC10-01",
+   "topic": "PDC10",
+   "d": 1,
+   "skill": "understand",
+   "q": "In MapReduce, which phase groups all values for the same key together?",
+   "o": [
+    "Split only",
+    "Map",
+    "Shuffle (and sort)",
+    "Reduce"
+   ],
+   "a": "C",
+   "why": "Then reduce combines each group."
+  },
+  {
+   "id": "PDC10-02",
+   "topic": "PDC10",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which cloud model gives you a finished application such as web email?",
+   "o": [
+    "SaaS",
+    "IaaS",
+    "PaaS",
+    "On-premises"
+   ],
+   "a": "A",
+   "why": "Software as a Service."
+  },
+  {
+   "id": "PDC10-03",
+   "topic": "PDC10",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which command typically runs an MPI program on 8 processes?",
+   "o": [
+    "gcc -np 8",
+    "mpirun -np 8 ./prog",
+    "nvcc -run 8",
+    "python -m mpi 8"
+   ],
+   "a": "B",
+   "why": "mpirun (or mpiexec) launches processes."
+  },
+  {
+   "id": "PDC10-04",
+   "topic": "PDC10",
+   "d": 2,
+   "skill": "understand",
+   "q": "Why is Spark usually faster than Hadoop MapReduce for iterative machine learning?",
+   "o": [
+    "It keeps intermediate data in memory instead of writing it to disk each step",
+    "It avoids networks",
+    "It has no cluster",
+    "It uses bigger disks"
+   ],
+   "a": "A",
+   "why": "In-memory processing."
+  },
+  {
+   "id": "PDC10-05",
+   "topic": "PDC10",
+   "d": 2,
+   "skill": "apply",
+   "q": "Which CUDA keyword marks a function that runs on the GPU and is called from the CPU?",
+   "o": [
+    "__global__",
+    "MPI_Init",
+    "__host__ only",
+    "#pragma omp"
+   ],
+   "a": "A",
+   "why": "Kernels are __global__ functions."
+  },
+  {
+   "id": "PDC10-06",
+   "topic": "PDC10",
+   "d": 2,
+   "skill": "analyze",
+   "q": "A team wants to deploy a web app without managing servers or operating systems, just their code. Which model fits?",
+   "o": [
+    "PaaS",
+    "IaaS",
+    "Bare metal",
+    "Colocation"
+   ],
+   "a": "A",
+   "why": "The platform handles the infrastructure."
+  },
+  {
+   "id": "PDC10-07",
+   "topic": "PDC10",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Hadoop tries to run map tasks on nodes that already store the input blocks. Why?",
+   "o": [
+    "To use more network bandwidth",
+    "Moving computation to the data avoids transferring huge datasets over the network",
+    "To avoid using CPUs",
+    "HDFS forbids remote reads"
+   ],
+   "a": "B",
+   "why": "Data locality."
+  },
+  {
+   "id": "PDC10-08",
+   "topic": "PDC10",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A weather simulation needs tightly coupled computation across 200 nodes with frequent neighbour exchanges. Which tool fits best?",
+   "o": [
+    "A spreadsheet",
+    "MPI (e.g. MPICH), possibly with OpenMP inside nodes",
+    "SaaS email",
+    "Hadoop MapReduce"
+   ],
+   "a": "B",
+   "why": "Low-latency message passing suits tightly coupled HPC."
+  }
+ ]
+}
