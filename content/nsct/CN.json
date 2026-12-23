@@ -1,0 +1,2398 @@
+{
+ "course": "CN",
+ "notes": {
+  "CN01": {
+   "oneLine": "A **network** connects devices to share data. A **protocol** is a set of rules (syntax, semantics, timing) for communication. Networks are classified by size (PAN, LAN, MAN, WAN) and by **topology** (how nodes are connected).",
+   "points": [
+    "Protocol elements: **syntax** (format), **semantics** (meaning), **timing** (when and how fast).",
+    "**Standards** bodies: IEEE (802 LAN standards), IETF (internet RFCs), ISO, ITU.",
+    "Transmission modes: **simplex** (one way, e.g. keyboard to PC), **half-duplex** (both ways, one at a time, e.g. walkie-talkie), **full-duplex** (both ways at once, e.g. phone call).",
+    "**Topologies**: **bus** (one shared cable; a cable break stops everything), **star** (central switch; easy to manage; the centre is a single point of failure), **ring** (each node to two neighbours), **mesh** (every node to every other: n(n − 1)/2 links; very reliable, costly), **tree** and **hybrid**.",
+    "Size: PAN (Bluetooth), LAN (a building), MAN (a city), WAN (countries; the internet).",
+    "Performance terms: **bandwidth** (capacity, bits/s), **throughput** (actual rate), **latency** (delay), **jitter** (variation in delay)."
+   ],
+   "table": {
+    "head": [
+     "Topology",
+     "Strength",
+     "Weakness",
+     "Links for n nodes"
+    ],
+    "rows": [
+     [
+      "Bus",
+      "Cheap, simple",
+      "Backbone failure stops all",
+      "1 backbone"
+     ],
+     [
+      "Star",
+      "Easy to add and isolate faults",
+      "Hub/switch is a single point of failure",
+      "n"
+     ],
+     [
+      "Ring",
+      "Orderly access",
+      "One break can stop the ring (unless dual)",
+      "n"
+     ],
+     [
+      "Full mesh",
+      "Very reliable",
+      "Many links and ports",
+      "n(n − 1)/2"
+     ]
+    ]
+   },
+   "trap": "Full mesh with n nodes needs **n(n − 1)/2** links and each device needs **n − 1** ports: for 6 devices, 15 links and 5 ports each.",
+   "remember": "Simplex one way; half-duplex take turns; full-duplex both together.",
+   "mistakes": [
+    "Confusing bandwidth (capacity) with throughput (what you actually get).",
+    "Calling a walkie-talkie full-duplex."
+   ],
+   "summary": [
+    "Protocols: syntax, semantics, timing.",
+    "Transmission modes.",
+    "Topologies and network sizes."
+   ]
+  },
+  "CN02": {
+   "oneLine": "Networks are designed in **layers**, each giving services to the layer above. The **OSI model** has **7 layers**; the **TCP/IP model** has 4 (or 5) and is what the internet uses.",
+   "points": [
+    "OSI from bottom: **Physical, Data Link, Network, Transport, Session, Presentation, Application** ('Please Do Not Throw Sausage Pizza Away').",
+    "TCP/IP: **Network access (link), Internet, Transport, Application**. OSI's top three layers fold into Application.",
+    "**Encapsulation**: each layer adds its header going down; the receiver removes them going up.",
+    "PDU names: Application → **data/message**, Transport → **segment** (TCP) or **datagram** (UDP), Network → **packet**, Data Link → **frame**, Physical → **bits**.",
+    "Addresses: **MAC** address at the data link layer (48 bits), **IP** address at the network layer, **port** numbers at the transport layer.",
+    "Devices by layer: hub/repeater (1), switch/bridge (2), router (3), gateway/firewall (up to 7).",
+    "Layers bring modularity: you can change one layer (e.g. Wi-Fi to Ethernet) without changing the others."
+   ],
+   "table": {
+    "head": [
+     "OSI layer",
+     "Job",
+     "PDU",
+     "Examples"
+    ],
+    "rows": [
+     [
+      "7 Application",
+      "Network services to apps",
+      "Data",
+      "HTTP, DNS, SMTP"
+     ],
+     [
+      "6 Presentation",
+      "Format, encryption, compression",
+      "Data",
+      "TLS, JPEG"
+     ],
+     [
+      "5 Session",
+      "Open, manage, close sessions",
+      "Data",
+      "RPC, NetBIOS"
+     ],
+     [
+      "4 Transport",
+      "End-to-end delivery, ports",
+      "Segment",
+      "TCP, UDP"
+     ],
+     [
+      "3 Network",
+      "Logical addressing, routing",
+      "Packet",
+      "IP, ICMP"
+     ],
+     [
+      "2 Data link",
+      "Framing, MAC, error detection",
+      "Frame",
+      "Ethernet, Wi-Fi"
+     ],
+     [
+      "1 Physical",
+      "Bits on the medium",
+      "Bits",
+      "Cables, signals"
+     ]
+    ]
+   },
+   "trap": "**Switches** work at layer **2** (MAC addresses); **routers** at layer **3** (IP addresses). A layer-3 switch adds routing.",
+   "remember": "Down the stack: add headers (encapsulate). Up the stack: remove them.",
+   "mistakes": [
+    "Putting TCP at the network layer.",
+    "Forgetting that TCP/IP has no separate session and presentation layers."
+   ],
+   "summary": [
+    "OSI 7 layers and TCP/IP 4 layers.",
+    "Encapsulation and PDUs.",
+    "Addresses and devices per layer."
+   ]
+  },
+  "CN03": {
+   "oneLine": "The **physical layer** moves raw bits over a medium as signals. It deals with **media** (copper, fibre, wireless), **encoding**, **bandwidth**, **channel capacity** and **multiplexing**.",
+   "points": [
+    "**Guided** media: twisted pair (UTP Cat5e/Cat6; cheap, 100 m runs), coaxial cable, **optical fibre** (light; very high bandwidth, long distance, immune to electromagnetic interference). **Unguided**: radio, microwave, infrared, satellite.",
+    "Fibre types: **single-mode** (one light path, long distance) and **multi-mode** (many paths, shorter).",
+    "Impairments: **attenuation** (signal weakens), **distortion**, **noise**.",
+    "**Nyquist** (noiseless channel): max bit rate = **2 × B × log₂ L** (B bandwidth in Hz, L signal levels).",
+    "**Shannon** (noisy channel): capacity C = **B × log₂(1 + SNR)** (SNR as a ratio, not dB). SNR in dB = 10 log₁₀(SNR).",
+    "Encoding: NRZ, **Manchester** (transition in the middle of every bit; used in classic Ethernet), differential Manchester. Modulation: ASK, FSK, PSK, QAM.",
+    "**Multiplexing** shares one link: **FDM** (frequency bands), **TDM** (time slots), **WDM** (light wavelengths in fibre)."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "Nyquist: B = 3000 Hz, L = 4 levels  ->  2 × 3000 × log2(4) = 2 × 3000 × 2 = 12,000 bps\nShannon: B = 3000 Hz, SNR = 30 dB    ->  SNR = 10^(30/10) = 1000\n         C = 3000 × log2(1001) ≈ 3000 × 9.97 ≈ 29,900 bps",
+    "title": "Two capacity calculations"
+   },
+   "table": {
+    "head": [
+     "Medium",
+     "Bandwidth",
+     "Distance",
+     "Interference"
+    ],
+    "rows": [
+     [
+      "Twisted pair",
+      "Up to about 10 Gbps (Cat6a)",
+      "About 100 m per run",
+      "Some (shielding helps)"
+     ],
+     [
+      "Coaxial",
+      "Medium",
+      "Longer than UTP",
+      "Better shielded"
+     ],
+     [
+      "Optical fibre",
+      "Very high",
+      "Kilometres",
+      "Immune to EMI"
+     ],
+     [
+      "Wireless",
+      "Varies",
+      "Varies",
+      "High"
+     ]
+    ]
+   },
+   "trap": "In Shannon's formula, convert **dB to a plain ratio** first: 30 dB means SNR = **1000**, not 30.",
+   "remember": "Nyquist: 2B log₂L (no noise). Shannon: B log₂(1 + SNR) (with noise).",
+   "mistakes": [
+    "Using SNR in dB directly inside log₂(1 + SNR).",
+    "Thinking more signal levels can raise speed forever (noise limits it: Shannon)."
+   ],
+   "summary": [
+    "Guided and unguided media.",
+    "Nyquist and Shannon limits.",
+    "Encoding, modulation and multiplexing."
+   ]
+  },
+  "CN04": {
+   "oneLine": "The **data link layer** turns the raw bit stream into reliable **frames** between neighbouring nodes: **framing**, **error detection/correction**, **flow control** and, on shared media, **medium access control (MAC)**.",
+   "points": [
+    "Sub-layers (IEEE): **LLC** (logical link control) and **MAC**.",
+    "Framing: byte stuffing / bit stuffing (insert a 0 after five 1s in HDLC) so data never looks like the flag.",
+    "Error detection: **parity** (detects odd numbers of bit errors), **checksum**, **CRC** (polynomial division; strong, used in Ethernet). Correction: **Hamming code** (needs 2^r ≥ m + r + 1 check bits).",
+    "Flow and error control (ARQ): **Stop-and-Wait**, **Go-Back-N** (resend from the lost frame on; window ≤ 2^m − 1), **Selective Repeat** (resend only the lost frame; window ≤ 2^(m−1)).",
+    "Random access: **ALOHA** (pure max throughput 18.4%, slotted 36.8%), **CSMA/CD** (wired Ethernet: listen, detect collisions, back off), **CSMA/CA** (Wi-Fi: avoid collisions with RTS/CTS and ACKs).",
+    "Controlled access: polling, token passing. Channelisation: FDMA, TDMA, CDMA.",
+    "Ethernet frames use 48-bit **MAC addresses**; min frame 64 bytes so collisions can be detected."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "CRC example: data 1101, generator 1011 (degree 3) -> append 000 -> 1101000\n1101000 ÷ 1011 (XOR division):\n  1101 XOR 1011 = 0110 -> bring down -> 1100 XOR 1011 = 0111 -> bring down -> 1110 XOR 1011 = 0101 -> bring down -> 1010 XOR 1011 = 0001\nRemainder 001  ->  transmitted frame 1101001",
+    "title": "Computing a CRC"
+   },
+   "table": {
+    "head": [
+     "Protocol",
+     "On a lost frame",
+     "Max window (m-bit sequence numbers)"
+    ],
+    "rows": [
+     [
+      "Stop-and-Wait",
+      "Resend that frame",
+      "1"
+     ],
+     [
+      "Go-Back-N",
+      "Resend it and all after it",
+      "2^m − 1"
+     ],
+     [
+      "Selective Repeat",
+      "Resend only that frame",
+      "2^(m−1)"
+     ]
+    ]
+   },
+   "trap": "**CSMA/CD** cannot work well in **wireless** networks (a station cannot hear collisions while sending, and hidden stations exist), so Wi-Fi uses **CSMA/CA**.",
+   "remember": "Detect with parity/CRC; correct with Hamming. Wired: CD. Wireless: CA.",
+   "mistakes": [
+    "Thinking a single parity bit detects two-bit errors.",
+    "Using a Go-Back-N window of 2^m (it must be at most 2^m − 1)."
+   ],
+   "summary": [
+    "Framing and stuffing.",
+    "Parity, CRC, Hamming.",
+    "ARQ protocols and MAC methods."
+   ]
+  },
+  "CN05": {
+   "oneLine": "**Switching** decides how data crosses a network of nodes. **Circuit switching** reserves a dedicated path for the whole call; **packet switching** breaks data into packets that share links (datagram or virtual circuit).",
+   "points": [
+    "**Circuit switching** (traditional telephone): setup → transfer → teardown. Guaranteed bandwidth and constant delay, but resources are wasted when silent.",
+    "**Packet switching**: links are shared; packets may queue (variable delay) and, in **datagram** networks (the internet's IP), take different routes and arrive out of order.",
+    "**Virtual circuit** packet switching (e.g. ATM, MPLS, older Frame Relay): a path is set up first; all packets follow it; packets carry a short circuit identifier.",
+    "**Message switching**: whole messages stored and forwarded (old telegraph systems).",
+    "Packet delay = **transmission** (L/R) + **propagation** (distance/speed) + **queuing** + **processing**.",
+    "Store-and-forward: a router receives a whole packet before sending it on."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "Packet L = 1,000 bytes = 8,000 bits, link rate R = 1 Mbps, distance 2,000 km, speed 2 × 10^8 m/s\nTransmission delay = L / R = 8,000 / 1,000,000 = 8 ms\nPropagation delay  = 2,000,000 / 2 × 10^8 = 10 ms\nTotal (one link, ignoring queuing and processing) = 18 ms",
+    "title": "Transmission vs propagation delay"
+   },
+   "table": {
+    "head": [
+     "",
+     "Circuit switching",
+     "Datagram packet switching",
+     "Virtual circuit"
+    ],
+    "rows": [
+     [
+      "Setup phase",
+      "Yes",
+      "No",
+      "Yes"
+     ],
+     [
+      "Path",
+      "Dedicated",
+      "Each packet chosen separately",
+      "Fixed for the connection"
+     ],
+     [
+      "Resources",
+      "Reserved",
+      "Shared on demand",
+      "Shared (may reserve)"
+     ],
+     [
+      "Order",
+      "In order",
+      "May arrive out of order",
+      "In order"
+     ],
+     [
+      "Example",
+      "Classic telephone",
+      "IP / internet",
+      "MPLS, ATM"
+     ]
+    ]
+   },
+   "trap": "**Transmission delay** depends on packet size and link rate (L/R); **propagation delay** depends on distance and signal speed. They are different.",
+   "remember": "Circuit = reserve the road. Packet = share the road.",
+   "mistakes": [
+    "Thinking packet switching guarantees constant delay.",
+    "Mixing up transmission and propagation delay."
+   ],
+   "summary": [
+    "Circuit vs packet switching.",
+    "Datagram vs virtual circuit.",
+    "The four parts of packet delay."
+   ]
+  },
+  "CN06": {
+   "oneLine": "A **LAN** connects devices in a limited area, mostly with **Ethernet** (IEEE 802.3) and **switches**. **Wireless LANs** use **Wi-Fi** (IEEE 802.11) with **access points**. **VLANs** split one switch into separate logical networks.",
+   "points": [
+    "Ethernet evolved: 10 Mbps (shared coax/hubs, CSMA/CD) → Fast Ethernet 100 Mbps → Gigabit → 10/40/100 Gbps, now **switched and full-duplex** (no collisions).",
+    "Ethernet frame: preamble, destination MAC, source MAC, type/length, data (46–1500 bytes), FCS (CRC). Minimum 64 bytes, maximum 1518 (without preamble and VLAN tag).",
+    "**MAC address**: 48 bits (12 hex digits); the first 24 bits are the vendor's **OUI**. FF:FF:FF:FF:FF:FF is broadcast.",
+    "**VLANs** (IEEE 802.1Q) group ports into separate broadcast domains; traffic between VLANs needs a **router** or layer-3 switch. Trunk links carry several VLANs with tags.",
+    "Wi-Fi versions: 802.11n (Wi-Fi 4), 802.11ac (Wi-Fi 5), **802.11ax (Wi-Fi 6/6E)**, 802.11be (Wi-Fi 7); bands 2.4, 5 and 6 GHz.",
+    "Wi-Fi uses **CSMA/CA**; **hidden terminal** problem solved with **RTS/CTS**. Security: WPA2 and **WPA3** (avoid WEP).",
+    "Infrastructure mode (through an AP) vs ad hoc mode (device to device). An SSID names the network."
+   ],
+   "table": {
+    "head": [
+     "Standard",
+     "Name",
+     "Band(s)"
+    ],
+    "rows": [
+     [
+      "802.3",
+      "Ethernet (wired)",
+      "—"
+     ],
+     [
+      "802.11n",
+      "Wi-Fi 4",
+      "2.4 / 5 GHz"
+     ],
+     [
+      "802.11ac",
+      "Wi-Fi 5",
+      "5 GHz"
+     ],
+     [
+      "802.11ax",
+      "Wi-Fi 6 / 6E",
+      "2.4 / 5 / 6 GHz"
+     ],
+     [
+      "802.1Q",
+      "VLAN tagging",
+      "—"
+     ]
+    ]
+   },
+   "trap": "Devices in **different VLANs** cannot talk directly even on the same switch: inter-VLAN traffic needs **routing**.",
+   "remember": "802.3 = wired Ethernet; 802.11 = Wi-Fi; 802.1Q = VLAN tags.",
+   "mistakes": [
+    "Thinking modern switched full-duplex Ethernet still has collisions.",
+    "Using WEP for Wi-Fi security."
+   ],
+   "summary": [
+    "Ethernet frames and MAC addresses.",
+    "VLANs and trunking.",
+    "Wi-Fi standards, CSMA/CA, security."
+   ]
+  },
+  "CN07": {
+   "oneLine": "Network devices work at different layers: **repeaters and hubs** (layer 1) regenerate and repeat signals; **bridges and switches** (layer 2) forward frames by MAC address; **routers** (layer 3) forward packets by IP address between networks.",
+   "points": [
+    "**Hub**: sends every frame out of all ports; one **collision domain**; half-duplex.",
+    "**Switch**: learns MAC addresses into a **MAC address table** (source MAC → port), forwards known destinations to one port, **floods** unknown and broadcast frames. **Each port is its own collision domain**; all ports share one **broadcast domain** (per VLAN).",
+    "**Router**: separates **broadcast domains**, uses a **routing table**, connects different networks (LAN to internet), can do NAT.",
+    "**Access point**: connects wireless clients to a wired LAN. **Modem**: modulates/demodulates for DSL/cable/fibre lines.",
+    "**Gateway**: translates between different protocols (can work up to layer 7). **Firewall**: filters traffic by rules.",
+    "**Layer-3 switch**: switching plus routing in hardware, common between VLANs."
+   ],
+   "table": {
+    "head": [
+     "Device",
+     "Layer",
+     "Forwards by",
+     "Collision domains",
+     "Broadcast domains"
+    ],
+    "rows": [
+     [
+      "Hub",
+      "1",
+      "Nothing (repeats all)",
+      "1 for all ports",
+      "1"
+     ],
+     [
+      "Switch",
+      "2",
+      "MAC address",
+      "1 per port",
+      "1 (per VLAN)"
+     ],
+     [
+      "Router",
+      "3",
+      "IP address",
+      "1 per port",
+      "1 per port"
+     ]
+    ]
+   },
+   "trap": "A switch **breaks up collision domains** but **not broadcast domains**; a router breaks up **both**.",
+   "remember": "Hub shouts to all; switch tells the right port; router chooses the network.",
+   "mistakes": [
+    "Saying a switch forwards by IP address (a plain layer-2 switch does not).",
+    "Thinking a hub stores MAC addresses."
+   ],
+   "summary": [
+    "Hubs, switches, routers by layer.",
+    "MAC learning and flooding.",
+    "Collision vs broadcast domains."
+   ]
+  },
+  "CN08": {
+   "oneLine": "The **network layer** delivers packets from source to destination host across networks using **logical (IP) addresses** and **routing**. **IPv4** uses 32-bit addresses; **IPv6** uses 128-bit addresses.",
+   "points": [
+    "IPv4 address: 32 bits in dotted decimal (192.168.1.10). Header includes version, header length, **TTL** (decremented per hop; packet dropped at 0), protocol, checksum, source and destination.",
+    "Old **classful** ranges: A (1–126, /8), B (128–191, /16), C (192–223, /24), D (224–239, multicast), E (240–255, reserved). 127.x is loopback.",
+    "**Private** ranges (RFC 1918): 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16. Reach the internet through **NAT**.",
+    "**Fragmentation**: IPv4 routers may split packets larger than the next link's MTU; the offset field is in 8-byte units.",
+    "Helpers: **ARP** (IP → MAC on a LAN), **ICMP** (errors and ping/traceroute), **DHCP** (automatic addressing).",
+    "**IPv6**: 128 bits in hex groups (2001:db8::1); `::` replaces one run of zero groups; simpler fixed 40-byte header; no router fragmentation; no broadcast (multicast and anycast instead); SLAAC auto-configuration.",
+    "Transition: **dual stack**, **tunnelling**, translation (NAT64)."
+   ],
+   "table": {
+    "head": [
+     "",
+     "IPv4",
+     "IPv6"
+    ],
+    "rows": [
+     [
+      "Address size",
+      "32 bits",
+      "128 bits"
+     ],
+     [
+      "Notation",
+      "Dotted decimal",
+      "Hex groups with colons"
+     ],
+     [
+      "Header",
+      "Variable (20–60 bytes), checksum",
+      "Fixed 40 bytes, no checksum"
+     ],
+     [
+      "Fragmentation",
+      "Routers and hosts",
+      "Source host only"
+     ],
+     [
+      "Broadcast",
+      "Yes",
+      "No (multicast/anycast)"
+     ],
+     [
+      "Address config",
+      "Manual or DHCP",
+      "SLAAC or DHCPv6"
+     ]
+    ]
+   },
+   "trap": "In IPv6 the `::` shorthand can be used **only once** in an address; otherwise it would be ambiguous.",
+   "remember": "ARP maps IP → MAC; DNS maps name → IP.",
+   "mistakes": [
+    "Calling 172.32.0.1 a private address (the private block is 172.16–172.31).",
+    "Thinking IPv6 routers fragment packets."
+   ],
+   "summary": [
+    "IPv4 header, classes, private ranges.",
+    "ARP, ICMP, DHCP, NAT.",
+    "IPv6 features and transition."
+   ]
+  },
+  "CN09": {
+   "oneLine": "**Subnetting** splits a network into smaller networks by borrowing host bits; **CIDR** writes networks as address/prefix (e.g. 192.168.1.0/26) and allows **supernetting** (route aggregation). **VLSM** uses different subnet sizes in one network.",
+   "points": [
+    "A **/n prefix** means the first n bits are the network part. Mask /24 = 255.255.255.0, /26 = 255.255.255.192, /30 = 255.255.255.252.",
+    "Hosts per subnet = **2^(32 − n) − 2** (minus the **network** and **broadcast** addresses). Subnets made by borrowing s bits = **2^s**.",
+    "**Block size** = 256 − mask value in the interesting octet (for /26, 256 − 192 = 64): subnets start at 0, 64, 128, 192.",
+    "Network address = IP AND mask. Broadcast = network address with all host bits set to 1.",
+    "**VLSM**: give large subnets first, then smaller ones (e.g. a /30 for a point-to-point router link with 2 hosts).",
+    "**Supernetting/route summarisation**: 192.168.0.0/24 to 192.168.3.0/24 can be advertised as **192.168.0.0/22**.",
+    "/31 (RFC 3021) is sometimes used for point-to-point links; /32 is a single host."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "import ipaddress\nnet = ipaddress.ip_network(\"192.168.10.70/26\", strict=False)\nprint(net, net.netmask, net.broadcast_address, net.num_addresses - 2)\nprint(list(ipaddress.ip_network(\"10.0.0.0/24\").subnets(new_prefix=26))[2])",
+    "output": "192.168.10.64/26 255.255.255.192 192.168.10.127 62\n10.0.0.128/26",
+    "title": "Checking subnet maths with Python"
+   },
+   "table": {
+    "head": [
+     "Prefix",
+     "Mask",
+     "Block size",
+     "Usable hosts"
+    ],
+    "rows": [
+     [
+      "/24",
+      "255.255.255.0",
+      "256",
+      "254"
+     ],
+     [
+      "/25",
+      "255.255.255.128",
+      "128",
+      "126"
+     ],
+     [
+      "/26",
+      "255.255.255.192",
+      "64",
+      "62"
+     ],
+     [
+      "/27",
+      "255.255.255.224",
+      "32",
+      "30"
+     ],
+     [
+      "/28",
+      "255.255.255.240",
+      "16",
+      "14"
+     ],
+     [
+      "/29",
+      "255.255.255.248",
+      "8",
+      "6"
+     ],
+     [
+      "/30",
+      "255.255.255.252",
+      "4",
+      "2"
+     ]
+    ]
+   },
+   "trap": "Usable hosts are **2^h − 2**, not 2^h: the first address is the network and the last is the broadcast.",
+   "remember": "Block size = 256 − mask octet. Network = IP AND mask.",
+   "mistakes": [
+    "Giving a host the network or broadcast address.",
+    "Allocating small VLSM subnets first and running out of aligned space for big ones."
+   ],
+   "summary": [
+    "Prefixes, masks and host counts.",
+    "Finding network and broadcast addresses.",
+    "VLSM and route summarisation."
+   ]
+  },
+  "CN10": {
+   "oneLine": "**Routing** builds the tables routers use to choose the next hop. Routes can be **static** or learned by **dynamic routing protocols**: **distance vector** (RIP), **link state** (OSPF) and **path vector** (BGP between ISPs).",
+   "points": [
+    "**Forwarding**: moving a packet to the right output interface using the table (**longest prefix match**). **Routing**: building that table.",
+    "**Static routes**: set by hand; simple and secure for small networks; do not adapt. A **default route** (0.0.0.0/0) catches everything else.",
+    "**Distance vector** (Bellman–Ford): routers share their whole table with **neighbours**. **RIP** uses **hop count**, max **15** (16 = unreachable); slow convergence and **count-to-infinity**, eased by **split horizon**, poison reverse.",
+    "**Link state** (Dijkstra): routers flood **link-state advertisements**, each builds the full map and computes shortest paths. **OSPF** uses **cost** (based on bandwidth), areas, fast convergence.",
+    "**Interior** gateway protocols (inside an organisation/AS): RIP, OSPF, EIGRP, IS-IS. **Exterior**: **BGP** (path vector, policy-based) connects **autonomous systems**.",
+    "**Administrative distance** picks between sources (e.g. connected 0, static 1, OSPF 110, RIP 120 on Cisco)."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "Routing table:\n  10.0.0.0/8       -> R1\n  10.1.0.0/16      -> R2\n  10.1.2.0/24      -> R3\n  0.0.0.0/0        -> ISP\n\nDestination 10.1.2.9  -> matches all four; longest prefix /24  -> R3\nDestination 10.1.9.9  -> /8 and /16 match; longest /16         -> R2\nDestination 8.8.8.8   -> only the default route                -> ISP",
+    "title": "Longest prefix match"
+   },
+   "table": {
+    "head": [
+     "",
+     "RIP",
+     "OSPF",
+     "BGP"
+    ],
+    "rows": [
+     [
+      "Type",
+      "Distance vector",
+      "Link state",
+      "Path vector"
+     ],
+     [
+      "Metric",
+      "Hop count (max 15)",
+      "Cost (bandwidth)",
+      "Path attributes / policy"
+     ],
+     [
+      "Algorithm",
+      "Bellman–Ford",
+      "Dijkstra",
+      "Best-path selection"
+     ],
+     [
+      "Scope",
+      "Small interior",
+      "Large interior",
+      "Between autonomous systems"
+     ],
+     [
+      "Convergence",
+      "Slow",
+      "Fast",
+      "Slow, stable"
+     ]
+    ]
+   },
+   "trap": "Routers choose the **longest (most specific) prefix** that matches, not the first entry or the shortest prefix.",
+   "remember": "RIP counts hops; OSPF counts cost; BGP follows policy between ISPs.",
+   "mistakes": [
+    "Thinking RIP chooses the fastest link (it chooses the fewest hops).",
+    "Calling BGP an interior protocol."
+   ],
+   "summary": [
+    "Forwarding vs routing; static and default routes.",
+    "Distance vector vs link state.",
+    "Interior vs exterior protocols; longest prefix match."
+   ]
+  },
+  "CN11": {
+   "oneLine": "The **transport layer** gives **end-to-end** communication between processes using **port numbers**. **TCP** is reliable and connection-oriented; **UDP** is fast and connectionless.",
+   "points": [
+    "A **socket** = IP address + port. Well-known ports 0–1023 (HTTP 80, HTTPS 443, SSH 22, DNS 53, SMTP 25, FTP 20/21), registered 1024–49151, dynamic 49152–65535.",
+    "**TCP**: **3-way handshake** (SYN, SYN-ACK, ACK); sequence and acknowledgement numbers; retransmission; in-order delivery; **flow control** (receiver window); **congestion control**; 4-step close (FIN, ACK, FIN, ACK).",
+    "**Congestion control**: **slow start** (window doubles each RTT), **congestion avoidance** (adds 1 MSS per RTT after the threshold), on loss: threshold = half the window; fast retransmit after 3 duplicate ACKs.",
+    "**UDP**: 8-byte header (source port, destination port, length, checksum); no connection, no ordering, no retransmission. Used by **DNS**, DHCP, VoIP, video streaming, online games, **QUIC** (HTTP/3 builds reliability on top of UDP).",
+    "TCP header is 20–60 bytes; flags SYN, ACK, FIN, RST, PSH, URG.",
+    "Multiplexing: many applications share one IP address, told apart by ports."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "Client                          Server\n  | --- SYN, seq = x ------------> |\n  | <-- SYN-ACK, seq = y, ack = x+1 |\n  | --- ACK, ack = y+1 ------------> |\n  |        connection established   |",
+    "title": "TCP three-way handshake"
+   },
+   "table": {
+    "head": [
+     "",
+     "TCP",
+     "UDP"
+    ],
+    "rows": [
+     [
+      "Connection",
+      "Yes (handshake)",
+      "No"
+     ],
+     [
+      "Reliability",
+      "ACKs, retransmission",
+      "None"
+     ],
+     [
+      "Order",
+      "Guaranteed",
+      "Not guaranteed"
+     ],
+     [
+      "Header",
+      "20–60 bytes",
+      "8 bytes"
+     ],
+     [
+      "Flow/congestion control",
+      "Yes",
+      "No"
+     ],
+     [
+      "Uses",
+      "Web, email, file transfer",
+      "DNS, VoIP, streaming, games"
+     ]
+    ]
+   },
+   "trap": "In the handshake the ACK number is **the other side's sequence number + 1**: SYN seq = 100 → SYN-ACK ack = 101.",
+   "remember": "TCP: reliable, ordered, slower. UDP: quick, simple, best effort.",
+   "mistakes": [
+    "Saying DNS uses only TCP (normal queries use UDP 53; TCP for large replies and zone transfers).",
+    "Confusing flow control (protect the receiver) with congestion control (protect the network)."
+   ],
+   "summary": [
+    "Ports and sockets.",
+    "TCP handshake, reliability, flow and congestion control.",
+    "UDP and its uses."
+   ]
+  },
+  "CN12": {
+   "oneLine": "The **application layer** holds the protocols users rely on: **DNS** (names), **HTTP/HTTPS** (web), **SMTP/POP3/IMAP** (email), **FTP/SFTP** (files), **DHCP** (addresses), **SSH** and **SNMP**.",
+   "points": [
+    "**DNS** turns names into IP addresses. Hierarchy: root → TLD (.com, .pk) → authoritative servers. **Recursive** resolver vs **iterative** queries. Records: **A** (IPv4), **AAAA** (IPv6), **CNAME** (alias), **MX** (mail server), **NS**, **TXT**, PTR (reverse).",
+    "**HTTP**: request–response, **stateless** (cookies add state). Methods GET, POST, PUT, PATCH, DELETE. Status codes **2xx** success, **3xx** redirect, **4xx** client error (404 not found, 403 forbidden), **5xx** server error.",
+    "HTTP/1.1 persistent connections; **HTTP/2** multiplexing over one TCP connection; **HTTP/3** over **QUIC** (UDP).",
+    "Email: **SMTP** (port 25/587) sends and relays; **POP3** (110) downloads and usually deletes; **IMAP** (143) keeps mail on the server and syncs folders.",
+    "**FTP** uses two connections: control (21) and data (20); sends passwords in clear text. **SFTP/FTPS** are secure versions.",
+    "**DHCP** gives IP settings automatically: **DORA** (Discover, Offer, Request, Acknowledge), using UDP 67/68.",
+    "Client–server vs **peer-to-peer** (BitTorrent) architectures."
+   ],
+   "table": {
+    "head": [
+     "Protocol",
+     "Port(s)",
+     "Transport",
+     "Purpose"
+    ],
+    "rows": [
+     [
+      "HTTP / HTTPS",
+      "80 / 443",
+      "TCP (QUIC/UDP for HTTP/3)",
+      "Web"
+     ],
+     [
+      "DNS",
+      "53",
+      "UDP (TCP for large replies)",
+      "Names to addresses"
+     ],
+     [
+      "SMTP",
+      "25 / 587",
+      "TCP",
+      "Send mail"
+     ],
+     [
+      "POP3 / IMAP",
+      "110 / 143",
+      "TCP",
+      "Read mail"
+     ],
+     [
+      "FTP",
+      "20, 21",
+      "TCP",
+      "File transfer"
+     ],
+     [
+      "SSH",
+      "22",
+      "TCP",
+      "Secure remote login"
+     ],
+     [
+      "DHCP",
+      "67, 68",
+      "UDP",
+      "Automatic IP configuration"
+     ]
+    ]
+   },
+   "trap": "**SMTP sends** mail; **POP3/IMAP retrieve** it. IMAP keeps mail on the server (good for several devices).",
+   "remember": "DHCP is DORA. DNS MX record = where mail goes.",
+   "mistakes": [
+    "Thinking HTTP remembers users between requests by itself.",
+    "Calling a 404 a server error (it is a client error)."
+   ],
+   "summary": [
+    "DNS hierarchy and records.",
+    "HTTP methods, status codes, versions.",
+    "Email, FTP, DHCP and ports."
+   ]
+  },
+  "CN13": {
+   "oneLine": "Current networking trends include **software-defined networking (SDN)**, **network function virtualisation (NFV)**, **cloud and edge computing**, **5G**, the **Internet of Things**, **Wi-Fi 6/7** and **zero-trust security**.",
+   "points": [
+    "**SDN** separates the **control plane** (decisions, in a central controller) from the **data plane** (forwarding, in switches). Controllers talk to switches through southbound APIs such as **OpenFlow**; apps use northbound APIs.",
+    "**NFV**: firewalls, load balancers and routers run as **software** on ordinary servers instead of special boxes.",
+    "**Cloud** models: IaaS, PaaS, SaaS. **Edge/fog computing** processes data near where it is produced to cut latency.",
+    "**5G**: higher speeds, very low latency, many devices per area; **network slicing** gives virtual networks for different needs.",
+    "**IoT**: sensors and devices online; light protocols like **MQTT** (publish/subscribe) and CoAP; IPv6 helps with address needs; security is a major issue.",
+    "**SD-WAN**: software-controlled links across branch offices. **Zero trust**: never trust by network location; always verify identity and device.",
+    "Content delivery networks (**CDNs**) cache content close to users."
+   ],
+   "table": {
+    "head": [
+     "Trend",
+     "Key idea",
+     "Benefit"
+    ],
+    "rows": [
+     [
+      "SDN",
+      "Central controller, programmable network",
+      "Flexible, automated management"
+     ],
+     [
+      "NFV",
+      "Network functions as software",
+      "Lower hardware cost, quick deployment"
+     ],
+     [
+      "Edge computing",
+      "Compute near the data",
+      "Lower latency, less backhaul"
+     ],
+     [
+      "5G",
+      "Low latency, slicing",
+      "Mobile broadband, IoT, critical apps"
+     ],
+     [
+      "Zero trust",
+      "Verify every request",
+      "Limits damage from breaches"
+     ]
+    ]
+   },
+   "trap": "SDN moves the **control plane** to a central controller; the switches still **forward** packets (the data plane stays in the devices).",
+   "remember": "SDN = split control from forwarding. NFV = boxes become software.",
+   "mistakes": [
+    "Treating SDN and NFV as the same thing.",
+    "Thinking edge computing replaces the cloud (they work together)."
+   ],
+   "summary": [
+    "SDN, OpenFlow, NFV.",
+    "Cloud, edge, 5G, IoT.",
+    "SD-WAN, zero trust, CDNs."
+   ]
+  }
+ },
+ "questions": [
+  {
+   "id": "CN01-01",
+   "topic": "CN01",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which transmission mode allows data in both directions at the same time?",
+   "o": [
+    "Full-duplex",
+    "Multiplex",
+    "Simplex",
+    "Half-duplex"
+   ],
+   "a": "A",
+   "why": "A telephone call is full-duplex."
+  },
+  {
+   "id": "CN01-02",
+   "topic": "CN01",
+   "d": 1,
+   "skill": "understand",
+   "q": "In which topology does every device connect to a central switch?",
+   "o": [
+    "Ring",
+    "Star",
+    "Bus",
+    "Mesh"
+   ],
+   "a": "B",
+   "why": "Star topology uses a central device."
+  },
+  {
+   "id": "CN01-03",
+   "topic": "CN01",
+   "d": 2,
+   "skill": "apply",
+   "q": "How many links are needed for a full mesh of 8 devices?",
+   "o": [
+    "56",
+    "28",
+    "8",
+    "16"
+   ],
+   "a": "B",
+   "why": "8 × 7 / 2 = 28."
+  },
+  {
+   "id": "CN01-04",
+   "topic": "CN01",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which protocol element defines when data is sent and how fast?",
+   "o": [
+    "Syntax",
+    "Semantics",
+    "Encoding",
+    "Timing"
+   ],
+   "a": "D",
+   "why": "Timing covers speed matching and sequencing."
+  },
+  {
+   "id": "CN01-05",
+   "topic": "CN01",
+   "d": 2,
+   "skill": "analyze",
+   "q": "In a bus network, the main cable is cut in the middle. What is the likely effect?",
+   "o": [
+    "Speed doubles",
+    "The network goes down or splits, because all devices share that cable",
+    "Only one device is affected",
+    "Nothing happens"
+   ],
+   "a": "B",
+   "why": "The shared backbone is a single point of failure."
+  },
+  {
+   "id": "CN01-06",
+   "topic": "CN01",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which body publishes the 802 family of LAN standards (e.g. Ethernet and Wi-Fi)?",
+   "o": [
+    "IEEE",
+    "W3C",
+    "ICANN",
+    "IETF"
+   ],
+   "a": "A",
+   "why": "IEEE 802.3 is Ethernet; 802.11 is Wi-Fi."
+  },
+  {
+   "id": "CN01-07",
+   "topic": "CN01",
+   "d": 3,
+   "skill": "analyze",
+   "q": "A link is rated at 100 Mbps but file transfers reach only 60 Mbps. What does 60 Mbps describe?",
+   "o": [
+    "Bandwidth",
+    "Throughput",
+    "Jitter",
+    "Latency"
+   ],
+   "a": "B",
+   "why": "Throughput is the rate actually achieved."
+  },
+  {
+   "id": "CN01-08",
+   "topic": "CN01",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A hospital's critical systems must keep working if any single link fails, and cost is less important. Which topology suits best?",
+   "o": [
+    "Mesh (full or partial)",
+    "Simple ring",
+    "Bus",
+    "Star with one switch"
+   ],
+   "a": "A",
+   "why": "Multiple paths survive link failures."
+  },
+  {
+   "id": "CN02-01",
+   "topic": "CN02",
+   "d": 1,
+   "skill": "understand",
+   "q": "How many layers does the OSI model have?",
+   "o": [
+    "6",
+    "5",
+    "4",
+    "7"
+   ],
+   "a": "D",
+   "why": "Physical to Application."
+  },
+  {
+   "id": "CN02-02",
+   "topic": "CN02",
+   "d": 1,
+   "skill": "understand",
+   "q": "At which OSI layer do routers operate?",
+   "o": [
+    "Transport",
+    "Physical",
+    "Network",
+    "Data link"
+   ],
+   "a": "C",
+   "why": "Routers forward packets by IP address."
+  },
+  {
+   "id": "CN02-03",
+   "topic": "CN02",
+   "d": 2,
+   "skill": "understand",
+   "q": "What is the PDU at the data link layer called?",
+   "o": [
+    "Segment",
+    "Bit",
+    "Frame",
+    "Packet"
+   ],
+   "a": "C",
+   "why": "Frames carry MAC addresses."
+  },
+  {
+   "id": "CN02-04",
+   "topic": "CN02",
+   "d": 2,
+   "skill": "apply",
+   "q": "Encryption and data format conversion belong to which OSI layer?",
+   "o": [
+    "Presentation",
+    "Transport",
+    "Session",
+    "Application"
+   ],
+   "a": "A",
+   "why": "Presentation handles format, encryption and compression."
+  },
+  {
+   "id": "CN02-05",
+   "topic": "CN02",
+   "d": 2,
+   "skill": "analyze",
+   "q": "A web request travels down the sender's stack. In what order are headers added?",
+   "o": [
+    "Data link, then network, then transport",
+    "Network, then transport, then data link",
+    "Transport, then network, then data link",
+    "All at once"
+   ],
+   "a": "C",
+   "why": "Each lower layer wraps the PDU from the layer above."
+  },
+  {
+   "id": "CN02-06",
+   "topic": "CN02",
+   "d": 2,
+   "skill": "understand",
+   "q": "Port numbers are used at which layer?",
+   "o": [
+    "Data link",
+    "Transport",
+    "Physical",
+    "Network"
+   ],
+   "a": "B",
+   "why": "Ports identify applications at the transport layer."
+  },
+  {
+   "id": "CN02-07",
+   "topic": "CN02",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Which OSI layers map to the single Application layer of the TCP/IP model?",
+   "o": [
+    "Session, presentation and application",
+    "Physical and data link",
+    "Network and transport",
+    "Transport only"
+   ],
+   "a": "A",
+   "why": "TCP/IP merges the top three OSI layers."
+  },
+  {
+   "id": "CN02-08",
+   "topic": "CN02",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A company replaces Ethernet cables with Wi-Fi, and its web applications keep working unchanged. Which design idea makes this possible?",
+   "o": [
+    "Layering, where each layer hides its details from the others",
+    "Mesh topology",
+    "Encryption",
+    "Full-duplex links"
+   ],
+   "a": "A",
+   "why": "Only the lower layers change."
+  },
+  {
+   "id": "CN03-01",
+   "topic": "CN03",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which medium is immune to electromagnetic interference?",
+   "o": [
+    "Unshielded twisted pair",
+    "Optical fibre",
+    "Coaxial cable",
+    "Radio"
+   ],
+   "a": "B",
+   "why": "Fibre carries light, not electrical signals."
+  },
+  {
+   "id": "CN03-02",
+   "topic": "CN03",
+   "d": 1,
+   "skill": "understand",
+   "q": "The weakening of a signal over distance is called:",
+   "o": [
+    "Attenuation",
+    "Distortion",
+    "Multiplexing",
+    "Modulation"
+   ],
+   "a": "A",
+   "why": "Repeaters or amplifiers restore it."
+  },
+  {
+   "id": "CN03-03",
+   "topic": "CN03",
+   "d": 2,
+   "skill": "apply",
+   "q": "A noiseless channel has a bandwidth of 4,000 Hz and uses 8 signal levels. What is the Nyquist bit rate?",
+   "o": [
+    "32,000 bps",
+    "24,000 bps",
+    "16,000 bps",
+    "8,000 bps"
+   ],
+   "a": "B",
+   "why": "2 × 4000 × log₂8 = 2 × 4000 × 3 = 24,000 bps."
+  },
+  {
+   "id": "CN03-04",
+   "topic": "CN03",
+   "d": 2,
+   "skill": "apply",
+   "q": "What plain SNR ratio corresponds to 20 dB?",
+   "o": [
+    "20",
+    "200",
+    "100",
+    "2"
+   ],
+   "a": "C",
+   "why": "10^(20/10) = 100."
+  },
+  {
+   "id": "CN03-05",
+   "topic": "CN03",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which multiplexing technique gives each user a repeating time slot?",
+   "o": [
+    "CDM by frequency",
+    "FDM",
+    "TDM",
+    "WDM"
+   ],
+   "a": "C",
+   "why": "Time Division Multiplexing."
+  },
+  {
+   "id": "CN03-06",
+   "topic": "CN03",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Which encoding guarantees a signal transition in the middle of every bit, helping clock synchronisation?",
+   "o": [
+    "Manchester",
+    "NRZ",
+    "FDM",
+    "ASK"
+   ],
+   "a": "A",
+   "why": "Manchester encoding has a mid-bit transition."
+  },
+  {
+   "id": "CN03-07",
+   "topic": "CN03",
+   "d": 3,
+   "skill": "apply",
+   "q": "A channel has a bandwidth of 1 MHz and SNR of 63 (ratio). What is its Shannon capacity?",
+   "o": [
+    "1 Mbps",
+    "6 Mbps",
+    "63 Mbps",
+    "64 Mbps"
+   ],
+   "a": "B",
+   "why": "1 MHz × log₂(64) = 1 × 6 = 6 Mbps."
+  },
+  {
+   "id": "CN03-08",
+   "topic": "CN03",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Two buildings 3 km apart need a fast link that will not suffer from electrical noise near factory machines. Best choice?",
+   "o": [
+    "Cat5e UTP",
+    "Coaxial cable",
+    "Single-mode optical fibre",
+    "Infrared"
+   ],
+   "a": "C",
+   "why": "Long distance plus interference immunity: single-mode fibre."
+  },
+  {
+   "id": "CN04-01",
+   "topic": "CN04",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which access method does wired (classic) Ethernet use?",
+   "o": [
+    "Polling",
+    "Token ring",
+    "CSMA/CA",
+    "CSMA/CD"
+   ],
+   "a": "D",
+   "why": "Collision detection on a shared wire."
+  },
+  {
+   "id": "CN04-02",
+   "topic": "CN04",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which technique can correct single-bit errors, not just detect them?",
+   "o": [
+    "Checksum",
+    "Parity bit",
+    "Hamming code",
+    "CRC alone"
+   ],
+   "a": "C",
+   "why": "Hamming codes locate the wrong bit."
+  },
+  {
+   "id": "CN04-03",
+   "topic": "CN04",
+   "d": 2,
+   "skill": "apply",
+   "q": "With 3-bit sequence numbers, what is the maximum Go-Back-N sender window?",
+   "o": [
+    "8",
+    "3",
+    "7",
+    "4"
+   ],
+   "a": "C",
+   "why": "2³ − 1 = 7."
+  },
+  {
+   "id": "CN04-04",
+   "topic": "CN04",
+   "d": 2,
+   "skill": "apply",
+   "q": "With 3-bit sequence numbers, what is the maximum Selective Repeat window?",
+   "o": [
+    "7",
+    "3",
+    "4",
+    "8"
+   ],
+   "a": "C",
+   "why": "2^(3−1) = 4."
+  },
+  {
+   "id": "CN04-05",
+   "topic": "CN04",
+   "d": 2,
+   "skill": "apply",
+   "q": "Using even parity, which parity bit is added to 1011001?",
+   "o": [
+    "2",
+    "1",
+    "None needed",
+    "0"
+   ],
+   "a": "D",
+   "why": "There are four 1s already (even), so the parity bit is 0."
+  },
+  {
+   "id": "CN04-06",
+   "topic": "CN04",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why does Wi-Fi use CSMA/CA instead of CSMA/CD?",
+   "o": [
+    "A wireless station cannot reliably detect collisions while transmitting",
+    "Wi-Fi has no MAC layer",
+    "Radios are faster",
+    "CSMA/CD is only for fibre"
+   ],
+   "a": "A",
+   "why": "It tries to avoid collisions instead."
+  },
+  {
+   "id": "CN04-07",
+   "topic": "CN04",
+   "d": 3,
+   "skill": "apply",
+   "q": "In bit stuffing (HDLC), what is sent for the data 0111111?",
+   "o": [
+    "0011111",
+    "0111111",
+    "01111110",
+    "01111101"
+   ],
+   "a": "D",
+   "why": "After five consecutive 1s, a 0 is inserted: 011111 0 1."
+  },
+  {
+   "id": "CN04-08",
+   "topic": "CN04",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A satellite link has a long delay. Which ARQ protocol uses the link best when errors are rare but each frame matters?",
+   "o": [
+    "Polling",
+    "Stop-and-Wait",
+    "Selective Repeat with a large window",
+    "Pure ALOHA"
+   ],
+   "a": "C",
+   "why": "Many frames in flight; only lost frames are resent."
+  },
+  {
+   "id": "CN05-01",
+   "topic": "CN05",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which switching method sets up a dedicated path before communication?",
+   "o": [
+    "Circuit switching",
+    "Message broadcasting",
+    "Datagram packet switching",
+    "Flooding"
+   ],
+   "a": "A",
+   "why": "The path is reserved for the whole session."
+  },
+  {
+   "id": "CN05-02",
+   "topic": "CN05",
+   "d": 1,
+   "skill": "understand",
+   "q": "The internet's IP layer uses:",
+   "o": [
+    "Circuit switching",
+    "Token passing",
+    "Message switching only",
+    "Datagram packet switching"
+   ],
+   "a": "D",
+   "why": "Each IP packet is routed independently."
+  },
+  {
+   "id": "CN05-03",
+   "topic": "CN05",
+   "d": 2,
+   "skill": "apply",
+   "q": "A 2,000-bit packet is sent on a 1 Mbps link. What is the transmission delay?",
+   "o": [
+    "200 ms",
+    "20 ms",
+    "2 ms",
+    "0.2 ms"
+   ],
+   "a": "C",
+   "why": "2,000 / 1,000,000 s = 2 ms."
+  },
+  {
+   "id": "CN05-04",
+   "topic": "CN05",
+   "d": 2,
+   "skill": "apply",
+   "q": "A signal travels 4,000 km at 2 × 10⁸ m/s. What is the propagation delay?",
+   "o": [
+    "0.2 ms",
+    "2 ms",
+    "20 ms",
+    "200 ms"
+   ],
+   "a": "C",
+   "why": "4 × 10⁶ / 2 × 10⁸ = 0.02 s = 20 ms."
+  },
+  {
+   "id": "CN05-05",
+   "topic": "CN05",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why can packets of one file arrive out of order on the internet?",
+   "o": [
+    "Circuit switching reorders them",
+    "TCP sends them backwards",
+    "Routers reverse them",
+    "Each datagram may take a different route"
+   ],
+   "a": "D",
+   "why": "Datagram routing is per packet; TCP reorders at the receiver."
+  },
+  {
+   "id": "CN05-06",
+   "topic": "CN05",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which is a disadvantage of circuit switching?",
+   "o": [
+    "No setup is possible",
+    "Reserved capacity is wasted when nobody is sending",
+    "Out-of-order delivery",
+    "Variable delay"
+   ],
+   "a": "B",
+   "why": "Silence still holds the circuit."
+  },
+  {
+   "id": "CN05-07",
+   "topic": "CN05",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Which kind of delay grows when many packets arrive at a busy router at the same time?",
+   "o": [
+    "Propagation delay",
+    "Transmission delay",
+    "Processing delay only",
+    "Queuing delay"
+   ],
+   "a": "D",
+   "why": "Packets wait in the output buffer."
+  },
+  {
+   "id": "CN05-08",
+   "topic": "CN05",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "An ISP wants packets of a flow to follow one pre-set path with traffic engineering, while still sharing links. Which approach fits?",
+   "o": [
+    "Message switching",
+    "Pure circuit switching",
+    "Flooding",
+    "Virtual-circuit style switching such as MPLS"
+   ],
+   "a": "D",
+   "why": "Labels set a path; links remain shared."
+  },
+  {
+   "id": "CN06-01",
+   "topic": "CN06",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which IEEE standard defines Wi-Fi?",
+   "o": [
+    "802.3",
+    "802.15",
+    "802.1Q",
+    "802.11"
+   ],
+   "a": "D",
+   "why": "802.3 is Ethernet; 802.15 covers Bluetooth-style PANs."
+  },
+  {
+   "id": "CN06-02",
+   "topic": "CN06",
+   "d": 1,
+   "skill": "understand",
+   "q": "How many bits is an Ethernet MAC address?",
+   "o": [
+    "128",
+    "48",
+    "32",
+    "64"
+   ],
+   "a": "B",
+   "why": "48 bits, written as 12 hex digits."
+  },
+  {
+   "id": "CN06-03",
+   "topic": "CN06",
+   "d": 2,
+   "skill": "understand",
+   "q": "What is the maximum data (payload) size of a standard Ethernet frame?",
+   "o": [
+    "1,500 bytes",
+    "9,000 bytes",
+    "1,024 bytes",
+    "64 bytes"
+   ],
+   "a": "A",
+   "why": "The MTU is 1,500 bytes (jumbo frames are non-standard)."
+  },
+  {
+   "id": "CN06-04",
+   "topic": "CN06",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which feature solves the hidden terminal problem in Wi-Fi?",
+   "o": [
+    "RTS/CTS",
+    "VLAN tagging",
+    "Manchester encoding",
+    "CSMA/CD"
+   ],
+   "a": "A",
+   "why": "Stations reserve the medium before sending."
+  },
+  {
+   "id": "CN06-05",
+   "topic": "CN06",
+   "d": 2,
+   "skill": "analyze",
+   "q": "PC1 is in VLAN 10 and PC2 in VLAN 20 on the same switch. Why can't they ping each other?",
+   "o": [
+    "The switch is broken",
+    "VLANs block ICMP only",
+    "Different VLANs are separate broadcast domains; traffic between them needs a router",
+    "Their MAC addresses are the same"
+   ],
+   "a": "C",
+   "why": "Inter-VLAN routing is required."
+  },
+  {
+   "id": "CN06-06",
+   "topic": "CN06",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which Wi-Fi security protocol should be preferred today?",
+   "o": [
+    "MAC filtering only",
+    "WEP",
+    "Open network",
+    "WPA3"
+   ],
+   "a": "D",
+   "why": "WEP is broken; WPA3 is the current standard."
+  },
+  {
+   "id": "CN06-07",
+   "topic": "CN06",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Why do modern switched full-duplex Ethernet links not need CSMA/CD?",
+   "o": [
+    "Each link is point-to-point with separate send and receive paths, so collisions cannot occur",
+    "They use tokens",
+    "They use fibre only",
+    "Collisions are ignored"
+   ],
+   "a": "A",
+   "why": "There is no shared medium."
+  },
+  {
+   "id": "CN06-08",
+   "topic": "CN06",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A campus wants staff and student traffic kept apart on the same switches without buying new hardware. Best solution?",
+   "o": [
+    "Two separate buildings",
+    "VLANs, with routing and firewall rules between them",
+    "Hubs",
+    "A bus topology"
+   ],
+   "a": "B",
+   "why": "VLANs logically separate networks on shared switches."
+  },
+  {
+   "id": "CN07-01",
+   "topic": "CN07",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which device forwards frames based on MAC addresses?",
+   "o": [
+    "Modem",
+    "Switch",
+    "Repeater",
+    "Hub"
+   ],
+   "a": "B",
+   "why": "Switches keep a MAC address table."
+  },
+  {
+   "id": "CN07-02",
+   "topic": "CN07",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which device separates broadcast domains?",
+   "o": [
+    "Hub",
+    "Layer-2 switch",
+    "Repeater",
+    "Router"
+   ],
+   "a": "D",
+   "why": "Routers do not forward broadcasts between networks."
+  },
+  {
+   "id": "CN07-03",
+   "topic": "CN07",
+   "d": 2,
+   "skill": "apply",
+   "q": "A 24-port switch (one VLAN) has a device on every port. How many collision domains and broadcast domains?",
+   "o": [
+    "24 and 1",
+    "24 and 24",
+    "1 and 1",
+    "1 and 24"
+   ],
+   "a": "A",
+   "why": "Each switch port is a collision domain; one VLAN is one broadcast domain."
+  },
+  {
+   "id": "CN07-04",
+   "topic": "CN07",
+   "d": 2,
+   "skill": "analyze",
+   "q": "A switch receives a frame for a MAC address not in its table. What does it do?",
+   "o": [
+    "Asks a router",
+    "Sends it back",
+    "Drops it",
+    "Floods it out of all ports except the incoming one"
+   ],
+   "a": "D",
+   "why": "Unknown unicast frames are flooded."
+  },
+  {
+   "id": "CN07-05",
+   "topic": "CN07",
+   "d": 2,
+   "skill": "understand",
+   "q": "How does a switch learn which port a device is on?",
+   "o": [
+    "From DNS",
+    "From the destination IP address",
+    "From a manual list only",
+    "From the source MAC address of frames arriving on each port"
+   ],
+   "a": "D",
+   "why": "Source addresses fill the MAC table."
+  },
+  {
+   "id": "CN07-06",
+   "topic": "CN07",
+   "d": 2,
+   "skill": "apply",
+   "q": "Three hubs are connected in a chain with 5 PCs each. How many collision domains are there?",
+   "o": [
+    "15",
+    "1",
+    "5",
+    "3"
+   ],
+   "a": "B",
+   "why": "Hubs repeat everything, so it is all one collision domain."
+  },
+  {
+   "id": "CN07-07",
+   "topic": "CN07",
+   "d": 3,
+   "skill": "analyze",
+   "q": "A router has 4 interfaces, each to a different LAN. How many broadcast domains does it create?",
+   "o": [
+    "8",
+    "2",
+    "4",
+    "1"
+   ],
+   "a": "C",
+   "why": "Each router interface is its own broadcast domain."
+  },
+  {
+   "id": "CN07-08",
+   "topic": "CN07",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A small office has slow, collision-heavy traffic on old hubs. What is the cheapest effective upgrade?",
+   "o": [
+    "Add more hubs",
+    "Replace the router with a modem",
+    "Add repeaters",
+    "Replace the hubs with switches"
+   ],
+   "a": "D",
+   "why": "Switches give each port its own collision domain and full-duplex links."
+  },
+  {
+   "id": "CN08-01",
+   "topic": "CN08",
+   "d": 1,
+   "skill": "understand",
+   "q": "How many bits is an IPv6 address?",
+   "o": [
+    "32",
+    "128",
+    "64",
+    "48"
+   ],
+   "a": "B",
+   "why": "IPv4 is 32 bits."
+  },
+  {
+   "id": "CN08-02",
+   "topic": "CN08",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which protocol finds a device's MAC address from its IPv4 address on a LAN?",
+   "o": [
+    "ICMP",
+    "DNS",
+    "DHCP",
+    "ARP"
+   ],
+   "a": "D",
+   "why": "Address Resolution Protocol."
+  },
+  {
+   "id": "CN08-03",
+   "topic": "CN08",
+   "d": 2,
+   "skill": "apply",
+   "q": "Which address is private?",
+   "o": [
+    "192.168.10.5",
+    "8.8.8.8",
+    "172.32.5.1",
+    "11.0.0.1"
+   ],
+   "a": "A",
+   "why": "192.168.0.0/16 is a private range; 172.32 is outside 172.16–172.31."
+  },
+  {
+   "id": "CN08-04",
+   "topic": "CN08",
+   "d": 2,
+   "skill": "apply",
+   "q": "What is the shortest valid form of 2001:0db8:0000:0000:0000:0000:0000:0001?",
+   "o": [
+    "2001::db8::1",
+    "2001:db8::0::1",
+    "2001:db8:0:0:1",
+    "2001:db8::1"
+   ],
+   "a": "D",
+   "why": "Drop leading zeros and replace one run of zero groups with ::."
+  },
+  {
+   "id": "CN08-05",
+   "topic": "CN08",
+   "d": 2,
+   "skill": "analyze",
+   "q": "A packet's TTL reaches 0 at a router. What happens?",
+   "o": [
+    "The router drops it and usually sends an ICMP Time Exceeded message",
+    "It is forwarded anyway",
+    "It is returned to the sender intact",
+    "TTL resets to 255"
+   ],
+   "a": "A",
+   "why": "TTL prevents packets looping forever; traceroute uses this."
+  },
+  {
+   "id": "CN08-06",
+   "topic": "CN08",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which class did the address 150.20.1.1 belong to in classful addressing?",
+   "o": [
+    "D",
+    "B",
+    "A",
+    "C"
+   ],
+   "a": "B",
+   "why": "128–191 is class B."
+  },
+  {
+   "id": "CN08-07",
+   "topic": "CN08",
+   "d": 3,
+   "skill": "apply",
+   "q": "A 4,000-byte IPv4 packet (20-byte header) crosses a link with MTU 1,500. Each fragment carries at most how many data bytes, given offsets must be multiples of 8?",
+   "o": [
+    "1,476",
+    "1,472",
+    "1,500",
+    "1,480"
+   ],
+   "a": "D",
+   "why": "1,500 − 20 = 1,480, which is divisible by 8."
+  },
+  {
+   "id": "CN08-08",
+   "topic": "CN08",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "An organisation runs IPv4 and wants to add IPv6 gradually so both work during migration. Most common approach?",
+   "o": [
+    "Turn off IPv4 at once",
+    "Dual stack: run IPv4 and IPv6 side by side on hosts and routers",
+    "Use only NAT",
+    "Use IPv6 only on printers"
+   ],
+   "a": "B",
+   "why": "Dual stack supports both during transition."
+  },
+  {
+   "id": "CN09-01",
+   "topic": "CN09",
+   "d": 1,
+   "skill": "understand",
+   "q": "What is the subnet mask for /26?",
+   "o": [
+    "255.255.255.128",
+    "255.255.255.192",
+    "255.255.255.0",
+    "255.255.255.224"
+   ],
+   "a": "B",
+   "why": "26 ones: the last octet is 11000000 = 192."
+  },
+  {
+   "id": "CN09-02",
+   "topic": "CN09",
+   "d": 1,
+   "skill": "apply",
+   "q": "How many usable host addresses does a /27 subnet have?",
+   "o": [
+    "30",
+    "16",
+    "62",
+    "32"
+   ],
+   "a": "A",
+   "why": "2⁵ − 2 = 30."
+  },
+  {
+   "id": "CN09-03",
+   "topic": "CN09",
+   "d": 2,
+   "skill": "apply",
+   "q": "Which network does host 172.16.5.200/25 belong to?",
+   "o": [
+    "172.16.5.0",
+    "172.16.5.128",
+    "172.16.5.192",
+    "172.16.0.0"
+   ],
+   "a": "B",
+   "why": "The block size is 128; 200 falls in 128–255."
+  },
+  {
+   "id": "CN09-04",
+   "topic": "CN09",
+   "d": 2,
+   "skill": "apply",
+   "q": "What is the broadcast address of 192.168.1.37/28?",
+   "o": [
+    "192.168.1.47",
+    "192.168.1.39",
+    "192.168.1.255",
+    "192.168.1.32"
+   ],
+   "a": "A",
+   "why": "Block size 16: the subnet is 32–47; broadcast is .47."
+  },
+  {
+   "id": "CN09-05",
+   "topic": "CN09",
+   "d": 2,
+   "skill": "apply",
+   "q": "A company needs 6 subnets from 192.168.50.0/24, as large as possible and equal in size. Which prefix?",
+   "o": [
+    "/25",
+    "/27",
+    "/29",
+    "/26"
+   ],
+   "a": "B",
+   "why": "Borrowing 3 bits gives 8 subnets; /27 gives 30 hosts each."
+  },
+  {
+   "id": "CN09-06",
+   "topic": "CN09",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which prefix suits a point-to-point link between two routers with the classic rule (2 usable hosts)?",
+   "o": [
+    "/24",
+    "/30",
+    "/29",
+    "/32"
+   ],
+   "a": "B",
+   "why": "/30 gives 4 addresses: 2 usable."
+  },
+  {
+   "id": "CN09-07",
+   "topic": "CN09",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Which single route summarises 10.1.4.0/24, 10.1.5.0/24, 10.1.6.0/24 and 10.1.7.0/24?",
+   "o": [
+    "10.1.4.0/21",
+    "10.1.4.0/23",
+    "10.1.4.0/22",
+    "10.1.0.0/16"
+   ],
+   "a": "C",
+   "why": "Four /24s starting at 4 (a multiple of 4) fit one /22: 10.1.4.0–10.1.7.255."
+  },
+  {
+   "id": "CN09-08",
+   "topic": "CN09",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Using VLSM on 192.168.20.0/24, you need subnets for 100, 50 and 20 hosts. Which allocation works?",
+   "o": [
+    "/25 (0–127) for 100, /26 (128–191) for 50, /27 (192–223) for 20",
+    "/24 for each",
+    "/27 for 100 hosts, /26 for 50, /25 for 20",
+    "Three /26 subnets"
+   ],
+   "a": "A",
+   "why": "Allocate largest first: 126, 62 and 30 usable hosts."
+  },
+  {
+   "id": "CN10-01",
+   "topic": "CN10",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which routing protocol uses hop count as its metric?",
+   "o": [
+    "IS-IS",
+    "BGP",
+    "OSPF",
+    "RIP"
+   ],
+   "a": "D",
+   "why": "RIP counts routers along the path."
+  },
+  {
+   "id": "CN10-02",
+   "topic": "CN10",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which protocol is used to route between autonomous systems on the internet?",
+   "o": [
+    "ARP",
+    "RIP",
+    "BGP",
+    "OSPF"
+   ],
+   "a": "C",
+   "why": "BGP is the exterior gateway protocol."
+  },
+  {
+   "id": "CN10-03",
+   "topic": "CN10",
+   "d": 2,
+   "skill": "apply",
+   "q": "Routes: 192.168.0.0/16 → A, 192.168.4.0/22 → B, 192.168.5.0/24 → C. Where does 192.168.5.20 go?",
+   "o": [
+    "Dropped",
+    "B",
+    "A",
+    "C"
+   ],
+   "a": "D",
+   "why": "All three match; /24 is the longest prefix."
+  },
+  {
+   "id": "CN10-04",
+   "topic": "CN10",
+   "d": 2,
+   "skill": "understand",
+   "q": "OSPF computes shortest paths using:",
+   "o": [
+    "Kruskal",
+    "Minimax",
+    "Dijkstra's algorithm",
+    "Bellman–Ford"
+   ],
+   "a": "C",
+   "why": "Each router runs Dijkstra on the link-state database."
+  },
+  {
+   "id": "CN10-05",
+   "topic": "CN10",
+   "d": 2,
+   "skill": "analyze",
+   "q": "In RIP, what hop count means 'unreachable'?",
+   "o": [
+    "0",
+    "16",
+    "255",
+    "15"
+   ],
+   "a": "B",
+   "why": "The maximum usable is 15."
+  },
+  {
+   "id": "CN10-06",
+   "topic": "CN10",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which technique helps distance-vector protocols avoid the count-to-infinity problem?",
+   "o": [
+    "NAT",
+    "Longest prefix match",
+    "Fragmentation",
+    "Split horizon (and poison reverse)"
+   ],
+   "a": "D",
+   "why": "Do not advertise a route back to where it was learned."
+  },
+  {
+   "id": "CN10-07",
+   "topic": "CN10",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Path 1 has 2 hops over slow 1 Mbps links; path 2 has 3 hops over 1 Gbps links. Which does RIP choose, and which does OSPF (with default bandwidth-based cost) likely choose?",
+   "o": [
+    "RIP path 2; OSPF path 1",
+    "Both choose path 2",
+    "Both choose path 1",
+    "RIP path 1; OSPF path 2"
+   ],
+   "a": "D",
+   "why": "RIP counts hops only; OSPF prefers higher bandwidth."
+  },
+  {
+   "id": "CN10-08",
+   "topic": "CN10",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A small branch office has one link to headquarters. Which routing setup is simplest and suitable?",
+   "o": [
+    "RIP across the internet",
+    "Full BGP",
+    "A static default route pointing to headquarters",
+    "OSPF with many areas"
+   ],
+   "a": "C",
+   "why": "With one exit, a default route is enough."
+  },
+  {
+   "id": "CN11-01",
+   "topic": "CN11",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which transport protocol is connectionless?",
+   "o": [
+    "UDP",
+    "TCP",
+    "SCTP in connection mode",
+    "None"
+   ],
+   "a": "A",
+   "why": "UDP sends datagrams without a handshake."
+  },
+  {
+   "id": "CN11-02",
+   "topic": "CN11",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which port does HTTPS use by default?",
+   "o": [
+    "443",
+    "22",
+    "80",
+    "53"
+   ],
+   "a": "A",
+   "why": "HTTP is 80; SSH 22; DNS 53."
+  },
+  {
+   "id": "CN11-03",
+   "topic": "CN11",
+   "d": 2,
+   "skill": "apply",
+   "q": "A client sends SYN with sequence number 500. What acknowledgement number does the server's SYN-ACK carry?",
+   "o": [
+    "1000",
+    "499",
+    "501",
+    "500"
+   ],
+   "a": "C",
+   "why": "ACK = received sequence + 1."
+  },
+  {
+   "id": "CN11-04",
+   "topic": "CN11",
+   "d": 2,
+   "skill": "understand",
+   "q": "How large is a UDP header?",
+   "o": [
+    "20 bytes",
+    "60 bytes",
+    "8 bytes",
+    "40 bytes"
+   ],
+   "a": "C",
+   "why": "Four 2-byte fields."
+  },
+  {
+   "id": "CN11-05",
+   "topic": "CN11",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why do live voice calls usually use UDP rather than TCP?",
+   "o": [
+    "TCP cannot carry audio",
+    "UDP guarantees delivery",
+    "Late packets are useless, so retransmission delays do more harm than an occasional loss",
+    "UDP encrypts voice"
+   ],
+   "a": "C",
+   "why": "Low delay matters more than perfect reliability."
+  },
+  {
+   "id": "CN11-06",
+   "topic": "CN11",
+   "d": 2,
+   "skill": "apply",
+   "q": "TCP slow start begins with a window of 1 MSS and no losses. What is the window after 4 round trips?",
+   "o": [
+    "16 MSS",
+    "8 MSS",
+    "4 MSS",
+    "5 MSS"
+   ],
+   "a": "A",
+   "why": "It doubles each RTT: 1 → 2 → 4 → 8 → 16."
+  },
+  {
+   "id": "CN11-07",
+   "topic": "CN11",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Which TCP mechanism stops a fast sender from overflowing a slow receiver's buffer?",
+   "o": [
+    "Congestion avoidance",
+    "Checksum",
+    "Flow control using the advertised receive window",
+    "The 3-way handshake"
+   ],
+   "a": "C",
+   "why": "The receiver advertises how much space it has."
+  },
+  {
+   "id": "CN11-08",
+   "topic": "CN11",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A sender gets three duplicate ACKs for the same segment. What does TCP typically do?",
+   "o": [
+    "Fast retransmit the missing segment and reduce the congestion window",
+    "Close the connection",
+    "Restart the handshake",
+    "Double the window"
+   ],
+   "a": "A",
+   "why": "Duplicate ACKs signal a single lost segment."
+  },
+  {
+   "id": "CN12-01",
+   "topic": "CN12",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which DNS record gives the mail server for a domain?",
+   "o": [
+    "CNAME",
+    "MX",
+    "A",
+    "PTR"
+   ],
+   "a": "B",
+   "why": "MX = mail exchanger."
+  },
+  {
+   "id": "CN12-02",
+   "topic": "CN12",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which protocol is used to send email between servers?",
+   "o": [
+    "IMAP",
+    "SMTP",
+    "FTP",
+    "POP3"
+   ],
+   "a": "B",
+   "why": "SMTP pushes mail; POP3/IMAP fetch it."
+  },
+  {
+   "id": "CN12-03",
+   "topic": "CN12",
+   "d": 2,
+   "skill": "understand",
+   "q": "What does HTTP status 404 mean?",
+   "o": [
+    "Server crashed",
+    "Redirect",
+    "Success",
+    "The requested resource was not found"
+   ],
+   "a": "D",
+   "why": "4xx codes are client-side errors."
+  },
+  {
+   "id": "CN12-04",
+   "topic": "CN12",
+   "d": 2,
+   "skill": "apply",
+   "q": "What is the correct order of DHCP messages?",
+   "o": [
+    "Offer, Discover, Acknowledge, Request",
+    "Discover, Request, Offer, Acknowledge",
+    "Request, Offer, Discover, Acknowledge",
+    "Discover, Offer, Request, Acknowledge"
+   ],
+   "a": "D",
+   "why": "DORA."
+  },
+  {
+   "id": "CN12-05",
+   "topic": "CN12",
+   "d": 2,
+   "skill": "analyze",
+   "q": "A user reads email on a phone and a laptop and wants both to show the same folders and read status. Which protocol fits?",
+   "o": [
+    "IMAP",
+    "FTP",
+    "POP3",
+    "SMTP"
+   ],
+   "a": "A",
+   "why": "IMAP keeps and syncs mail on the server."
+  },
+  {
+   "id": "CN12-06",
+   "topic": "CN12",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which DNS record maps a name to an IPv6 address?",
+   "o": [
+    "MX",
+    "NS",
+    "AAAA",
+    "A"
+   ],
+   "a": "C",
+   "why": "AAAA is for 128-bit addresses."
+  },
+  {
+   "id": "CN12-07",
+   "topic": "CN12",
+   "d": 3,
+   "skill": "analyze",
+   "q": "HTTP is stateless. How do websites keep a user logged in across pages?",
+   "o": [
+    "DNS caching",
+    "Cookies (or tokens) sent with each request identify the session",
+    "HTTP stores the password in the URL",
+    "TCP remembers the user"
+   ],
+   "a": "B",
+   "why": "The browser returns a session cookie or token on each request."
+  },
+  {
+   "id": "CN12-08",
+   "topic": "CN12",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Which change most improves web page loading when a page needs many small files, without changing the files?",
+   "o": [
+    "Use HTTP/2 or HTTP/3, which multiplex many requests over one connection",
+    "Use FTP instead",
+    "Turn off caching",
+    "Use HTTP/1.0 with a new connection per file"
+   ],
+   "a": "A",
+   "why": "Multiplexing removes per-file connection overhead and head-of-line waiting at the HTTP level."
+  },
+  {
+   "id": "CN13-01",
+   "topic": "CN13",
+   "d": 1,
+   "skill": "understand",
+   "q": "SDN separates which two parts of a network device?",
+   "o": [
+    "Control plane and data plane",
+    "Physical and data link layers",
+    "IPv4 and IPv6",
+    "TCP and UDP"
+   ],
+   "a": "A",
+   "why": "Decisions move to a controller; forwarding stays in switches."
+  },
+  {
+   "id": "CN13-02",
+   "topic": "CN13",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which protocol is commonly used between an SDN controller and switches?",
+   "o": [
+    "SMTP",
+    "OpenFlow",
+    "FTP",
+    "RIP"
+   ],
+   "a": "B",
+   "why": "OpenFlow is a southbound API."
+  },
+  {
+   "id": "CN13-03",
+   "topic": "CN13",
+   "d": 2,
+   "skill": "understand",
+   "q": "Running a firewall as a virtual machine on a standard server instead of a dedicated appliance is an example of:",
+   "o": [
+    "NFV",
+    "CSMA/CD",
+    "Fragmentation",
+    "Subnetting"
+   ],
+   "a": "A",
+   "why": "Network Function Virtualisation."
+  },
+  {
+   "id": "CN13-04",
+   "topic": "CN13",
+   "d": 2,
+   "skill": "apply",
+   "q": "Which lightweight publish/subscribe protocol is popular for IoT sensors?",
+   "o": [
+    "FTP",
+    "SNMPv1",
+    "HTTP/1.0",
+    "MQTT"
+   ],
+   "a": "D",
+   "why": "MQTT is designed for small devices and unreliable links."
+  },
+  {
+   "id": "CN13-05",
+   "topic": "CN13",
+   "d": 2,
+   "skill": "analyze",
+   "q": "A factory's machines need decisions within a few milliseconds from video analysis. Where should processing happen?",
+   "o": [
+    "At the edge, close to the machines",
+    "On a tape backup",
+    "In email servers",
+    "In a distant cloud region only"
+   ],
+   "a": "A",
+   "why": "Edge computing reduces latency."
+  },
+  {
+   "id": "CN13-06",
+   "topic": "CN13",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which 5G feature creates separate virtual networks with different performance on the same infrastructure?",
+   "o": [
+    "Bit stuffing",
+    "Token passing",
+    "Network slicing",
+    "VLSM"
+   ],
+   "a": "C",
+   "why": "Slices can be tuned for latency, bandwidth or device count."
+  },
+  {
+   "id": "CN13-07",
+   "topic": "CN13",
+   "d": 3,
+   "skill": "analyze",
+   "q": "What is the core principle of zero-trust security?",
+   "o": [
+    "Use only one strong password",
+    "Trust everything inside the firewall",
+    "Never trust by network location; verify every user, device and request",
+    "Block all internet traffic"
+   ],
+   "a": "C",
+   "why": "Being 'inside' the network grants nothing by default."
+  },
+  {
+   "id": "CN13-08",
+   "topic": "CN13",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A company with 40 branches wants to centrally manage and choose between broadband and MPLS links per application. Best fit?",
+   "o": [
+    "Static routes typed at each branch",
+    "SD-WAN",
+    "RIP version 1",
+    "More hubs"
+   ],
+   "a": "B",
+   "why": "SD-WAN centralises policy and path selection across branches."
+  }
+ ]
+}
