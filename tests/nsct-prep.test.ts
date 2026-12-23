@@ -214,14 +214,14 @@ describe('content files', () => {
   it('the loader adds content but never overwrites a teacher\'s correction', async () => {
     const { loadLocal } = await import('../scripts/nsct-load.ts');
     await loadLocal(process.env.TEST_DATABASE_URL ?? 'postgres://postgres@localhost:54329/portal_test');
-    const [{ n }] = (await c.query(`select count(*)::int n from nsct_items where id like 'DB%-0_'`)).rows;
+    const [{ n }] = (await c.query(`select count(*)::int n from nsct_items where id ~ '^DB[0-9]+-0[0-9]$'`)).rows;
     expect(n).toBeGreaterThanOrEqual(100);
     // a teacher corrects a question, then the loader runs again
     await as(c, IDS.teacher1, async (q) => { await q(`update nsct_items set explanation = 'Teacher wording.' where id = 'DB01-01'`); });
     await c.query(`update nsct_items set explanation = 'Teacher wording.', updated_by = 'T-01' where id = 'DB01-01'`); // keep it (the as() block rolls back)
     await loadLocal(process.env.TEST_DATABASE_URL ?? 'postgres://postgres@localhost:54329/portal_test');
     expect((await c.query(`select explanation from nsct_items where id = 'DB01-01'`)).rows[0].explanation).toBe('Teacher wording.');
-    expect((await c.query(`select count(*)::int n from nsct_notes where topic_id like 'DB%'`)).rows[0].n).toBe(13);
+    expect((await c.query(`select count(*)::int n from nsct_notes where topic_id ~ '^DB[0-9]+$'`)).rows[0].n).toBe(13);
   });
 });
 
