@@ -409,8 +409,8 @@
    "code": {
     "lang": "python",
     "source": "def binary_search(a, x):\n    lo, hi, steps = 0, len(a) - 1, 0\n    while lo <= hi:\n        steps += 1\n        mid = lo + (hi - lo) // 2\n        if a[mid] == x: return mid, steps\n        if a[mid] < x: lo = mid + 1\n        else: hi = mid - 1\n    return -1, steps\n\nprint(binary_search([3, 8, 15, 21, 34, 42, 57, 66], 42))",
-    "output": "(5, 3)",
-    "title": "Binary search: index 5 found in 3 steps"
+    "output": "(5, 2)",
+    "title": "Binary search: index 5 found in 2 steps"
    },
    "table": {
     "head": [
