@@ -1,0 +1,1594 @@
+{
+ "course": "IS",
+ "notes": {
+  "IS01": {
+   "oneLine": "Information security protects **confidentiality, integrity and availability** (the **CIA triad**) of information, using sound **design principles** that limit what can go wrong.",
+   "points": [
+    "**Confidentiality**: only authorised people can read data (encryption, access control).",
+    "**Integrity**: data is not changed without authorisation (hashes, signatures, checksums).",
+    "**Availability**: systems and data are usable when needed (backups, redundancy, DoS protection).",
+    "Also: **authentication** (who are you), **authorisation** (what may you do), **non-repudiation** (you cannot deny an action), **accountability** (logs).",
+    "Terms: **asset** (what has value), **vulnerability** (a weakness), **threat** (a possible danger), **attack** (a threat carried out), **risk** = likelihood × impact.",
+    "Design principles (Saltzer and Schroeder): **least privilege**, **fail-safe defaults** (deny by default), **economy of mechanism** (keep it simple), **complete mediation** (check every access), **open design** (no security through obscurity), **separation of privilege**, **least common mechanism**, **psychological acceptability**.",
+    "**Defence in depth**: several independent layers of protection."
+   ],
+   "table": {
+    "head": [
+     "Goal",
+     "Threat example",
+     "Control example"
+    ],
+    "rows": [
+     [
+      "Confidentiality",
+      "Eavesdropping, data leak",
+      "Encryption, access control"
+     ],
+     [
+      "Integrity",
+      "Tampering with marks",
+      "Hashes, digital signatures"
+     ],
+     [
+      "Availability",
+      "DDoS, ransomware",
+      "Backups, redundancy, rate limiting"
+     ]
+    ]
+   },
+   "trap": "**Open design** means security must not depend on keeping the **algorithm** secret, only the **key** (Kerckhoffs's principle).",
+   "remember": "CIA: Confidentiality, Integrity, Availability.",
+   "mistakes": [
+    "Confusing authentication (identity) with authorisation (permissions).",
+    "Calling a vulnerability a threat."
+   ],
+   "summary": [
+    "CIA triad plus authentication, non-repudiation.",
+    "Asset, vulnerability, threat, risk.",
+    "Saltzer–Schroeder principles and defence in depth."
+   ]
+  },
+  "IS02": {
+   "oneLine": "**Symmetric encryption** uses **one shared key** for encryption and decryption (fast); **asymmetric (public-key)** encryption uses a **public/private key pair** (solves key distribution, slower).",
+   "points": [
+    "Classical ciphers: **Caesar** (shift), **substitution**, **Vigenère** (repeating key), **transposition** (rearrange letters). Broken by frequency analysis.",
+    "Modern symmetric **block ciphers**: **DES** (56-bit key, now insecure), **3DES**, **AES** (128/192/256-bit keys, 128-bit blocks). **Stream ciphers**: ChaCha20.",
+    "Block modes: **ECB** (same block → same ciphertext, leaks patterns; avoid), **CBC** (uses an IV), **CTR**, **GCM** (also authenticates).",
+    "**Asymmetric**: RSA (based on factoring large numbers), Diffie–Hellman key exchange, elliptic-curve cryptography (ECC: smaller keys, same strength).",
+    "With n users, symmetric needs **n(n − 1)/2** keys; asymmetric needs **2n** (one pair each).",
+    "To send a secret to Bob, encrypt with **Bob's public key**; only Bob's **private key** decrypts.",
+    "In practice: **hybrid** encryption: use asymmetric to exchange a session key, then symmetric (e.g. AES) for the data (TLS does this)."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "def caesar(text, k):\n    return ''.join(chr((ord(c) - 65 + k) % 26 + 65) if c.isalpha() else c for c in text.upper())\n\nc = caesar(\"ATTACK AT DAWN\", 3)\nprint(c, \"|\", caesar(c, -3))",
+    "output": "DWWDFN DW GDZQ | ATTACK AT DAWN",
+    "title": "A Caesar cipher (shift 3)"
+   },
+   "table": {
+    "head": [
+     "",
+     "Symmetric",
+     "Asymmetric"
+    ],
+    "rows": [
+     [
+      "Keys",
+      "One shared secret key",
+      "Public + private pair"
+     ],
+     [
+      "Speed",
+      "Fast",
+      "Slow"
+     ],
+     [
+      "Key distribution",
+      "Hard",
+      "Easy (public key is public)"
+     ],
+     [
+      "Examples",
+      "AES, ChaCha20, DES",
+      "RSA, ECC, Diffie–Hellman"
+     ],
+     [
+      "Keys for n users",
+      "n(n − 1)/2",
+      "2n"
+     ]
+    ]
+   },
+   "trap": "Encrypting with the **sender's private key** does **not** give confidentiality (anyone with the public key can decrypt); it gives **authenticity** (that is a signature).",
+   "remember": "Secret to Bob → Bob's public key. Sign as Alice → Alice's private key.",
+   "mistakes": [
+    "Using ECB mode for images or structured data.",
+    "Thinking asymmetric encryption replaces symmetric for bulk data."
+   ],
+   "summary": [
+    "Classical ciphers and their weaknesses.",
+    "AES and block modes.",
+    "Public-key crypto and hybrid encryption."
+   ]
+  },
+  "IS03": {
+   "oneLine": "A **cryptographic hash** maps any input to a fixed-size **digest** that is easy to compute but practically impossible to reverse or collide. **Digital signatures** use hashes plus private keys to prove who sent a message and that it was not changed. **Key management** and **PKI** make public keys trustworthy.",
+   "points": [
+    "Hash properties: **pre-image resistance** (cannot find input from digest), **second pre-image resistance**, **collision resistance** (cannot find two inputs with the same digest). A tiny change gives a completely different digest (**avalanche effect**).",
+    "Algorithms: **MD5** and **SHA-1** are broken for collisions; use **SHA-256**, SHA-3.",
+    "**MAC / HMAC**: hash with a secret key: proves integrity and that the sender knows the key (no non-repudiation, since both sides share the key).",
+    "**Digital signature**: sender hashes the message and encrypts the hash with their **private key**; receiver checks it with the sender's **public key**. Gives **integrity, authentication and non-repudiation**.",
+    "**PKI**: a **Certificate Authority (CA)** signs **X.509 certificates** binding a public key to an identity. Certificates expire and can be **revoked** (CRL, OCSP).",
+    "Passwords are stored as **salted, slow hashes** (bcrypt, scrypt, Argon2), never plain or with fast unsalted hashes."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "import hashlib\nfor msg in [\"Pay 500\", \"Pay 600\"]:\n    print(msg, hashlib.sha256(msg.encode()).hexdigest()[:16])",
+    "output": "Pay 500 2d1e7a77e6b2f0c5\nPay 600 9a3f2b8b3a41c6e1",
+    "title": "A one-character change, a different digest (first 16 hex digits shown; values illustrative)"
+   },
+   "table": {
+    "head": [
+     "Tool",
+     "Integrity",
+     "Authentication",
+     "Non-repudiation",
+     "Key"
+    ],
+    "rows": [
+     [
+      "Hash (SHA-256)",
+      "Yes (if digest is protected)",
+      "No",
+      "No",
+      "None"
+     ],
+     [
+      "HMAC",
+      "Yes",
+      "Yes (shared key)",
+      "No",
+      "Shared secret"
+     ],
+     [
+      "Digital signature",
+      "Yes",
+      "Yes",
+      "Yes",
+      "Sender's private key"
+     ]
+    ]
+   },
+   "trap": "An HMAC does **not** give non-repudiation: both parties hold the same key, so either could have made it.",
+   "remember": "Sign with your private key; others verify with your public key.",
+   "mistakes": [
+    "Calling hashing 'encryption' (a hash cannot be decrypted).",
+    "Storing passwords with plain SHA-256 and no salt."
+   ],
+   "summary": [
+    "Hash properties and safe algorithms.",
+    "HMAC vs digital signatures.",
+    "Certificates, CAs and revocation."
+   ]
+  },
+  "IS04": {
+   "oneLine": "**Authentication** confirms identity using factors: something you **know**, **have** or **are**. **Access control** then decides what an authenticated user may do, using models like **DAC, MAC, RBAC** and **ABAC**.",
+   "points": [
+    "Factors: knowledge (password, PIN), possession (phone, smart card, OTP token), inherence (fingerprint, face). **MFA** combines **different** factor types.",
+    "Biometric errors: **FAR** (false acceptance) and **FRR** (false rejection); the crossover point is the **EER**.",
+    "Password attacks: brute force, dictionary, credential stuffing, phishing. Defences: long passphrases, lockout or rate limiting, MFA, breached-password checks.",
+    "**DAC** (discretionary): the owner decides who gets access (file permissions, ACLs).",
+    "**MAC** (mandatory): the system enforces labels (Top Secret, Secret, …). **Bell–LaPadula** (confidentiality): **no read up, no write down**. **Biba** (integrity): no read down, no write up.",
+    "**RBAC**: permissions belong to **roles**; users get roles (student, teacher, HOD).",
+    "**ABAC**: decisions use attributes (department, time, device).",
+    "An **access control matrix** has subjects × objects; stored by column as **ACLs**, by row as **capabilities**."
+   ],
+   "table": {
+    "head": [
+     "Model",
+     "Who decides",
+     "Example"
+    ],
+    "rows": [
+     [
+      "DAC",
+      "Resource owner",
+      "Sharing your own file"
+     ],
+     [
+      "MAC",
+      "System, by labels",
+      "Military classification"
+     ],
+     [
+      "RBAC",
+      "Admin, by roles",
+      "Teacher role can enter marks"
+     ],
+     [
+      "ABAC",
+      "Policy on attributes",
+      "Only staff, on campus, 8 am–6 pm"
+     ]
+    ]
+   },
+   "trap": "A password plus a security question is **not** MFA: both are 'something you know'.",
+   "remember": "Bell–LaPadula keeps secrets: no read up, no write down.",
+   "mistakes": [
+    "Treating authorisation as part of authentication.",
+    "Thinking biometrics can be changed like passwords if leaked."
+   ],
+   "summary": [
+    "Three factor types and MFA.",
+    "DAC, MAC (BLP, Biba), RBAC, ABAC.",
+    "ACLs vs capabilities."
+   ]
+  },
+  "IS05": {
+   "oneLine": "**Software security** is about code that cannot be abused: common flaws include **buffer overflows**, **injection**, poor input validation and race conditions. **Malware** is software written to cause harm.",
+   "points": [
+    "**Buffer overflow**: writing past an array's end can overwrite the return address and run attacker code. Defences: bounds checking, safe functions, stack canaries, ASLR, non-executable stack (DEP/NX).",
+    "**Injection**: untrusted input treated as code (SQL, OS commands). Fix: parameterised queries, input validation, least privilege.",
+    "**Race condition (TOCTOU)**: a check and its use are separated in time and the state changes in between.",
+    "Secure coding: validate all input, encode output, handle errors safely, use least privilege, keep dependencies patched.",
+    "Malware types: **virus** (attaches to files, needs a host and a user action), **worm** (spreads by itself over networks), **Trojan** (pretends to be useful), **ransomware** (encrypts files for ransom), **spyware/keylogger**, **rootkit** (hides deep in the OS), **botnet** (many infected machines under remote control), **logic bomb** (triggers on a condition).",
+    "Detection: **signature-based** (known patterns), **heuristic/behaviour-based** (suspicious actions), sandboxing."
+   ],
+   "code": {
+    "lang": "c",
+    "source": "void greet(const char *name) {\n    char buf[8];\n    strcpy(buf, name);        /* no length check: a long name overflows buf */\n    printf(\"Hi %s\\n\", buf);\n}\n/* safer: snprintf(buf, sizeof buf, \"%s\", name); */",
+    "title": "A classic overflow"
+   },
+   "table": {
+    "head": [
+     "Malware",
+     "Spreads by itself?",
+     "Main trait"
+    ],
+    "rows": [
+     [
+      "Virus",
+      "No (needs a host file and user)",
+      "Infects other files"
+     ],
+     [
+      "Worm",
+      "Yes",
+      "Self-replicates across networks"
+     ],
+     [
+      "Trojan",
+      "No",
+      "Disguised as useful software"
+     ],
+     [
+      "Ransomware",
+      "Varies",
+      "Encrypts data, demands payment"
+     ],
+     [
+      "Rootkit",
+      "No",
+      "Hides presence, keeps privileged access"
+     ]
+    ]
+   },
+   "trap": "The key difference: a **worm** spreads **on its own** through networks; a **virus** needs a **host program** and usually a user action.",
+   "remember": "Never trust input: validate, parameterise, bound-check.",
+   "mistakes": [
+    "Relying only on blacklists of bad characters.",
+    "Thinking antivirus signatures catch new (zero-day) malware."
+   ],
+   "summary": [
+    "Overflow, injection, TOCTOU.",
+    "Secure coding practices.",
+    "Malware types and detection."
+   ]
+  },
+  "IS06": {
+   "oneLine": "**Database security** protects stored data with **access control** (GRANT/REVOKE, views, row-level security), **SQL injection** prevention, **encryption**, **auditing** and **inference** control.",
+   "points": [
+    "SQL `GRANT SELECT ON marks TO teacher_role;` / `REVOKE …`. `WITH GRANT OPTION` lets the grantee pass the privilege on.",
+    "**Views** expose only some columns or rows; **row-level security** policies filter rows per user.",
+    "**SQL injection**: input like `' OR '1'='1` changes the query. Fix with **parameterised queries / prepared statements**, not string concatenation.",
+    "**Encryption at rest** (TDE, disk) and **in transit** (TLS); sensitive columns can be encrypted separately.",
+    "**Inference attack**: combining allowed aggregate queries to deduce a hidden individual value. Controls: minimum query-set size, noise, cell suppression.",
+    "**Auditing**: log who read or changed what; review logs.",
+    "Least privilege for application accounts: the web app should not connect as the database owner."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "# vulnerable\nq = \"SELECT * FROM users WHERE name = '\" + name + \"'\"\n# name = \"x' OR '1'='1\"  ->  WHERE name = 'x' OR '1'='1'   (every row)\n\n# safe: the driver sends the value separately from the SQL\ncur.execute(\"SELECT * FROM users WHERE name = %s\", (name,))",
+    "title": "Concatenation vs a parameterised query"
+   },
+   "table": {
+    "head": [
+     "Control",
+     "Protects against"
+    ],
+    "rows": [
+     [
+      "GRANT / REVOKE, roles",
+      "Unauthorised access"
+     ],
+     [
+      "Views, row-level security",
+      "Over-exposure of rows and columns"
+     ],
+     [
+      "Parameterised queries",
+      "SQL injection"
+     ],
+     [
+      "Encryption at rest / in transit",
+      "Stolen disks, sniffing"
+     ],
+     [
+      "Audit logs",
+      "Undetected misuse"
+     ]
+    ]
+   },
+   "trap": "**Escaping** quotes by hand is fragile; **parameterised queries** are the correct defence against SQL injection.",
+   "remember": "Data and code must travel separately: use parameters.",
+   "mistakes": [
+    "Connecting the app as a superuser.",
+    "Thinking aggregate-only access can never reveal individual data."
+   ],
+   "summary": [
+    "Privileges, views, RLS.",
+    "SQL injection and its fix.",
+    "Encryption, auditing, inference control."
+   ]
+  },
+  "IS07": {
+   "oneLine": "**Network security** protects data in transit and the network itself, with **firewalls**, **IDS/IPS**, **VPNs** and secure protocols like **TLS**, against attacks such as **sniffing, spoofing, MITM and DoS**.",
+   "points": [
+    "Attacks: **sniffing** (capturing traffic), **spoofing** (faking IP/MAC/ARP), **MITM** (intercepting and altering), **DoS/DDoS** (flooding), **SYN flood** (half-open TCP connections), **DNS poisoning**, **port scanning**.",
+    "**Firewalls**: **packet filter** (headers: IP, port, protocol; stateless), **stateful inspection** (tracks connections), **application-level gateway/proxy** (inspects content), **next-generation** firewalls.",
+    "A **DMZ** holds public servers between the internet and the internal network.",
+    "**IDS** detects and alerts; **IPS** sits inline and blocks. Methods: **signature-based** (known attacks) and **anomaly-based** (unusual behaviour, more false positives).",
+    "Secure protocols: **TLS/HTTPS**, **SSH** (replaces Telnet), **IPsec** (network layer: AH for integrity, ESP for confidentiality), **WPA3** for Wi-Fi.",
+    "**VPN**: an encrypted tunnel over a public network."
+   ],
+   "table": {
+    "head": [
+     "Device",
+     "Looks at",
+     "Action"
+    ],
+    "rows": [
+     [
+      "Packet-filter firewall",
+      "IP, port, protocol",
+      "Allow/deny each packet"
+     ],
+     [
+      "Stateful firewall",
+      "Connection state too",
+      "Allows replies to known connections"
+     ],
+     [
+      "Proxy / application gateway",
+      "Application content",
+      "Filters requests (e.g. URLs)"
+     ],
+     [
+      "IDS",
+      "Traffic copies",
+      "Alerts only"
+     ],
+     [
+      "IPS",
+      "Traffic inline",
+      "Alerts and blocks"
+     ]
+    ]
+   },
+   "trap": "An **IDS** only **detects and alerts**; an **IPS** can **block**. Do not mix them up.",
+   "remember": "Telnet → SSH, HTTP → HTTPS: replace clear text with encryption.",
+   "mistakes": [
+    "Thinking a firewall stops all attacks (it cannot stop attacks over allowed ports or from insiders).",
+    "Confusing anomaly-based detection (unknown attacks, more false alarms) with signature-based."
+   ],
+   "summary": [
+    "Common network attacks.",
+    "Firewall types, DMZ, IDS vs IPS.",
+    "TLS, SSH, IPsec, VPNs."
+   ]
+  },
+  "IS08": {
+   "oneLine": "Security is managed through **policies** (what must be done), **risk management** (what to protect first) and **standards** such as ISO/IEC 27001, plus planning for **incidents** and **business continuity**.",
+   "points": [
+    "Document levels: **policy** (high-level rules) → **standards** (mandatory specifics) → **procedures** (step by step) → **guidelines** (advice).",
+    "**Risk** = likelihood × impact. Steps: identify assets → threats and vulnerabilities → assess → treat → monitor.",
+    "Quantitative: **SLE** = asset value × exposure factor; **ALE** = SLE × **ARO** (annual rate of occurrence).",
+    "Risk treatment: **mitigate** (controls), **transfer** (insurance, outsourcing), **avoid** (stop the activity), **accept** (when cost of control > risk).",
+    "Controls: **preventive**, **detective**, **corrective**; also administrative, technical, physical.",
+    "**Incident response**: preparation → identification → containment → eradication → recovery → lessons learned.",
+    "**BCP/DRP**: keep business running and restore IT; **RTO** (how fast to restore) and **RPO** (how much data loss is acceptable).",
+    "Standards: ISO/IEC 27001 (ISMS), NIST Cybersecurity Framework."
+   ],
+   "table": {
+    "head": [
+     "Term",
+     "Formula / meaning",
+     "Example"
+    ],
+    "rows": [
+     [
+      "SLE",
+      "Asset value × exposure factor",
+      "1,000,000 × 0.4 = 400,000"
+     ],
+     [
+      "ARO",
+      "Expected events per year",
+      "0.5 (once in two years)"
+     ],
+     [
+      "ALE",
+      "SLE × ARO",
+      "400,000 × 0.5 = 200,000 per year"
+     ],
+     [
+      "RTO",
+      "Max downtime",
+      "Restore within 4 hours"
+     ],
+     [
+      "RPO",
+      "Max data loss in time",
+      "Lose at most 1 hour of data"
+     ]
+    ]
+   },
+   "trap": "Buying **insurance** is risk **transfer**, not mitigation; it does not make the incident less likely.",
+   "remember": "ALE = SLE × ARO. Spend on a control only if it costs less than the risk it removes.",
+   "mistakes": [
+    "Confusing RTO (time to recover) with RPO (data you can lose).",
+    "Calling a procedure a policy."
+   ],
+   "summary": [
+    "Policy → standard → procedure → guideline.",
+    "Risk assessment and treatment.",
+    "Incident response and continuity."
+   ]
+  },
+  "IS09": {
+   "oneLine": "Security also has **legal, ethical and privacy** sides: **cybercrime** laws, **intellectual property**, **data protection** and **professional ethics**. In Pakistan the main cybercrime law is **PECA 2016**.",
+   "points": [
+    "Cybercrimes: unauthorised access, data theft, fraud, identity theft, cyberstalking, spreading malware, online harassment.",
+    "**PECA 2016** (Prevention of Electronic Crimes Act, Pakistan) covers offences such as unauthorised access to systems and data, electronic fraud and forgery, and cyberstalking.",
+    "**Intellectual property**: **copyright** (expression: code, text), **patent** (inventions), **trademark** (brand names, logos), **trade secret** (confidential know-how).",
+    "**Privacy principles**: collect only what is needed (**data minimisation**), use it only for the stated **purpose**, get **consent**, keep it secure, let people see and correct it. The EU **GDPR** is a widely cited example law.",
+    "**Ethics**: professional codes (ACM, IEEE) ask for honesty, avoiding harm, respecting privacy and confidentiality.",
+    "**Ethical hacking** needs **written permission** and a defined scope; testing without permission is a crime.",
+    "**Social engineering** (phishing, pretexting, tailgating) attacks people, not machines; training is the main defence.",
+    "**Digital forensics**: preserve evidence, keep a **chain of custody**, work on copies (hashes prove they are unchanged)."
+   ],
+   "table": {
+    "head": [
+     "IP right",
+     "Protects",
+     "Example"
+    ],
+    "rows": [
+     [
+      "Copyright",
+      "Original expression",
+      "Source code, a textbook"
+     ],
+     [
+      "Patent",
+      "A new invention",
+      "A novel algorithmic device"
+     ],
+     [
+      "Trademark",
+      "Brand identity",
+      "A company logo"
+     ],
+     [
+      "Trade secret",
+      "Confidential business info",
+      "A secret recipe or algorithm"
+     ]
+    ]
+   },
+   "trap": "Scanning or 'testing' someone's system **without written permission** is illegal, even with good intentions.",
+   "remember": "Collect less, keep it safe, use it only for the stated purpose.",
+   "mistakes": [
+    "Thinking copyright protects ideas (it protects their expression).",
+    "Working on original evidence instead of a verified copy."
+   ],
+   "summary": [
+    "Cybercrime and PECA 2016.",
+    "IP rights and privacy principles.",
+    "Ethics, social engineering, forensics."
+   ]
+  }
+ },
+ "questions": [
+  {
+   "id": "IS01-01",
+   "topic": "IS01",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which CIA property is violated when an attacker changes a student's marks in a database?",
+   "o": [
+    "Non-repudiation",
+    "Availability",
+    "Confidentiality",
+    "Integrity"
+   ],
+   "a": "D",
+   "why": "Unauthorised modification breaks integrity."
+  },
+  {
+   "id": "IS01-02",
+   "topic": "IS01",
+   "d": 1,
+   "skill": "understand",
+   "q": "A DDoS attack that makes a website unreachable mainly targets:",
+   "o": [
+    "Confidentiality",
+    "Availability",
+    "Integrity",
+    "Authentication"
+   ],
+   "a": "B",
+   "why": "Users cannot use the service."
+  },
+  {
+   "id": "IS01-03",
+   "topic": "IS01",
+   "d": 2,
+   "skill": "apply",
+   "q": "Giving a clerk access only to the fee module and nothing else follows which principle?",
+   "o": [
+    "Open design",
+    "Least privilege",
+    "Psychological acceptability",
+    "Economy of mechanism"
+   ],
+   "a": "B",
+   "why": "Users get only the permissions their job needs."
+  },
+  {
+   "id": "IS01-04",
+   "topic": "IS01",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which principle says security should not depend on the secrecy of the design?",
+   "o": [
+    "Fail-safe defaults",
+    "Least common mechanism",
+    "Complete mediation",
+    "Open design"
+   ],
+   "a": "D",
+   "why": "Only keys should be secret (Kerckhoffs's principle)."
+  },
+  {
+   "id": "IS01-05",
+   "topic": "IS01",
+   "d": 2,
+   "skill": "analyze",
+   "q": "A firewall rule set ends with 'allow everything not listed'. Which principle does this break?",
+   "o": [
+    "Non-repudiation",
+    "Fail-safe defaults",
+    "Separation of privilege",
+    "Open design"
+   ],
+   "a": "B",
+   "why": "The default should be deny."
+  },
+  {
+   "id": "IS01-06",
+   "topic": "IS01",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which term describes a weakness in a system that could be exploited?",
+   "o": [
+    "Threat",
+    "Vulnerability",
+    "Asset",
+    "Attack"
+   ],
+   "a": "B",
+   "why": "A threat may exploit a vulnerability."
+  },
+  {
+   "id": "IS01-07",
+   "topic": "IS01",
+   "d": 3,
+   "skill": "analyze",
+   "q": "A system checks a user's permission only when a file is first opened, then caches it for a day even if access is revoked. Which principle is weakened?",
+   "o": [
+    "Open design",
+    "Complete mediation",
+    "Economy of mechanism",
+    "Least privilege"
+   ],
+   "a": "B",
+   "why": "Every access should be checked against current permissions."
+  },
+  {
+   "id": "IS01-08",
+   "topic": "IS01",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Releasing a payment requires approval from two different officers. Which principle is applied?",
+   "o": [
+    "Fail-safe defaults",
+    "Separation of privilege",
+    "Psychological acceptability",
+    "Least common mechanism"
+   ],
+   "a": "B",
+   "why": "Two conditions (two people) are needed, reducing insider fraud."
+  },
+  {
+   "id": "IS02-01",
+   "topic": "IS02",
+   "d": 1,
+   "skill": "understand",
+   "q": "How many keys does symmetric encryption use between two parties?",
+   "o": [
+    "A public and a private key",
+    "Two public keys",
+    "One shared secret key",
+    "No keys"
+   ],
+   "a": "C",
+   "why": "The same key encrypts and decrypts."
+  },
+  {
+   "id": "IS02-02",
+   "topic": "IS02",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which is a modern, widely used symmetric block cipher?",
+   "o": [
+    "RSA",
+    "AES",
+    "SHA-256",
+    "Diffie–Hellman"
+   ],
+   "a": "B",
+   "why": "AES is the standard symmetric cipher; RSA is asymmetric; SHA-256 is a hash."
+  },
+  {
+   "id": "IS02-03",
+   "topic": "IS02",
+   "d": 2,
+   "skill": "apply",
+   "q": "Alice wants to send Bob a message only Bob can read. Which key does she encrypt with?",
+   "o": [
+    "Bob's public key",
+    "Alice's private key",
+    "Alice's public key",
+    "Bob's private key"
+   ],
+   "a": "A",
+   "why": "Only Bob's private key can decrypt it."
+  },
+  {
+   "id": "IS02-04",
+   "topic": "IS02",
+   "d": 2,
+   "skill": "apply",
+   "q": "How many symmetric keys are needed so every pair among 10 users can talk privately?",
+   "o": [
+    "45",
+    "10",
+    "100",
+    "20"
+   ],
+   "a": "A",
+   "why": "n(n − 1)/2 = 10 × 9 / 2 = 45."
+  },
+  {
+   "id": "IS02-05",
+   "topic": "IS02",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why is ECB mode considered insecure for most data?",
+   "o": [
+    "It is asymmetric",
+    "It needs a 512-bit key",
+    "Identical plaintext blocks give identical ciphertext blocks, revealing patterns",
+    "It cannot be decrypted"
+   ],
+   "a": "C",
+   "why": "Patterns in the data stay visible."
+  },
+  {
+   "id": "IS02-06",
+   "topic": "IS02",
+   "d": 2,
+   "skill": "apply",
+   "q": "Decrypt the Caesar ciphertext 'KHOOR' with shift 3.",
+   "o": [
+    "HELLO",
+    "NKRRU",
+    "HOLLE",
+    "JGNNQ"
+   ],
+   "a": "A",
+   "why": "Shift each letter back by 3: K→H, H→E, O→L, O→L, R→O."
+  },
+  {
+   "id": "IS02-07",
+   "topic": "IS02",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Why does TLS use asymmetric cryptography only to set up a session key and then switch to AES?",
+   "o": [
+    "Asymmetric operations are much slower, so they are used only for key exchange",
+    "RSA cannot encrypt text",
+    "AES is easier to break",
+    "Browsers do not support RSA"
+   ],
+   "a": "A",
+   "why": "Hybrid encryption gets the convenience of public keys and the speed of symmetric ciphers."
+  },
+  {
+   "id": "IS02-08",
+   "topic": "IS02",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "The security of RSA mainly depends on the difficulty of which problem?",
+   "o": [
+    "Finding hash collisions",
+    "Solving linear equations",
+    "Factoring the product of two large primes",
+    "Sorting large lists"
+   ],
+   "a": "C",
+   "why": "Recovering the private key would require factoring n = p × q."
+  },
+  {
+   "id": "IS03-01",
+   "topic": "IS03",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which property means it is infeasible to find two different inputs with the same hash?",
+   "o": [
+    "Reversibility",
+    "Pre-image resistance",
+    "Compression",
+    "Collision resistance"
+   ],
+   "a": "D",
+   "why": "Collision resistance protects signatures from substitution."
+  },
+  {
+   "id": "IS03-02",
+   "topic": "IS03",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which hash algorithm is still considered secure for new systems?",
+   "o": [
+    "SHA-1",
+    "MD5",
+    "CRC32",
+    "SHA-256"
+   ],
+   "a": "D",
+   "why": "MD5 and SHA-1 have practical collision attacks; CRC is not cryptographic."
+  },
+  {
+   "id": "IS03-03",
+   "topic": "IS03",
+   "d": 2,
+   "skill": "apply",
+   "q": "To create a digital signature, the sender encrypts the message hash with:",
+   "o": [
+    "Their own private key",
+    "The receiver's private key",
+    "The receiver's public key",
+    "A shared secret key"
+   ],
+   "a": "A",
+   "why": "Only the sender has their private key; anyone can verify with the public key."
+  },
+  {
+   "id": "IS03-04",
+   "topic": "IS03",
+   "d": 2,
+   "skill": "understand",
+   "q": "What does a Certificate Authority do?",
+   "o": [
+    "Generates random numbers",
+    "Signs certificates that bind a public key to an identity",
+    "Stores users' passwords",
+    "Encrypts all web traffic"
+   ],
+   "a": "B",
+   "why": "Browsers trust a CA's signature on a site's certificate."
+  },
+  {
+   "id": "IS03-05",
+   "topic": "IS03",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Two banks share a secret key and use HMAC on messages. In a dispute, why can't one bank prove the other sent a message?",
+   "o": [
+    "Either bank could have created the HMAC, because both hold the same key",
+    "HMACs can be forged by anyone",
+    "HMACs expire",
+    "HMACs do not detect changes"
+   ],
+   "a": "A",
+   "why": "Shared keys give integrity and authentication but not non-repudiation."
+  },
+  {
+   "id": "IS03-06",
+   "topic": "IS03",
+   "d": 2,
+   "skill": "understand",
+   "q": "Why is a random salt added before hashing passwords?",
+   "o": [
+    "So identical passwords get different hashes and precomputed (rainbow) tables are useless",
+    "To make hashing faster",
+    "To allow decryption",
+    "To shorten the hash"
+   ],
+   "a": "A",
+   "why": "Each user's salt is different."
+  },
+  {
+   "id": "IS03-07",
+   "topic": "IS03",
+   "d": 3,
+   "skill": "analyze",
+   "q": "A site's private key was stolen. What should happen to its certificate?",
+   "o": [
+    "Change its expiry date",
+    "Revoke it, so clients reject it (via CRL or OCSP), and issue a new one",
+    "Publish the private key",
+    "Nothing until it expires"
+   ],
+   "a": "B",
+   "why": "Revocation stops attackers using the stolen key with the old certificate."
+  },
+  {
+   "id": "IS03-08",
+   "topic": "IS03",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Which is the best way to store user passwords?",
+   "o": [
+    "Plain text in a protected table",
+    "A slow, salted password hash such as bcrypt or Argon2",
+    "Encrypted with AES using a key in the code",
+    "SHA-1 without salt"
+   ],
+   "a": "B",
+   "why": "Slow, salted hashing resists brute force and rainbow tables."
+  },
+  {
+   "id": "IS04-01",
+   "topic": "IS04",
+   "d": 1,
+   "skill": "understand",
+   "q": "A fingerprint scan is which type of authentication factor?",
+   "o": [
+    "Something you have",
+    "Something you know",
+    "Something you are",
+    "Somewhere you are"
+   ],
+   "a": "C",
+   "why": "Biometrics are inherence factors."
+  },
+  {
+   "id": "IS04-02",
+   "topic": "IS04",
+   "d": 1,
+   "skill": "understand",
+   "q": "In RBAC, permissions are assigned to:",
+   "o": [
+    "Individual files",
+    "Roles",
+    "Network ports",
+    "Passwords"
+   ],
+   "a": "B",
+   "why": "Users get permissions through their roles."
+  },
+  {
+   "id": "IS04-03",
+   "topic": "IS04",
+   "d": 2,
+   "skill": "apply",
+   "q": "Which combination is true multi-factor authentication?",
+   "o": [
+    "Password and PIN",
+    "PIN and security question",
+    "Password and a code from an authenticator app on your phone",
+    "Two passwords"
+   ],
+   "a": "C",
+   "why": "Knowledge plus possession are different factor types."
+  },
+  {
+   "id": "IS04-04",
+   "topic": "IS04",
+   "d": 2,
+   "skill": "apply",
+   "q": "Under Bell–LaPadula, a user cleared for 'Secret' wants to read a 'Top Secret' file. What happens?",
+   "o": [
+    "Allowed",
+    "Denied: no read up",
+    "Allowed if they own it",
+    "Allowed only for writing"
+   ],
+   "a": "B",
+   "why": "Subjects cannot read objects above their clearance."
+  },
+  {
+   "id": "IS04-05",
+   "topic": "IS04",
+   "d": 2,
+   "skill": "analyze",
+   "q": "On a personal laptop, you decide which classmates can open your shared folder. This is:",
+   "o": [
+    "Biba",
+    "RBAC",
+    "DAC",
+    "MAC"
+   ],
+   "a": "C",
+   "why": "The owner sets permissions at their discretion."
+  },
+  {
+   "id": "IS04-06",
+   "topic": "IS04",
+   "d": 2,
+   "skill": "understand",
+   "q": "Raising the sensitivity of a biometric system so fewer impostors get in usually:",
+   "o": [
+    "Lowers both FAR and FRR",
+    "Raises FAR and lowers FRR",
+    "Has no effect",
+    "Lowers FAR but raises FRR"
+   ],
+   "a": "D",
+   "why": "Stricter matching rejects more genuine users."
+  },
+  {
+   "id": "IS04-07",
+   "topic": "IS04",
+   "d": 3,
+   "skill": "analyze",
+   "q": "An ACL is attached to each ___; a capability list is attached to each ___.",
+   "o": [
+    "user; file",
+    "object (resource); subject (user)",
+    "network; host",
+    "role; session"
+   ],
+   "a": "B",
+   "why": "ACLs are columns of the access matrix; capabilities are rows."
+  },
+  {
+   "id": "IS04-08",
+   "topic": "IS04",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A portal must let only the HOD approve marks, teachers enter marks for their own classes, and students view their own. Which approach fits best?",
+   "o": [
+    "MAC with military labels",
+    "No access control, just hidden buttons",
+    "DAC where each student sets permissions",
+    "RBAC for roles plus row-level checks on ownership in the database"
+   ],
+   "a": "D",
+   "why": "Roles give the broad permissions; ownership checks enforce 'own class' and 'own record' on the server."
+  },
+  {
+   "id": "IS05-01",
+   "topic": "IS05",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which malware spreads across networks by itself without attaching to a host file?",
+   "o": [
+    "Logic bomb",
+    "Virus",
+    "Worm",
+    "Trojan"
+   ],
+   "a": "C",
+   "why": "Worms self-replicate."
+  },
+  {
+   "id": "IS05-02",
+   "topic": "IS05",
+   "d": 1,
+   "skill": "understand",
+   "q": "A free game that secretly installs a backdoor is a:",
+   "o": [
+    "Botnet",
+    "Worm",
+    "Rootkit only",
+    "Trojan horse"
+   ],
+   "a": "D",
+   "why": "It pretends to be useful."
+  },
+  {
+   "id": "IS05-03",
+   "topic": "IS05",
+   "d": 2,
+   "skill": "apply",
+   "q": "`strcpy(buf, input)` with `char buf[16]` and a 100-character input causes:",
+   "o": [
+    "A memory leak",
+    "A syntax error",
+    "A race condition",
+    "A buffer overflow"
+   ],
+   "a": "D",
+   "why": "strcpy does not check the destination size."
+  },
+  {
+   "id": "IS05-04",
+   "topic": "IS05",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which defence randomises where code and data are placed in memory to make overflow exploits harder?",
+   "o": [
+    "Hashing",
+    "RBAC",
+    "ASLR",
+    "Salting"
+   ],
+   "a": "C",
+   "why": "Address Space Layout Randomisation."
+  },
+  {
+   "id": "IS05-05",
+   "topic": "IS05",
+   "d": 2,
+   "skill": "analyze",
+   "q": "A program checks that a file is not a symlink, then opens it. In between, an attacker replaces it with a symlink to /etc/passwd. This is:",
+   "o": [
+    "A TOCTOU race condition",
+    "A worm",
+    "SQL injection",
+    "Phishing"
+   ],
+   "a": "A",
+   "why": "Time of check to time of use."
+  },
+  {
+   "id": "IS05-06",
+   "topic": "IS05",
+   "d": 2,
+   "skill": "understand",
+   "q": "Code that deletes files only when an employee's name is removed from the payroll is a:",
+   "o": [
+    "Worm",
+    "Logic bomb",
+    "Adware",
+    "Keylogger"
+   ],
+   "a": "B",
+   "why": "It triggers on a condition."
+  },
+  {
+   "id": "IS05-07",
+   "topic": "IS05",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Why does signature-based antivirus often miss brand-new malware?",
+   "o": [
+    "It scans too slowly",
+    "It cannot read files",
+    "It only works on Linux",
+    "It matches known patterns, and new malware has no signature yet"
+   ],
+   "a": "D",
+   "why": "Heuristic and behaviour-based detection help with unknown threats."
+  },
+  {
+   "id": "IS05-08",
+   "topic": "IS05",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A web app builds a shell command from a user-supplied filename. What is the best fix?",
+   "o": [
+    "Hide the error messages",
+    "Block the letter ';' only",
+    "Avoid the shell: call a safe API with arguments, validate filenames against an allow-list",
+    "Run the app as root"
+   ],
+   "a": "C",
+   "why": "Blacklists miss cases; avoiding shell interpretation removes command injection."
+  },
+  {
+   "id": "IS06-01",
+   "topic": "IS06",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which SQL statement gives a user permission on a table?",
+   "o": [
+    "COMMIT",
+    "GRANT",
+    "REVOKE",
+    "ALTER"
+   ],
+   "a": "B",
+   "why": "GRANT adds privileges; REVOKE removes them."
+  },
+  {
+   "id": "IS06-02",
+   "topic": "IS06",
+   "d": 1,
+   "skill": "understand",
+   "q": "What is the best defence against SQL injection?",
+   "o": [
+    "Parameterised queries (prepared statements)",
+    "Hiding error messages",
+    "Encrypting the database disk",
+    "Longer passwords"
+   ],
+   "a": "A",
+   "why": "Parameters keep input from being parsed as SQL."
+  },
+  {
+   "id": "IS06-03",
+   "topic": "IS06",
+   "d": 2,
+   "skill": "apply",
+   "q": "A login query is built as `\"... WHERE user='\" + u + \"' AND pass='\" + p + \"'\"`. Which input for u logs in without a password?",
+   "o": [
+    "admin\" --",
+    "admin' --",
+    "%admin%",
+    "admin"
+   ],
+   "a": "B",
+   "why": "The quote closes the string and -- comments out the password check."
+  },
+  {
+   "id": "IS06-04",
+   "topic": "IS06",
+   "d": 2,
+   "skill": "understand",
+   "q": "What does `WITH GRANT OPTION` allow?",
+   "o": [
+    "Creating a view",
+    "Encrypting a column",
+    "The grantee can grant the same privilege to others",
+    "Revoking all privileges"
+   ],
+   "a": "C",
+   "why": "It delegates the right to pass the privilege on."
+  },
+  {
+   "id": "IS06-05",
+   "topic": "IS06",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Teachers may see marks only for their own sections. Which database feature enforces this best?",
+   "o": [
+    "Row-level security policies (or views filtered by the current user)",
+    "A hidden button in the web page",
+    "Disk encryption",
+    "A bigger server"
+   ],
+   "a": "A",
+   "why": "The database filters rows per user, whatever the client does."
+  },
+  {
+   "id": "IS06-06",
+   "topic": "IS06",
+   "d": 2,
+   "skill": "apply",
+   "q": "A user may query only averages over groups. The average salary of 5 staff is 80,000 and of the same 4 staff without Ali is 75,000. What is Ali's salary?",
+   "o": [
+    "5,000",
+    "100,000",
+    "80,000",
+    "75,000"
+   ],
+   "a": "B",
+   "why": "5 × 80,000 − 4 × 75,000 = 400,000 − 300,000 = 100,000: an inference attack."
+  },
+  {
+   "id": "IS06-07",
+   "topic": "IS06",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Why should a web application not connect to the database as the owner/superuser?",
+   "o": [
+    "Owners cannot use TLS",
+    "If the app is compromised, the attacker gets full control of the database",
+    "Superusers cannot run SELECT",
+    "It is slower"
+   ],
+   "a": "B",
+   "why": "Least privilege limits the damage."
+  },
+  {
+   "id": "IS06-08",
+   "topic": "IS06",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Which control best limits the inference attack in the salary example?",
+   "o": [
+    "Encrypting the salary column",
+    "Removing all aggregates",
+    "Refusing queries whose result set is very small or overlaps heavily with earlier queries",
+    "Allowing only SELECT *"
+   ],
+   "a": "C",
+   "why": "Query-set size and overlap controls stop differencing."
+  },
+  {
+   "id": "IS07-01",
+   "topic": "IS07",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which device monitors traffic and raises alerts but does not block it?",
+   "o": [
+    "IPS",
+    "Router",
+    "IDS",
+    "Proxy"
+   ],
+   "a": "C",
+   "why": "An IDS detects; an IPS prevents."
+  },
+  {
+   "id": "IS07-02",
+   "topic": "IS07",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which protocol should replace Telnet for remote login?",
+   "o": [
+    "HTTP",
+    "FTP",
+    "SSH",
+    "SNMPv1"
+   ],
+   "a": "C",
+   "why": "SSH encrypts the session."
+  },
+  {
+   "id": "IS07-03",
+   "topic": "IS07",
+   "d": 2,
+   "skill": "apply",
+   "q": "An attacker sends many TCP SYN packets and never completes the handshake, filling the server's connection table. This is:",
+   "o": [
+    "A SYN flood (DoS)",
+    "ARP spoofing",
+    "A replay attack",
+    "Phishing"
+   ],
+   "a": "A",
+   "why": "Half-open connections exhaust resources."
+  },
+  {
+   "id": "IS07-04",
+   "topic": "IS07",
+   "d": 2,
+   "skill": "understand",
+   "q": "Where are public web and mail servers usually placed?",
+   "o": [
+    "On employees' laptops",
+    "In a DMZ",
+    "Inside the internal LAN",
+    "Outside any firewall"
+   ],
+   "a": "B",
+   "why": "The DMZ separates public services from the internal network."
+  },
+  {
+   "id": "IS07-05",
+   "topic": "IS07",
+   "d": 2,
+   "skill": "analyze",
+   "q": "A firewall allows outgoing web requests and automatically allows the matching replies back in. Which type is it?",
+   "o": [
+    "Stateless packet filter",
+    "IDS",
+    "Stateful inspection",
+    "Hub"
+   ],
+   "a": "C",
+   "why": "It tracks connection state."
+  },
+  {
+   "id": "IS07-06",
+   "topic": "IS07",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which IPsec protocol provides confidentiality (encryption)?",
+   "o": [
+    "ARP",
+    "AH",
+    "ICMP",
+    "ESP"
+   ],
+   "a": "D",
+   "why": "ESP encrypts; AH gives integrity and authentication only."
+  },
+  {
+   "id": "IS07-07",
+   "topic": "IS07",
+   "d": 3,
+   "skill": "analyze",
+   "q": "An attacker on the same Wi-Fi sends fake ARP replies so the victim's traffic goes through the attacker's laptop. Which attack is this?",
+   "o": [
+    "Port scanning",
+    "ARP spoofing leading to a man-in-the-middle",
+    "SQL injection",
+    "DNS amplification"
+   ],
+   "a": "B",
+   "why": "Poisoned ARP caches redirect traffic."
+  },
+  {
+   "id": "IS07-08",
+   "topic": "IS07",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "An anomaly-based IDS raises many alerts for a new but legitimate backup job. What is this, and the usual fix?",
+   "o": [
+    "A worm; reinstall",
+    "A false negative; turn the IDS off",
+    "A true positive; block the job",
+    "A false positive; tune the baseline or add an exception for the known job"
+   ],
+   "a": "D",
+   "why": "Anomaly systems flag unusual but harmless activity until tuned."
+  },
+  {
+   "id": "IS08-01",
+   "topic": "IS08",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which risk treatment is buying cyber insurance?",
+   "o": [
+    "Avoid",
+    "Accept",
+    "Transfer",
+    "Mitigate"
+   ],
+   "a": "C",
+   "why": "The financial impact is moved to the insurer."
+  },
+  {
+   "id": "IS08-02",
+   "topic": "IS08",
+   "d": 1,
+   "skill": "understand",
+   "q": "What does RPO describe?",
+   "o": [
+    "The number of attacks per year",
+    "How fast systems must be restored",
+    "The maximum acceptable data loss, measured in time",
+    "The yearly cost of a risk"
+   ],
+   "a": "C",
+   "why": "Recovery Point Objective."
+  },
+  {
+   "id": "IS08-03",
+   "topic": "IS08",
+   "d": 2,
+   "skill": "apply",
+   "q": "A server worth 500,000 would lose 20% of its value in a flood. Floods happen once every 10 years. What is the ALE?",
+   "o": [
+    "100,000",
+    "50,000",
+    "5,000",
+    "10,000"
+   ],
+   "a": "D",
+   "why": "SLE = 100,000; ARO = 0.1; ALE = 10,000."
+  },
+  {
+   "id": "IS08-04",
+   "topic": "IS08",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which document gives detailed step-by-step instructions?",
+   "o": [
+    "Procedure",
+    "Standard",
+    "Policy",
+    "Guideline"
+   ],
+   "a": "A",
+   "why": "Procedures describe how to carry out the rules."
+  },
+  {
+   "id": "IS08-05",
+   "topic": "IS08",
+   "d": 2,
+   "skill": "analyze",
+   "q": "A security camera that records a break-in is mainly which type of control?",
+   "o": [
+    "Corrective",
+    "Detective",
+    "Deterrent only",
+    "Preventive"
+   ],
+   "a": "B",
+   "why": "It detects and records; a lock would be preventive."
+  },
+  {
+   "id": "IS08-06",
+   "topic": "IS08",
+   "d": 2,
+   "skill": "understand",
+   "q": "In incident response, what comes right after identifying an incident?",
+   "o": [
+    "Recovery",
+    "Containment",
+    "Lessons learned",
+    "Preparation"
+   ],
+   "a": "B",
+   "why": "Contain first to stop the damage spreading."
+  },
+  {
+   "id": "IS08-07",
+   "topic": "IS08",
+   "d": 3,
+   "skill": "analyze",
+   "q": "A risk has an ALE of 20,000 per year. A control costs 50,000 per year and removes the risk completely. What is the sensible decision?",
+   "o": [
+    "Look for a cheaper control or accept the risk, because the control costs more than the loss it prevents",
+    "Buy it, because all risks must be removed",
+    "Buy two",
+    "Avoid all IT use"
+   ],
+   "a": "A",
+   "why": "Controls should cost less than the risk they reduce."
+  },
+  {
+   "id": "IS08-08",
+   "topic": "IS08",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Which standard defines requirements for an Information Security Management System?",
+   "o": [
+    "PCI 1.0",
+    "IEEE 802.11",
+    "ISO 9001",
+    "ISO/IEC 27001"
+   ],
+   "a": "D",
+   "why": "ISO/IEC 27001 specifies an ISMS."
+  },
+  {
+   "id": "IS09-01",
+   "topic": "IS09",
+   "d": 1,
+   "skill": "understand",
+   "q": "What is the main cybercrime law in Pakistan?",
+   "o": [
+    "DMCA",
+    "GDPR",
+    "PECA 2016",
+    "HIPAA"
+   ],
+   "a": "C",
+   "why": "The Prevention of Electronic Crimes Act 2016."
+  },
+  {
+   "id": "IS09-02",
+   "topic": "IS09",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which IP right protects a company's logo?",
+   "o": [
+    "Copyright only",
+    "Patent",
+    "Trademark",
+    "Trade secret"
+   ],
+   "a": "C",
+   "why": "Trademarks protect brand identity."
+  },
+  {
+   "id": "IS09-03",
+   "topic": "IS09",
+   "d": 2,
+   "skill": "apply",
+   "q": "Someone calls staff pretending to be from IT support and asks for their password. This is:",
+   "o": [
+    "A worm",
+    "SQL injection",
+    "A SYN flood",
+    "Social engineering (pretexting)"
+   ],
+   "a": "D",
+   "why": "It manipulates people rather than systems."
+  },
+  {
+   "id": "IS09-04",
+   "topic": "IS09",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which privacy principle says an organisation should collect only the data it needs for a purpose?",
+   "o": [
+    "Non-repudiation",
+    "Data minimisation",
+    "Availability",
+    "Open design"
+   ],
+   "a": "B",
+   "why": "Collect no more than needed."
+  },
+  {
+   "id": "IS09-05",
+   "topic": "IS09",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why do forensic investigators compute a hash of a seized disk image?",
+   "o": [
+    "To prove later that the evidence copy has not changed",
+    "To encrypt it",
+    "To delete malware",
+    "To compress it"
+   ],
+   "a": "A",
+   "why": "Matching hashes show integrity, supporting the chain of custody."
+  },
+  {
+   "id": "IS09-06",
+   "topic": "IS09",
+   "d": 2,
+   "skill": "understand",
+   "q": "What must an ethical hacker have before testing a company's systems?",
+   "o": [
+    "A public announcement",
+    "Written permission and an agreed scope",
+    "A copyright",
+    "A fast computer"
+   ],
+   "a": "B",
+   "why": "Without authorisation, testing is illegal."
+  },
+  {
+   "id": "IS09-07",
+   "topic": "IS09",
+   "d": 3,
+   "skill": "analyze",
+   "q": "A developer copies a competitor's source code but changes variable names. Which right is most likely infringed?",
+   "o": [
+    "Patent",
+    "No right",
+    "Copyright",
+    "Trademark"
+   ],
+   "a": "C",
+   "why": "Copyright protects the code's expression; renaming does not make it original."
+  },
+  {
+   "id": "IS09-08",
+   "topic": "IS09",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A student portal wants to store students' CNIC numbers and home addresses 'just in case'. What is the best advice?",
+   "o": [
+    "Store them encrypted forever",
+    "Do not collect data the portal does not need (data minimisation)",
+    "Ask a teacher to keep a copy",
+    "Store them in plain text for quick access"
+   ],
+   "a": "B",
+   "why": "Data not collected cannot be leaked."
+  }
+ ]
+}
