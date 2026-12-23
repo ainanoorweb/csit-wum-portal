@@ -1,0 +1,1263 @@
+{
+ "course": "TA",
+ "notes": {
+  "TA01": {
+   "oneLine": "An **alphabet** Σ is a finite set of symbols; a **string** is a finite sequence of them; a **language** is a set of strings. **Regular expressions** describe regular languages using **union (+ or |)**, **concatenation** and **Kleene star (*)**.",
+   "points": [
+    "Σ = {a, b}. The **empty string** is ε (length 0). |w| is the length. Σ* = all strings over Σ including ε; Σ⁺ = Σ* without ε.",
+    "Number of strings of length n over an alphabet of size k: **kⁿ**.",
+    "Operations on languages: union, concatenation (L₁L₂), **Kleene star** L* (zero or more concatenations), complement, reverse.",
+    "Regular expression precedence: **star** first, then **concatenation**, then **union**: ab* + c means (a(b*)) + c.",
+    "Useful patterns: (a + b)* = all strings; (a + b)*abb = ends with abb; a*ba* = exactly one b; ((a + b)(a + b))* = even length.",
+    "Identities: ε* = ε, ∅* = ε, (r*)* = r*, r + r = r, rε = r, r∅ = ∅.",
+    "Regular languages are those described by regular expressions, finite automata or regular grammars (all equivalent)."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "import re\neven_a = re.compile(r'^(b*ab*a)*b*$')        # even number of a's over {a, b}\ntests = [\"\", \"aa\", \"ab\", \"babab\", \"baaab\"]\nprint([(t, bool(even_a.match(t))) for t in tests])",
+    "output": "[('', True), ('aa', True), ('ab', False), ('babab', True), ('baaab', False)]",
+    "title": "Even number of a's"
+   },
+   "table": {
+    "head": [
+     "Regular expression (Σ = {a, b})",
+     "Language"
+    ],
+    "rows": [
+     [
+      "(a + b)*",
+      "All strings"
+     ],
+     [
+      "a(a + b)*",
+      "Strings starting with a"
+     ],
+     [
+      "(a + b)*bb(a + b)*",
+      "Contains bb"
+     ],
+     [
+      "a*ba*",
+      "Exactly one b"
+     ],
+     [
+      "((a + b)(a + b))*",
+      "Even length"
+     ],
+     [
+      "(a + b)*a(a + b)",
+      "Second-last symbol is a"
+     ]
+    ]
+   },
+   "trap": "∅ (empty language, no strings) is different from {ε} (one string of length 0); ∅* = {ε}.",
+   "remember": "Star before concatenation before union.",
+   "mistakes": [
+    "Reading ab* as (ab)*.",
+    "Forgetting that Σ* includes ε."
+   ],
+   "summary": [
+    "Alphabets, strings, languages.",
+    "Regular expression operators and precedence.",
+    "Common patterns and identities."
+   ]
+  },
+  "TA02": {
+   "oneLine": "A **finite automaton** reads a string symbol by symbol and accepts or rejects it. A **DFA** has exactly one move per symbol; an **NFA** may have several or none, and ε-moves. DFAs, NFAs and regular expressions recognise exactly the **regular languages**.",
+   "points": [
+    "DFA = (Q, Σ, δ, q₀, F): states, alphabet, transition function δ: Q × Σ → Q, start state, accepting states.",
+    "NFA: δ: Q × (Σ ∪ {ε}) → sets of states. It accepts if **some** path ends in an accepting state.",
+    "**Subset construction** converts an NFA with n states into an equivalent DFA with at most **2ⁿ** states.",
+    "**Thompson's construction**: regular expression → ε-NFA. **State elimination**: automaton → regular expression.",
+    "**DFA minimisation**: merge equivalent states (partition/table-filling, Myhill–Nerode); the minimal DFA is unique.",
+    "Machines with output: **Moore** (output on states) and **Mealy** (output on transitions); a **transition graph (TG)** may read strings on edges.",
+    "A DFA for 'length divisible by k' needs k states; 'contains substring of length m' needs m + 1 states."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "# DFA over {0,1} accepting binary numbers divisible by 3 (state = value mod 3)\ndef div3(s):\n    state = 0\n    for c in s:\n        state = (2 * state + int(c)) % 3\n    return state == 0\n\nprint([(s, div3(s)) for s in [\"0\", \"11\", \"110\", \"111\", \"1001\"]])",
+    "output": "[('0', True), ('11', True), ('110', True), ('111', False), ('1001', True)]",
+    "title": "A 3-state DFA in code"
+   },
+   "table": {
+    "head": [
+     "",
+     "DFA",
+     "NFA"
+    ],
+    "rows": [
+     [
+      "Moves per symbol",
+      "Exactly one",
+      "Zero, one or many"
+     ],
+     [
+      "ε-moves",
+      "No",
+      "Allowed"
+     ],
+     [
+      "Acceptance",
+      "The single path ends in F",
+      "Some path ends in F"
+     ],
+     [
+      "Power",
+      "Regular languages",
+      "Same (regular languages)"
+     ],
+     [
+      "Size",
+      "Up to 2ⁿ states for an n-state NFA",
+      "Often smaller"
+     ]
+    ]
+   },
+   "trap": "NFAs are **not more powerful** than DFAs: they recognise the same languages, they are only sometimes smaller.",
+   "remember": "NFA → DFA by subset construction (at most 2ⁿ states).",
+   "mistakes": [
+    "Leaving a DFA state without a move for some symbol (add a dead/trap state).",
+    "Thinking an NFA rejects if one path fails."
+   ],
+   "summary": [
+    "DFA and NFA definitions.",
+    "Subset construction, Thompson, minimisation.",
+    "Moore and Mealy machines."
+   ]
+  },
+  "TA03": {
+   "oneLine": "The **pumping lemma for regular languages** gives a property every regular language has; it is used to **prove a language is not regular**. Regular languages are also closed under many operations.",
+   "points": [
+    "Lemma: if L is regular, there is a **p** (pumping length) such that every w ∈ L with |w| ≥ p can be split **w = xyz** with **|xy| ≤ p**, **|y| ≥ 1**, and **xyⁱz ∈ L for all i ≥ 0**.",
+    "Proof by contradiction: assume L regular, pick a clever w (|w| ≥ p), show **every** allowed split fails for some i.",
+    "Classic non-regular languages: **aⁿbⁿ**, palindromes, ww, a^(n²), a^p (p prime), balanced brackets, strings with equal numbers of a and b.",
+    "Intuition: a DFA has finitely many states, so it cannot count without bound.",
+    "**Closure** of regular languages: union, intersection, complement, concatenation, star, reverse, difference, homomorphism.",
+    "**Myhill–Nerode theorem**: L is regular iff it has finitely many equivalence classes; also proves non-regularity.",
+    "The lemma is a **necessary** condition: a language passing it is not proven regular."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "L = { a^n b^n : n >= 0 }. Assume L regular with pumping length p.\nTake w = a^p b^p. Since |xy| <= p, y lies inside the a's: y = a^k, k >= 1.\nPump i = 2: x y y z = a^(p+k) b^p, more a's than b's  ->  not in L.\nContradiction, so L is not regular.",
+    "title": "Proving aⁿbⁿ is not regular"
+   },
+   "table": {
+    "head": [
+     "Language over {a, b}",
+     "Regular?"
+    ],
+    "rows": [
+     [
+      "a*b*",
+      "Yes"
+     ],
+     [
+      "aⁿbⁿ",
+      "No"
+     ],
+     [
+      "Strings with an even number of a's",
+      "Yes"
+     ],
+     [
+      "Palindromes",
+      "No"
+     ],
+     [
+      "aⁿbᵐ with n, m ≥ 0",
+      "Yes"
+     ],
+     [
+      "Equal numbers of a's and b's",
+      "No"
+     ]
+    ]
+   },
+   "trap": "The pumping lemma **cannot prove** a language is regular; it is only used to show a language is **not** regular.",
+   "remember": "Finite states cannot count to n for unbounded n.",
+   "mistakes": [
+    "Choosing the split yourself (you must show every split fails).",
+    "Confusing a*b* (regular) with aⁿbⁿ (not regular)."
+   ],
+   "summary": [
+    "Statement of the pumping lemma.",
+    "Proving non-regularity.",
+    "Closure properties and Myhill–Nerode."
+   ]
+  },
+  "TA04": {
+   "oneLine": "A **context-free grammar (CFG)** generates strings with rules A → α. **Derivations** and **parse trees** show how a string is produced. A grammar is **ambiguous** if some string has **two different parse trees** (or two leftmost derivations).",
+   "points": [
+    "CFG = (V, Σ, R, S): variables, terminals, production rules (one variable on the left), start symbol.",
+    "**Leftmost derivation**: always expand the leftmost variable; rightmost similarly.",
+    "Examples: S → aSb | ε gives aⁿbⁿ; S → aSa | bSb | a | b | ε gives palindromes; S → (S) | SS | ε gives balanced brackets.",
+    "**Ambiguity**: E → E + E | E * E | id is ambiguous for id + id * id. Fix with precedence levels: E → E + T | T, T → T * F | F, F → (E) | id.",
+    "Some languages are **inherently ambiguous** (every grammar for them is ambiguous).",
+    "Deciding whether an arbitrary CFG is ambiguous is **undecidable**.",
+    "Grammar types (Chomsky hierarchy): type 3 regular ⊂ type 2 context-free ⊂ type 1 context-sensitive ⊂ type 0 unrestricted."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "Grammar: E -> E + E | E * E | id      String: id + id * id\n\nTree 1 (+ at the root):  E -> E + E -> id + E * E -> id + id * id   means id + (id * id)\nTree 2 (* at the root):  E -> E * E -> E + E * E -> id + id * id   means (id + id) * id\nTwo parse trees -> the grammar is ambiguous.",
+    "title": "An ambiguous expression grammar"
+   },
+   "table": {
+    "head": [
+     "Chomsky type",
+     "Grammar",
+     "Machine"
+    ],
+    "rows": [
+     [
+      "Type 3",
+      "Regular",
+      "Finite automaton"
+     ],
+     [
+      "Type 2",
+      "Context-free",
+      "Pushdown automaton"
+     ],
+     [
+      "Type 1",
+      "Context-sensitive",
+      "Linear bounded automaton"
+     ],
+     [
+      "Type 0",
+      "Unrestricted",
+      "Turing machine"
+     ]
+    ]
+   },
+   "trap": "A grammar is ambiguous if **one** string has two parse trees; you do not need every string to.",
+   "remember": "Ambiguity = two parse trees (or two leftmost derivations) for the same string.",
+   "mistakes": [
+    "Calling two different derivation orders (leftmost vs rightmost) of the same tree ambiguity.",
+    "Thinking every ambiguous grammar can be fixed (some languages are inherently ambiguous)."
+   ],
+   "summary": [
+    "CFG definition and derivations.",
+    "Parse trees and ambiguity.",
+    "Removing ambiguity; Chomsky hierarchy."
+   ]
+  },
+  "TA05": {
+   "oneLine": "Context-free languages (CFLs) are recognised by **pushdown automata (PDAs)**: finite automata with a **stack**. Grammars can be simplified and put in **Chomsky Normal Form (CNF)** or **Greibach Normal Form (GNF)**.",
+   "points": [
+    "Simplification: remove **useless** symbols, **ε-productions** (A → ε), and **unit productions** (A → B).",
+    "**CNF**: every rule is **A → BC** or **A → a** (plus S → ε if needed). A string of length n has a derivation of exactly **2n − 1** steps; used by the **CYK** parsing algorithm (O(n³)).",
+    "**GNF**: every rule is A → aα (a terminal followed by variables).",
+    "**PDA** = finite control + stack; accepts by final state or empty stack. **Non-deterministic PDAs** recognise all CFLs; **deterministic PDAs** recognise fewer (e.g. palindromes need non-determinism).",
+    "**Pumping lemma for CFLs**: w = uvxyz with |vxy| ≤ p, |vy| ≥ 1, uvⁱxyⁱz ∈ L. Shows aⁿbⁿcⁿ is **not** context-free.",
+    "Closure: CFLs are closed under **union, concatenation, star**; **not** under **intersection** or **complement**. CFL ∩ regular is a CFL."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "PDA for { a^n b^n : n >= 1 }:\n  read a      -> push A\n  read b      -> pop A        (switch to 'reading b' mode)\n  input done and stack empty (only the bottom marker left) -> accept\n\na a a b b b : push A A A, pop, pop, pop -> empty -> accept\na a b b b   : push A A, pop, pop, then b with empty stack -> reject",
+    "title": "A PDA counts with its stack"
+   },
+   "table": {
+    "head": [
+     "Operation",
+     "Regular languages",
+     "Context-free languages"
+    ],
+    "rows": [
+     [
+      "Union",
+      "Closed",
+      "Closed"
+     ],
+     [
+      "Concatenation, star",
+      "Closed",
+      "Closed"
+     ],
+     [
+      "Intersection",
+      "Closed",
+      "Not closed"
+     ],
+     [
+      "Complement",
+      "Closed",
+      "Not closed"
+     ],
+     [
+      "Intersection with a regular language",
+      "Closed",
+      "Closed"
+     ]
+    ]
+   },
+   "trap": "CFLs are **not closed under intersection**: {aⁿbⁿcᵐ} ∩ {aᵐbⁿcⁿ} = {aⁿbⁿcⁿ}, which is not context-free.",
+   "remember": "CNF: A → BC or A → a. Derivation length 2n − 1.",
+   "mistakes": [
+    "Thinking deterministic PDAs are as powerful as non-deterministic ones.",
+    "Applying the regular pumping lemma to show a language is not context-free."
+   ],
+   "summary": [
+    "Simplifying grammars, CNF and GNF.",
+    "PDAs, deterministic vs non-deterministic.",
+    "CFL pumping lemma and closure."
+   ]
+  },
+  "TA06": {
+   "oneLine": "**Decidability** asks whether an algorithm can always answer a yes/no question about languages or machines. Some problems are **decidable**, some only **recognisable (semi-decidable)**, and some neither. **Context-sensitive languages** sit between CFLs and recursively enumerable languages.",
+   "points": [
+    "**Decidable (recursive)**: a Turing machine always halts with yes or no. **Recognisable (recursively enumerable)**: it halts and accepts on yes, but may loop on no.",
+    "Decidable examples: DFA acceptance, DFA emptiness, DFA equivalence, CFG membership (CYK), CFG emptiness.",
+    "Undecidable: the **halting problem**, TM acceptance A_TM, CFG ambiguity, CFG equivalence, whether two CFGs intersect, **Post Correspondence Problem**.",
+    "**Rice's theorem**: every non-trivial property of the language a TM recognises is undecidable.",
+    "Proofs use **diagonalisation** (halting problem) and **reductions**.",
+    "If L and its complement are both recognisable, L is decidable.",
+    "**Context-sensitive languages (type 1)**: rules |α| ≤ |β|; recognised by **linear bounded automata**; e.g. aⁿbⁿcⁿ; membership is decidable."
+   ],
+   "table": {
+    "head": [
+     "Problem",
+     "For DFAs",
+     "For CFGs",
+     "For TMs"
+    ],
+    "rows": [
+     [
+      "Membership (w ∈ L?)",
+      "Decidable",
+      "Decidable",
+      "Undecidable (recognisable)"
+     ],
+     [
+      "Emptiness",
+      "Decidable",
+      "Decidable",
+      "Undecidable"
+     ],
+     [
+      "Equivalence",
+      "Decidable",
+      "Undecidable",
+      "Undecidable"
+     ],
+     [
+      "Ambiguity",
+      "n/a",
+      "Undecidable",
+      "n/a"
+     ]
+    ]
+   },
+   "trap": "CFG **membership** is decidable (CYK), but CFG **equivalence** and **ambiguity** are undecidable.",
+   "remember": "Decidable ⊂ recognisable. Halting problem: recognisable but not decidable.",
+   "mistakes": [
+    "Thinking 'undecidable' means 'very slow'.",
+    "Assuming every TM property can be checked by simulation."
+   ],
+   "summary": [
+    "Decidable vs recognisable.",
+    "Halting problem, Rice's theorem, PCP.",
+    "Context-sensitive languages and LBAs."
+   ]
+  },
+  "TA07": {
+   "oneLine": "A **Turing machine (TM)** has a finite control and an **infinite tape** it can read, write and move on. It models any algorithm (**Church–Turing thesis**). **Post machines** and many TM variants have the same power; a **universal Turing machine** can simulate any TM.",
+   "points": [
+    "TM = (Q, Σ, Γ, δ, q₀, q_accept, q_reject); δ(q, a) = (q′, b, L/R): change state, write b, move left or right.",
+    "Outcomes: **accept**, **reject**, or **loop forever**.",
+    "Variants with the **same power**: multi-tape TMs, non-deterministic TMs, TMs with a stay option, two-way infinite tape, two-stack PDAs, **Post machines** (a queue-based machine with READ, ADD and branching).",
+    "A multi-tape TM can be simulated by a single-tape TM with at most quadratic slowdown.",
+    "**Universal TM (UTM)**: takes ⟨M, w⟩ as input and simulates M on w: the idea behind stored-program computers.",
+    "**Church–Turing thesis**: anything computable by an effective procedure is computable by a TM (a thesis, not a theorem).",
+    "Example TM for aⁿbⁿ: repeatedly cross off the leftmost a and the matching b; accept when all are crossed."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "TM for { a^n b^n }: tape a a b b _\n1. In q0, read a: write X, move right, go to q1 (find a b)\n2. In q1, skip a and Y to the right; read b: write Y, move left, go to q2\n3. In q2, move left to the X, then right; back to q0\n4. In q0, read Y: check only Y's remain until blank -> accept\nTape:  aabb_ -> XabB.. -> XaYb_ -> XXYb_ -> XXYY_ -> accept",
+    "title": "Crossing off matching symbols"
+   },
+   "table": {
+    "head": [
+     "Machine",
+     "Memory",
+     "Languages"
+    ],
+    "rows": [
+     [
+      "DFA/NFA",
+      "None beyond states",
+      "Regular"
+     ],
+     [
+      "PDA",
+      "One stack",
+      "Context-free"
+     ],
+     [
+      "LBA",
+      "Tape bounded by input",
+      "Context-sensitive"
+     ],
+     [
+      "TM / Post machine / 2-stack PDA",
+      "Unbounded tape (or queue, two stacks)",
+      "Recursively enumerable"
+     ]
+    ]
+   },
+   "trap": "A PDA with **two stacks** is as powerful as a Turing machine; one stack is not.",
+   "remember": "Non-deterministic TMs, multi-tape TMs and Post machines add speed or convenience, not power.",
+   "mistakes": [
+    "Calling the Church–Turing thesis a proven theorem.",
+    "Thinking a non-deterministic TM can decide the halting problem."
+   ],
+   "summary": [
+    "TM definition and moves.",
+    "Equivalent variants including Post machines.",
+    "Universal TM and the Church–Turing thesis."
+   ]
+  }
+ },
+ "questions": [
+  {
+   "id": "TA01-01",
+   "topic": "TA01",
+   "d": 1,
+   "skill": "understand",
+   "q": "How many strings of length 3 exist over Σ = {a, b}?",
+   "o": [
+    "9",
+    "3",
+    "8",
+    "6"
+   ],
+   "a": "C",
+   "why": "2³ = 8."
+  },
+  {
+   "id": "TA01-02",
+   "topic": "TA01",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which regular expression operator has the highest precedence?",
+   "o": [
+    "Kleene star",
+    "They are equal",
+    "Concatenation",
+    "Union"
+   ],
+   "a": "A",
+   "why": "Star, then concatenation, then union."
+  },
+  {
+   "id": "TA01-03",
+   "topic": "TA01",
+   "d": 2,
+   "skill": "apply",
+   "q": "Which string is NOT in the language of a*ba*?",
+   "o": [
+    "b",
+    "aaba",
+    "abba",
+    "aab"
+   ],
+   "a": "C",
+   "why": "abba has two b's; a*ba* allows exactly one."
+  },
+  {
+   "id": "TA01-04",
+   "topic": "TA01",
+   "d": 2,
+   "skill": "apply",
+   "q": "Which regular expression gives all strings over {a, b} that end in ab?",
+   "o": [
+    "(a + b)*ab",
+    "(ab)*",
+    "a*b*",
+    "ab(a + b)*"
+   ],
+   "a": "A",
+   "why": "Anything, then ab."
+  },
+  {
+   "id": "TA01-05",
+   "topic": "TA01",
+   "d": 2,
+   "skill": "understand",
+   "q": "What is ∅*?",
+   "o": [
+    "∅",
+    "Undefined",
+    "Σ*",
+    "{ε}"
+   ],
+   "a": "D",
+   "why": "Zero concatenations give the empty string."
+  },
+  {
+   "id": "TA01-06",
+   "topic": "TA01",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Is ab* the same as (ab)*?",
+   "o": [
+    "Only over {a}",
+    "Only for even lengths",
+    "Yes",
+    "No: ab* is a followed by any number of b's; (ab)* repeats the pair ab"
+   ],
+   "a": "D",
+   "why": "Star applies only to the symbol right before it unless brackets group more."
+  },
+  {
+   "id": "TA01-07",
+   "topic": "TA01",
+   "d": 3,
+   "skill": "apply",
+   "q": "Which expression describes strings over {a, b} whose length is a multiple of 3?",
+   "o": [
+    "(aaa + bbb)*",
+    "a*b*a*",
+    "(a + b)*³",
+    "((a + b)(a + b)(a + b))*"
+   ],
+   "a": "D",
+   "why": "Repeat blocks of three symbols."
+  },
+  {
+   "id": "TA01-08",
+   "topic": "TA01",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Which two regular expressions describe the same language?",
+   "o": [
+    "a* + b* and (a + b)*",
+    "(a*b*)* and (a + b)*",
+    "(ab)* and a*b*",
+    "(a + b)* and a*b*"
+   ],
+   "a": "B",
+   "why": "(a*b*)* can build any string over {a, b}."
+  },
+  {
+   "id": "TA02-01",
+   "topic": "TA02",
+   "d": 1,
+   "skill": "understand",
+   "q": "In a DFA, how many transitions leave each state on each input symbol?",
+   "o": [
+    "At most one",
+    "Two",
+    "Zero or more",
+    "Exactly one"
+   ],
+   "a": "D",
+   "why": "δ is a total function."
+  },
+  {
+   "id": "TA02-02",
+   "topic": "TA02",
+   "d": 1,
+   "skill": "understand",
+   "q": "Compared with DFAs, NFAs recognise:",
+   "o": [
+    "Fewer languages",
+    "More languages",
+    "Only finite languages",
+    "Exactly the same class of languages"
+   ],
+   "a": "D",
+   "why": "Both recognise the regular languages."
+  },
+  {
+   "id": "TA02-03",
+   "topic": "TA02",
+   "d": 2,
+   "skill": "apply",
+   "q": "An NFA has 4 states. What is the maximum number of states of the DFA from subset construction?",
+   "o": [
+    "4",
+    "24",
+    "16",
+    "8"
+   ],
+   "a": "C",
+   "why": "2⁴ = 16."
+  },
+  {
+   "id": "TA02-04",
+   "topic": "TA02",
+   "d": 2,
+   "skill": "apply",
+   "q": "What is the minimum number of states in a DFA accepting strings over {a, b} whose length is divisible by 4?",
+   "o": [
+    "3",
+    "2",
+    "5",
+    "4"
+   ],
+   "a": "D",
+   "why": "Track length mod 4."
+  },
+  {
+   "id": "TA02-05",
+   "topic": "TA02",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which machine produces output associated with its states?",
+   "o": [
+    "Moore machine",
+    "PDA",
+    "Mealy machine",
+    "NFA"
+   ],
+   "a": "A",
+   "why": "Mealy outputs on transitions."
+  },
+  {
+   "id": "TA02-06",
+   "topic": "TA02",
+   "d": 2,
+   "skill": "analyze",
+   "q": "The DFA tracking value mod 3 reads the binary string 101. Which state does it end in?",
+   "o": [
+    "0",
+    "3",
+    "2",
+    "1"
+   ],
+   "a": "C",
+   "why": "0 → 1 → 2 → (2·2 + 1) mod 3 = 2. 101 = 5, and 5 mod 3 = 2."
+  },
+  {
+   "id": "TA02-07",
+   "topic": "TA02",
+   "d": 3,
+   "skill": "apply",
+   "q": "Minimum DFA states for strings over {a, b} that contain the substring 'aba'?",
+   "o": [
+    "3",
+    "4",
+    "5",
+    "6"
+   ],
+   "a": "B",
+   "why": "States for matched prefixes ε, a, ab, aba (accepting, absorbing)."
+  },
+  {
+   "id": "TA02-08",
+   "topic": "TA02",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Why is a dead (trap) state often added when drawing a DFA?",
+   "o": [
+    "To make it an NFA",
+    "To reduce states",
+    "So every state has a move on every symbol, as a DFA requires",
+    "To accept more strings"
+   ],
+   "a": "C",
+   "why": "Missing moves go to a non-accepting trap."
+  },
+  {
+   "id": "TA03-01",
+   "topic": "TA03",
+   "d": 1,
+   "skill": "understand",
+   "q": "What is the pumping lemma for regular languages mainly used for?",
+   "o": [
+    "Building NFAs",
+    "Proving a language is regular",
+    "Minimising DFAs",
+    "Proving a language is not regular"
+   ],
+   "a": "D",
+   "why": "It gives a property all regular languages share."
+  },
+  {
+   "id": "TA03-02",
+   "topic": "TA03",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which language is not regular?",
+   "o": [
+    "Strings ending in b",
+    "(ab)*",
+    "{aⁿbⁿ | n ≥ 0}",
+    "a*b*"
+   ],
+   "a": "C",
+   "why": "A finite automaton cannot match the counts."
+  },
+  {
+   "id": "TA03-03",
+   "topic": "TA03",
+   "d": 2,
+   "skill": "understand",
+   "q": "In the pumping lemma, which condition must hold for y?",
+   "o": [
+    "|y| ≥ 1",
+    "y = ε",
+    "|y| > p",
+    "|y| = 0"
+   ],
+   "a": "A",
+   "why": "y must be non-empty."
+  },
+  {
+   "id": "TA03-04",
+   "topic": "TA03",
+   "d": 2,
+   "skill": "apply",
+   "q": "Regular languages are closed under complement. What does this mean?",
+   "o": [
+    "The complement may not be regular",
+    "If L is regular, Σ* − L is regular",
+    "The complement is context-free only",
+    "The complement is always finite"
+   ],
+   "a": "B",
+   "why": "Swap accepting and non-accepting states of a DFA."
+  },
+  {
+   "id": "TA03-05",
+   "topic": "TA03",
+   "d": 2,
+   "skill": "analyze",
+   "q": "For L = {aⁿbⁿ}, why must y contain only a's when w = aᵖbᵖ?",
+   "o": [
+    "Because |y| > p",
+    "Because y must be at the end",
+    "Because |xy| ≤ p and the first p symbols are all a's",
+    "Because b's cannot be pumped"
+   ],
+   "a": "C",
+   "why": "xy fits inside the a-block."
+  },
+  {
+   "id": "TA03-06",
+   "topic": "TA03",
+   "d": 2,
+   "skill": "apply",
+   "q": "Which language is regular?",
+   "o": [
+    "{aⁿbᵐ | n, m ≥ 0}",
+    "Palindromes over {a, b}",
+    "Strings with more a's than b's",
+    "{aⁿ | n is prime}"
+   ],
+   "a": "A",
+   "why": "This is just a*b*."
+  },
+  {
+   "id": "TA03-07",
+   "topic": "TA03",
+   "d": 3,
+   "skill": "analyze",
+   "q": "L ∩ a*b* = {aⁿbⁿ | n ≥ 0}. What can be concluded about L?",
+   "o": [
+    "L is not regular, because regular languages are closed under intersection",
+    "L is finite",
+    "L is regular",
+    "Nothing"
+   ],
+   "a": "A",
+   "why": "If L were regular, L ∩ a*b* would be regular, but aⁿbⁿ is not."
+  },
+  {
+   "id": "TA03-08",
+   "topic": "TA03",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A language satisfies the pumping lemma conditions. What can we conclude?",
+   "o": [
+    "It is not regular",
+    "It is context-free",
+    "Nothing definite: the lemma is necessary, not sufficient",
+    "It is regular"
+   ],
+   "a": "C",
+   "why": "Some non-regular languages also satisfy it."
+  },
+  {
+   "id": "TA04-01",
+   "topic": "TA04",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which language does S → aSb | ε generate?",
+   "o": [
+    "{aⁿbᵐ | n ≠ m}",
+    "(ab)*",
+    "a*b*",
+    "{aⁿbⁿ | n ≥ 0}"
+   ],
+   "a": "D",
+   "why": "Each step adds one a and one b around the middle."
+  },
+  {
+   "id": "TA04-02",
+   "topic": "TA04",
+   "d": 1,
+   "skill": "understand",
+   "q": "A grammar is ambiguous if some string has:",
+   "o": [
+    "More than one parse tree",
+    "No derivation",
+    "Only a rightmost derivation",
+    "Length zero"
+   ],
+   "a": "A",
+   "why": "Equivalently, two leftmost derivations."
+  },
+  {
+   "id": "TA04-03",
+   "topic": "TA04",
+   "d": 2,
+   "skill": "apply",
+   "q": "How many steps does the leftmost derivation of aabb take with S → aSb | ε?",
+   "o": [
+    "3",
+    "2",
+    "5",
+    "4"
+   ],
+   "a": "A",
+   "why": "S ⇒ aSb ⇒ aaSbb ⇒ aabb."
+  },
+  {
+   "id": "TA04-04",
+   "topic": "TA04",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which machine recognises context-free languages?",
+   "o": [
+    "Finite automaton",
+    "Pushdown automaton",
+    "Turing machine only",
+    "Linear bounded automaton"
+   ],
+   "a": "B",
+   "why": "Type 2 ↔ PDA."
+  },
+  {
+   "id": "TA04-05",
+   "topic": "TA04",
+   "d": 2,
+   "skill": "analyze",
+   "q": "In the unambiguous grammar E → E + T | T, T → T * F | F, F → id, why is * applied before +?",
+   "o": [
+    "* is generated lower in the tree, so it groups first",
+    "The grammar is right-recursive",
+    "+ is never used",
+    "* appears first in the string"
+   ],
+   "a": "A",
+   "why": "Deeper operators bind tighter."
+  },
+  {
+   "id": "TA04-06",
+   "topic": "TA04",
+   "d": 2,
+   "skill": "understand",
+   "q": "Is the problem 'is this CFG ambiguous?' decidable in general?",
+   "o": [
+    "Only for regular grammars it is undecidable",
+    "Yes, for all grammars",
+    "No, it is undecidable",
+    "Yes, in linear time"
+   ],
+   "a": "C",
+   "why": "No algorithm works for every CFG."
+  },
+  {
+   "id": "TA04-07",
+   "topic": "TA04",
+   "d": 3,
+   "skill": "apply",
+   "q": "Which grammar generates balanced brackets?",
+   "o": [
+    "S → ( ) S | ε only",
+    "S → (S",
+    "S → S) | (",
+    "S → (S) | SS | ε"
+   ],
+   "a": "D",
+   "why": "Nesting and concatenation of balanced pieces."
+  },
+  {
+   "id": "TA04-08",
+   "topic": "TA04",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "An expression grammar gives two parse trees for a − b − c. Which fix makes subtraction left-associative?",
+   "o": [
+    "E → T − E | T",
+    "E → id",
+    "E → E − E | id",
+    "E → E − T | T"
+   ],
+   "a": "D",
+   "why": "Left recursion groups (a − b) − c."
+  },
+  {
+   "id": "TA05-01",
+   "topic": "TA05",
+   "d": 1,
+   "skill": "understand",
+   "q": "In Chomsky Normal Form, rules have the form:",
+   "o": [
+    "A → BC or A → a",
+    "A → αβγ",
+    "A → aα",
+    "A → ε only"
+   ],
+   "a": "A",
+   "why": "Two variables or one terminal."
+  },
+  {
+   "id": "TA05-02",
+   "topic": "TA05",
+   "d": 1,
+   "skill": "understand",
+   "q": "What extra memory does a PDA have compared with a finite automaton?",
+   "o": [
+    "A tape",
+    "A queue",
+    "Two counters only",
+    "A stack"
+   ],
+   "a": "D",
+   "why": "The stack allows unbounded counting."
+  },
+  {
+   "id": "TA05-03",
+   "topic": "TA05",
+   "d": 2,
+   "skill": "apply",
+   "q": "How many steps does a CNF derivation of a string of length 6 take?",
+   "o": [
+    "6",
+    "12",
+    "7",
+    "11"
+   ],
+   "a": "D",
+   "why": "2n − 1 = 11."
+  },
+  {
+   "id": "TA05-04",
+   "topic": "TA05",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which language is NOT context-free?",
+   "o": [
+    "aⁿbⁿcⁿ",
+    "aⁿbⁿ",
+    "Balanced brackets",
+    "Palindromes"
+   ],
+   "a": "A",
+   "why": "Shown with the CFL pumping lemma."
+  },
+  {
+   "id": "TA05-05",
+   "topic": "TA05",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why are context-free languages not closed under complement?",
+   "o": [
+    "CFLs are finite",
+    "PDAs cannot reject",
+    "Complements are always regular",
+    "If they were, closure under union would give closure under intersection, which fails"
+   ],
+   "a": "D",
+   "why": "De Morgan: L₁ ∩ L₂ = complement of (L̄₁ ∪ L̄₂)."
+  },
+  {
+   "id": "TA05-06",
+   "topic": "TA05",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which parsing algorithm requires a grammar in CNF and runs in O(n³)?",
+   "o": [
+    "Shift-reduce",
+    "LL(1)",
+    "Thompson",
+    "CYK"
+   ],
+   "a": "D",
+   "why": "It fills a triangular table."
+  },
+  {
+   "id": "TA05-07",
+   "topic": "TA05",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Even-length palindromes wwᴿ can be recognised by a non-deterministic PDA but not by a deterministic one. Why?",
+   "o": [
+    "The language is regular",
+    "The machine must guess where the middle of the string is",
+    "PDAs cannot read b",
+    "The stack is too small"
+   ],
+   "a": "B",
+   "why": "There is no marker for the midpoint."
+  },
+  {
+   "id": "TA05-08",
+   "topic": "TA05",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "L is context-free and R is regular. What can be said about L ∩ R?",
+   "o": [
+    "It may not be context-free",
+    "It is regular",
+    "It is finite",
+    "It is context-free"
+   ],
+   "a": "D",
+   "why": "Run the PDA and DFA together (product construction)."
+  },
+  {
+   "id": "TA06-01",
+   "topic": "TA06",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which problem is undecidable?",
+   "o": [
+    "CFG membership",
+    "DFA acceptance",
+    "The halting problem",
+    "DFA emptiness"
+   ],
+   "a": "C",
+   "why": "Proved by diagonalisation."
+  },
+  {
+   "id": "TA06-02",
+   "topic": "TA06",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which machine recognises context-sensitive languages?",
+   "o": [
+    "Mealy machine",
+    "Pushdown automaton",
+    "Linear bounded automaton",
+    "Finite automaton"
+   ],
+   "a": "C",
+   "why": "A TM restricted to the input's length."
+  },
+  {
+   "id": "TA06-03",
+   "topic": "TA06",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which problem about CFGs is decidable?",
+   "o": [
+    "Ambiguity",
+    "Whether L(G) = Σ*",
+    "Membership: is w generated by G?",
+    "Equivalence of two CFGs"
+   ],
+   "a": "C",
+   "why": "CYK decides it."
+  },
+  {
+   "id": "TA06-04",
+   "topic": "TA06",
+   "d": 2,
+   "skill": "analyze",
+   "q": "If both L and its complement are Turing-recognisable, then L is:",
+   "o": [
+    "Decidable",
+    "Context-free",
+    "Regular",
+    "Undecidable"
+   ],
+   "a": "A",
+   "why": "Run both recognisers in parallel; one must halt."
+  },
+  {
+   "id": "TA06-05",
+   "topic": "TA06",
+   "d": 2,
+   "skill": "understand",
+   "q": "Rice's theorem says that non-trivial properties of Turing-recognisable languages are:",
+   "o": [
+    "Regular",
+    "Undecidable",
+    "Always decidable",
+    "Context-free"
+   ],
+   "a": "B",
+   "why": "E.g. 'does this TM accept any string?'."
+  },
+  {
+   "id": "TA06-06",
+   "topic": "TA06",
+   "d": 2,
+   "skill": "apply",
+   "q": "Which language is context-sensitive but not context-free?",
+   "o": [
+    "Palindromes",
+    "(ab)*",
+    "aⁿbⁿ",
+    "aⁿbⁿcⁿ"
+   ],
+   "a": "D",
+   "why": "It needs more than one stack."
+  },
+  {
+   "id": "TA06-07",
+   "topic": "TA06",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Which technique proves the halting problem undecidable?",
+   "o": [
+    "Subset construction",
+    "Diagonalisation (a machine that does the opposite of its own prediction)",
+    "Pumping lemma",
+    "CYK"
+   ],
+   "a": "B",
+   "why": "Assume a decider H, build D that contradicts H on itself."
+  },
+  {
+   "id": "TA06-08",
+   "topic": "TA06",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A tool claims to detect, for any program, whether it ever enters an infinite loop. What is true?",
+   "o": [
+    "It is easy with enough memory",
+    "It works for all Python programs",
+    "No such tool can be correct for all programs, by the undecidability of halting",
+    "It only fails for C programs"
+   ],
+   "a": "C",
+   "why": "Tools can handle special cases or give 'unknown'."
+  },
+  {
+   "id": "TA07-01",
+   "topic": "TA07",
+   "d": 1,
+   "skill": "understand",
+   "q": "What makes a Turing machine more powerful than a pushdown automaton?",
+   "o": [
+    "A second input",
+    "More states",
+    "A faster clock",
+    "An infinite tape it can read and write in both directions"
+   ],
+   "a": "D",
+   "why": "Random-access-like unbounded memory."
+  },
+  {
+   "id": "TA07-02",
+   "topic": "TA07",
+   "d": 1,
+   "skill": "understand",
+   "q": "A machine that takes a description of any TM and its input, then simulates it, is a:",
+   "o": [
+    "Moore machine",
+    "Universal Turing machine",
+    "DFA",
+    "Linear bounded automaton"
+   ],
+   "a": "B",
+   "why": "The basis of stored-program computers."
+  },
+  {
+   "id": "TA07-03",
+   "topic": "TA07",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which model is as powerful as a Turing machine?",
+   "o": [
+    "A PDA with two stacks",
+    "A one-stack PDA",
+    "A Mealy machine",
+    "A DFA"
+   ],
+   "a": "A",
+   "why": "Two stacks can simulate a tape."
+  },
+  {
+   "id": "TA07-04",
+   "topic": "TA07",
+   "d": 2,
+   "skill": "understand",
+   "q": "The Church–Turing thesis states that:",
+   "o": [
+    "DFAs equal TMs",
+    "Any effectively computable function can be computed by a Turing machine",
+    "TMs are faster than computers",
+    "Every TM halts"
+   ],
+   "a": "B",
+   "why": "It is widely accepted but not provable."
+  },
+  {
+   "id": "TA07-05",
+   "topic": "TA07",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Compared with a deterministic TM, a non-deterministic TM:",
+   "o": [
+    "Recognises fewer languages",
+    "Cannot loop",
+    "Recognises the same languages",
+    "Recognises more languages"
+   ],
+   "a": "C",
+   "why": "It can be simulated deterministically (possibly exponentially slower)."
+  },
+  {
+   "id": "TA07-06",
+   "topic": "TA07",
+   "d": 2,
+   "skill": "understand",
+   "q": "A Post machine uses which structure as its storage?",
+   "o": [
+    "A tree",
+    "A heap",
+    "A queue",
+    "A stack"
+   ],
+   "a": "C",
+   "why": "Symbols are read from the front and added at the back."
+  },
+  {
+   "id": "TA07-07",
+   "topic": "TA07",
+   "d": 3,
+   "skill": "analyze",
+   "q": "What are the possible outcomes when a TM runs on an input?",
+   "o": [
+    "Accept, reject or crash the computer",
+    "Accept, reject, or loop forever",
+    "Only accept",
+    "Only accept or reject"
+   ],
+   "a": "B",
+   "why": "Looping is why recognisable ≠ decidable."
+  },
+  {
+   "id": "TA07-08",
+   "topic": "TA07",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Simulating a k-tape TM on a single-tape TM costs how much time in the worst case?",
+   "o": [
+    "It is impossible",
+    "At most about the square of the original time",
+    "Exponentially more",
+    "The same"
+   ],
+   "a": "B",
+   "why": "Each step scans the encoded tapes: O(t²)."
+  }
+ ]
+}
