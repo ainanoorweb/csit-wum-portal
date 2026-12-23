@@ -1,0 +1,1745 @@
+{
+ "course": "CA",
+ "notes": {
+  "CA01": {
+   "oneLine": "Computer **performance** is measured by **execution time**: CPU time = **instruction count × CPI × clock cycle time** = IC × CPI / clock rate. **Amdahl's law** limits the gain from improving one part; **power** limits clock speeds.",
+   "points": [
+    "Performance = 1 / execution time. 'X is n times faster than Y' means time_Y / time_X = n.",
+    "**CPI** (cycles per instruction) depends on the instruction mix: average CPI = Σ (CPIᵢ × fractionᵢ).",
+    "**MIPS** = clock rate / (CPI × 10⁶): misleading between different ISAs.",
+    "**Amdahl's law**: speedup = 1 / ((1 − f) + f / s), where f is the fraction improved and s its speedup.",
+    "Benchmarks: SPEC CPU (geometric mean of ratios).",
+    "**Dynamic power** ≈ ½ × capacitive load × voltage² × frequency (often written C·V²·f): lowering voltage helps most. This **power wall** pushed industry to **multicore**.",
+    "Eight great ideas include Moore's law, abstraction, the common case fast, parallelism, pipelining, prediction, memory hierarchy, redundancy."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "Program: 2 × 10^9 instructions, CPI 1.5, clock 3 GHz\nCPU time = 2e9 × 1.5 / 3e9 = 1.0 s\n\nAmdahl: 40% of time is floating point, made 4× faster\nspeedup = 1 / (0.6 + 0.4 / 4) = 1 / 0.7 ≈ 1.43",
+    "title": "The CPU time equation and Amdahl's law"
+   },
+   "table": {
+    "head": [
+     "Factor",
+     "Affected by"
+    ],
+    "rows": [
+     [
+      "Instruction count",
+      "Algorithm, language, compiler, ISA"
+     ],
+     [
+      "CPI",
+      "ISA, compiler, microarchitecture"
+     ],
+     [
+      "Clock cycle time",
+      "Hardware technology, microarchitecture"
+     ]
+    ]
+   },
+   "trap": "A higher clock rate alone does not guarantee speed: if CPI or instruction count rises, the program can get slower.",
+   "remember": "Time = IC × CPI × cycle time.",
+   "mistakes": [
+    "Comparing computers with different ISAs by MIPS.",
+    "Expecting a 10× faster unit to give 10× overall speedup."
+   ],
+   "summary": [
+    "CPU time equation.",
+    "CPI, MIPS, benchmarks.",
+    "Amdahl's law and the power wall."
+   ]
+  },
+  "CA02": {
+   "oneLine": "The **instruction set architecture (ISA)** is the interface between software and hardware: instructions, registers, data types and **addressing modes**. **RISC** uses simple, fixed-length instructions; **CISC** uses complex, variable-length ones.",
+   "points": [
+    "Instruction types: arithmetic/logic, data transfer (load/store), control (branch, jump, call).",
+    "MIPS formats: **R-type** (op, rs, rt, rd, shamt, funct), **I-type** (op, rs, rt, 16-bit immediate), **J-type** (op, 26-bit address); all 32 bits.",
+    "Addressing modes: **immediate** (value in the instruction), **register**, **direct/absolute** (address in the instruction), **indirect**, **register indirect**, **base + displacement** (e.g. `lw $t0, 8($s1)`), **indexed**, **PC-relative** (branches).",
+    "Operand models: stack, accumulator, register–memory, **load–store** (RISC: only loads and stores access memory).",
+    "**RISC**: few simple instructions, fixed length, many registers, load–store, easy pipelining (MIPS, ARM, RISC-V).",
+    "**CISC**: many complex instructions, variable length, memory operands, fewer instructions per program (x86; modern x86 decodes into RISC-like micro-operations).",
+    "Endianness: **big-endian** stores the most significant byte first; **little-endian** (x86) the least significant first."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "MIPS:  add $t0, $s1, $s2     # R-type: $t0 = $s1 + $s2\n       lw  $t1, 12($s0)      # I-type, base + displacement: $t1 = Mem[$s0 + 12]\n       addi $t2, $t2, 5      # I-type, immediate\n       beq $t0, $t1, Label   # I-type, PC-relative branch\n       j   Loop              # J-type\n\nLittle-endian store of 0x12345678 at address 100:  100:78 101:56 102:34 103:12",
+    "title": "Instruction formats and addressing"
+   },
+   "table": {
+    "head": [
+     "",
+     "RISC",
+     "CISC"
+    ],
+    "rows": [
+     [
+      "Instructions",
+      "Few, simple",
+      "Many, complex"
+     ],
+     [
+      "Length",
+      "Fixed (e.g. 32 bits)",
+      "Variable"
+     ],
+     [
+      "Memory access",
+      "Load/store only",
+      "Many instructions"
+     ],
+     [
+      "Registers",
+      "Many",
+      "Fewer"
+     ],
+     [
+      "Pipelining",
+      "Easy",
+      "Harder"
+     ],
+     [
+      "Examples",
+      "ARM, MIPS, RISC-V",
+      "x86"
+     ]
+    ]
+   },
+   "trap": "In **little-endian**, the **least** significant byte goes at the **lowest** address.",
+   "remember": "RISC: simple, fixed, load–store. CISC: complex, variable, memory operands.",
+   "mistakes": [
+    "Confusing immediate (the value itself) with direct (the address of the value).",
+    "Thinking RISC programs always have fewer instructions."
+   ],
+   "summary": [
+    "ISA and instruction formats.",
+    "Addressing modes.",
+    "RISC vs CISC; endianness."
+   ]
+  },
+  "CA03": {
+   "oneLine": "Computers store integers in **two's complement** and real numbers in **IEEE 754 floating point**. Arithmetic units add, subtract, multiply and divide, detecting **overflow** and rounding.",
+   "points": [
+    "n-bit **unsigned** range: 0 to 2ⁿ − 1. n-bit **two's complement**: −2ⁿ⁻¹ to 2ⁿ⁻¹ − 1 (8 bits: −128 to 127).",
+    "Negate in two's complement: **invert all bits and add 1**.",
+    "Signed **overflow** happens when two numbers of the same sign give a result of the opposite sign.",
+    "Multiplication: shift-and-add, **Booth's algorithm**; division: restoring/non-restoring.",
+    "**IEEE 754 single precision** (32 bits): 1 sign bit, **8 exponent bits (bias 127)**, 23 fraction bits; value = (−1)^s × 1.fraction × 2^(exponent − 127). **Double**: 1, 11 (bias 1023), 52.",
+    "Special values: exponent all 0s → zero/denormals; all 1s → infinity (fraction 0) or **NaN**.",
+    "Floating-point addition is **not associative** because of rounding: (a + b) + c may differ from a + (b + c)."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "import struct\nbits = struct.unpack('>I', struct.pack('>f', -6.25))[0]\ns = f'{bits:032b}'\nprint(s[0], s[1:9], s[9:])          # sign, exponent, fraction\nprint(0.1 + 0.2 == 0.3, (-5) & 0xFF)",
+    "output": "1 10000001 10010000000000000000000\nFalse 251",
+    "title": "IEEE 754 bits of −6.25 and two's complement of −5"
+   },
+   "table": {
+    "head": [
+     "Format",
+     "Sign",
+     "Exponent (bias)",
+     "Fraction"
+    ],
+    "rows": [
+     [
+      "Single (32-bit)",
+      "1",
+      "8 bits (127)",
+      "23 bits"
+     ],
+     [
+      "Double (64-bit)",
+      "1",
+      "11 bits (1023)",
+      "52 bits"
+     ]
+    ]
+   },
+   "trap": "−6.25 = −110.01₂ = −1.1001 × 2²: the stored exponent is 2 + 127 = **129** (10000001), and the leading 1 is **not stored**.",
+   "remember": "Two's complement negate: flip the bits, add 1.",
+   "mistakes": [
+    "Forgetting the bias when decoding the exponent.",
+    "Comparing floats with == after arithmetic."
+   ],
+   "summary": [
+    "Unsigned and two's complement ranges.",
+    "Overflow and integer arithmetic.",
+    "IEEE 754 formats and special values."
+   ]
+  },
+  "CA04": {
+   "oneLine": "The **datapath** contains the units that process data (registers, ALU, memories, multiplexers); the **control unit** sets their signals. A **single-cycle** design runs each instruction in one long cycle; a **multi-cycle** design splits it into steps over several short cycles.",
+   "points": [
+    "Datapath elements: **PC**, instruction memory, **register file** (2 read ports, 1 write), sign-extend, **ALU**, data memory, adders, **multiplexers**.",
+    "Instruction steps: **fetch** (IF), **decode/register read** (ID), **execute/address calculation** (EX), **memory access** (MEM), **write back** (WB).",
+    "**Single-cycle**: every instruction takes one cycle; the cycle must fit the **slowest** instruction (usually load): simple but slow.",
+    "**Multi-cycle**: each step takes one short cycle; instructions use different numbers of cycles (e.g. load 5, R-type 4, branch 3); units can be reused; a **finite-state machine** controls it.",
+    "Control signals: RegDst, ALUSrc, MemtoReg, RegWrite, MemRead, MemWrite, Branch, ALUOp.",
+    "Control can be **hardwired** (fast logic) or **microprogrammed** (control store; flexible, used in CISC)."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "Unit delays: instruction memory 200 ps, register read 100, ALU 200, data memory 200, register write 100\nSingle-cycle clock = longest instruction (load): 200 + 100 + 200 + 200 + 100 = 800 ps\n\nMulti-cycle clock = slowest step = 200 ps\n  load: 5 cycles = 1000 ps, R-type: 4 cycles = 800 ps, branch: 3 cycles = 600 ps",
+    "title": "Single-cycle vs multi-cycle timing"
+   },
+   "table": {
+    "head": [
+     "",
+     "Single-cycle",
+     "Multi-cycle"
+    ],
+    "rows": [
+     [
+      "Cycles per instruction",
+      "1",
+      "3–5 (varies)"
+     ],
+     [
+      "Clock period",
+      "Long (slowest instruction)",
+      "Short (slowest step)"
+     ],
+     [
+      "Hardware reuse",
+      "No: separate adders, memories",
+      "Yes: one ALU, one memory"
+     ],
+     [
+      "Control",
+      "Combinational",
+      "Finite-state machine"
+     ]
+    ]
+   },
+   "trap": "In a single-cycle design, **every** instruction takes as long as the **slowest** one (the load), even simple ones.",
+   "remember": "IF → ID → EX → MEM → WB.",
+   "mistakes": [
+    "Thinking single-cycle means fastest.",
+    "Confusing hardwired control (fast) with microprogrammed control (flexible)."
+   ],
+   "summary": [
+    "Datapath elements.",
+    "Five instruction steps.",
+    "Single-cycle vs multi-cycle; hardwired vs microprogrammed control."
+   ]
+  },
+  "CA05": {
+   "oneLine": "**Pipelining** overlaps the steps of several instructions, like an assembly line, raising **throughput**. **Hazards** (structural, data, control) can stall it; **forwarding**, **stalls** and **branch prediction** deal with them.",
+   "points": [
+    "Classic 5-stage MIPS pipeline: **IF, ID, EX, MEM, WB**. Ideal CPI = 1; speedup up to the number of stages.",
+    "Time for n instructions on a k-stage pipeline: **(k + n − 1) cycles**.",
+    "**Structural hazard**: two instructions need the same hardware (fixed with separate instruction/data memories).",
+    "**Data hazard (RAW)**: an instruction needs a result not yet written. Fix with **forwarding (bypassing)**; a **load-use** hazard still needs **one stall** even with forwarding.",
+    "**Control hazard**: the next instruction after a branch is unknown. Fixes: stall, predict not taken, **dynamic branch prediction** (1-bit, **2-bit saturating counters**, branch target buffer), delayed branches.",
+    "Hazard types: RAW (true dependence), WAR and WAW (name dependences, matter in out-of-order machines).",
+    "Pipelining improves throughput but not the latency of a single instruction; pipeline registers add a little delay."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "lw  $t0, 0($s0)\nadd $t1, $t0, $t2     # needs $t0 right away: load-use hazard\n\ncycle:  1   2   3   4    5    6    7\nlw      IF  ID  EX  MEM  WB\nadd         IF  ID  **   EX   MEM  WB    (one stall, then forward MEM/WB -> EX)",
+    "title": "A load-use hazard costs one stall"
+   },
+   "table": {
+    "head": [
+     "Hazard",
+     "Cause",
+     "Typical fix"
+    ],
+    "rows": [
+     [
+      "Structural",
+      "Resource conflict",
+      "Duplicate hardware (separate I- and D-memory)"
+     ],
+     [
+      "Data (RAW)",
+      "Result not ready",
+      "Forwarding; stall for load-use"
+     ],
+     [
+      "Control",
+      "Branch outcome unknown",
+      "Prediction, early branch resolution, flushing"
+     ]
+    ]
+   },
+   "trap": "Forwarding removes most RAW stalls, but a **load followed immediately by a use** of the loaded value still needs **one stall cycle**.",
+   "remember": "n instructions, k stages: k + n − 1 cycles.",
+   "mistakes": [
+    "Thinking pipelining speeds up each individual instruction.",
+    "Forgetting the fill cycles (k − 1) at the start."
+   ],
+   "summary": [
+    "Five-stage pipeline and timing.",
+    "Structural, data and control hazards.",
+    "Forwarding, stalls, branch prediction."
+   ]
+  },
+  "CA06": {
+   "oneLine": "A **cache** is a small, fast memory holding copies of recently used data, exploiting **locality**. Its design covers **mapping** (direct, set-associative, fully associative), **replacement**, **write policy** and **block size**; performance is measured by hit rate and **AMAT**.",
+   "points": [
+    "**Memory hierarchy**: registers → L1 → L2 → L3 → DRAM → SSD/disk: each level larger, slower, cheaper per byte.",
+    "**Temporal locality** (reuse soon) and **spatial locality** (nearby addresses).",
+    "Address = **tag | index | offset**. Offset bits = log₂(block size); index bits = log₂(number of sets).",
+    "**Direct-mapped**: one place per block (fast, conflict misses). **n-way set-associative**: n places in a set. **Fully associative**: anywhere (no conflict misses, costly search).",
+    "Replacement: LRU, FIFO, random. Write: **write-through** (update memory every write; often with a write buffer) vs **write-back** (dirty bit; write on eviction). Write-allocate vs no-write-allocate.",
+    "**AMAT = hit time + miss rate × miss penalty**.",
+    "The 3 Cs of misses: **compulsory** (first access), **capacity** (cache too small), **conflict** (mapping collisions)."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "32-bit addresses, 64 KB direct-mapped cache, 64-byte blocks\n  blocks = 64 KB / 64 B = 1024  -> index = 10 bits\n  offset = log2(64) = 6 bits\n  tag    = 32 - 10 - 6 = 16 bits\n\nAMAT: hit 1 cycle, miss rate 5%, miss penalty 100 cycles -> 1 + 0.05 × 100 = 6 cycles",
+    "title": "Splitting an address and computing AMAT"
+   },
+   "table": {
+    "head": [
+     "Mapping",
+     "Where a block can go",
+     "Conflict misses",
+     "Hardware cost"
+    ],
+    "rows": [
+     [
+      "Direct-mapped",
+      "Exactly one line",
+      "Most",
+      "Lowest"
+     ],
+     [
+      "n-way set-associative",
+      "Any of n lines in one set",
+      "Fewer",
+      "Medium"
+     ],
+     [
+      "Fully associative",
+      "Any line",
+      "None",
+      "Highest (compare all tags)"
+     ]
+    ]
+   },
+   "trap": "Making a cache **fully associative** removes **conflict** misses but not **compulsory** or **capacity** misses.",
+   "remember": "AMAT = hit time + miss rate × miss penalty.",
+   "mistakes": [
+    "Using bytes instead of blocks to compute index bits.",
+    "Thinking write-back writes memory on every store."
+   ],
+   "summary": [
+    "Memory hierarchy and locality.",
+    "Mapping, address fields, replacement, write policies.",
+    "AMAT and the 3 Cs."
+   ]
+  },
+  "CA07": {
+   "oneLine": "**Virtual memory** gives each process its own large address space, mapped to physical memory by **page tables**. The **TLB** caches recent translations so most accesses avoid an extra memory lookup.",
+   "points": [
+    "Virtual address = **virtual page number (VPN)** + **page offset**; the page table maps VPN → **physical page number (PPN)**; the offset is unchanged.",
+    "**Page fault**: the page is not in memory; the OS loads it from disk (millions of cycles), so pages are large (4 KB+), fully associative placement, write-back, LRU-like replacement.",
+    "**TLB**: a small, often fully associative cache of page-table entries. TLB miss → walk the page table (hardware or software).",
+    "Page-table size (single level) = (virtual address space / page size) × entry size; hence **multi-level** page tables.",
+    "Cache + TLB: **physically indexed, physically tagged** (translate first), **virtually indexed, physically tagged** (VIPT: overlap TLB and cache access).",
+    "Protection bits (read/write/execute, user/kernel) in page-table entries; valid bit; dirty and reference bits.",
+    "Benefits: isolation between processes, running programs larger than RAM, sharing pages."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "32-bit virtual addresses, 4 KB pages, 4-byte page-table entries\n  offset bits = 12, VPN bits = 20 -> 2^20 entries × 4 B = 4 MB page table per process\n\nVirtual address 0x00403ABC: VPN = 0x00403, offset = 0xABC\nPage table: VPN 0x00403 -> PPN 0x1F2  ->  physical address 0x1F2ABC",
+    "title": "Translating a virtual address"
+   },
+   "table": {
+    "head": [
+     "Structure",
+     "Caches",
+     "Miss cost"
+    ],
+    "rows": [
+     [
+      "L1 cache",
+      "Memory blocks",
+      "Tens of cycles (go to L2/L3)"
+     ],
+     [
+      "TLB",
+      "Page-table entries",
+      "Page-table walk"
+     ],
+     [
+      "Main memory (as a cache of disk)",
+      "Pages",
+      "Page fault: millions of cycles"
+     ]
+    ]
+   },
+   "trap": "Translation replaces only the **page number**; the **offset** bits pass through unchanged.",
+   "remember": "TLB = a cache for the page table.",
+   "mistakes": [
+    "Changing the offset during translation.",
+    "Thinking a TLB miss always means a page fault (usually the page is in memory)."
+   ],
+   "summary": [
+    "VPN, offset, page tables.",
+    "TLB, page faults, multi-level tables.",
+    "Cache–TLB interaction and protection."
+   ]
+  },
+  "CA08": {
+   "oneLine": "**Instruction-level parallelism (ILP)** runs several instructions at once from one thread. Techniques: deeper pipelines, **superscalar** issue (several per cycle), **out-of-order execution** with **register renaming**, **speculation**, and **VLIW**.",
+   "points": [
+    "**Superscalar**: hardware issues 2–8 instructions per cycle; ideal CPI < 1 (often quoted as IPC > 1).",
+    "**Dynamic scheduling** (Tomasulo's algorithm): instructions wait in **reservation stations** until operands are ready, then execute out of order.",
+    "**Register renaming** removes false dependences (**WAR**, **WAW**) by mapping architectural registers to many physical registers.",
+    "**Reorder buffer (ROB)**: results **commit in program order**, keeping precise exceptions and allowing **speculation** past branches.",
+    "**Branch prediction** keeps the pipeline full; mispredictions flush speculative work.",
+    "**VLIW / EPIC**: the **compiler** packs independent operations into one long instruction (static scheduling).",
+    "Limits: true data dependences, branch mispredictions, memory latency, power. **Loop unrolling** exposes more ILP to the compiler."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "1: div  r1, r2, r3     # slow\n2: add  r4, r1, r5     # RAW on r1: must wait for 1\n3: sub  r5, r6, r7     # WAR on r5 with 2  -> renamed r5 -> p9, can run early\n4: mul  r1, r8, r9     # WAW on r1 with 1  -> renamed r1 -> p10, can run early\nOut-of-order core runs 3 and 4 while 1 is still dividing; ROB commits 1, 2, 3, 4 in order.",
+    "title": "Renaming removes false dependences"
+   },
+   "table": {
+    "head": [
+     "Dependence",
+     "Name",
+     "Removable by renaming?"
+    ],
+    "rows": [
+     [
+      "Read after write",
+      "True (RAW)",
+      "No"
+     ],
+     [
+      "Write after read",
+      "Anti (WAR)",
+      "Yes"
+     ],
+     [
+      "Write after write",
+      "Output (WAW)",
+      "Yes"
+     ]
+    ]
+   },
+   "trap": "Only **RAW** dependences are true data dependences; WAR and WAW are **name** dependences that renaming eliminates.",
+   "remember": "Issue out of order, execute out of order, commit in order (ROB).",
+   "mistakes": [
+    "Thinking out-of-order processors commit results out of order.",
+    "Confusing superscalar (hardware schedules) with VLIW (compiler schedules)."
+   ],
+   "summary": [
+    "Superscalar issue and IPC.",
+    "Tomasulo, reservation stations, renaming, ROB.",
+    "Speculation, VLIW, limits of ILP."
+   ]
+  },
+  "CA09": {
+   "oneLine": "**Data-level** and **thread-level parallelism** use many processing units: **SIMD** vector instructions, **GPUs**, and **multicore** processors with shared memory kept consistent by **cache coherence** protocols.",
+   "points": [
+    "**Flynn's taxonomy**: SISD (classic uniprocessor), **SIMD** (one instruction on many data: vector units, GPUs), MISD (rare), **MIMD** (multicore, clusters).",
+    "**SIMD extensions**: SSE/AVX (x86), NEON (ARM): one instruction adds 4, 8 or 16 numbers.",
+    "**GPUs**: thousands of simple cores, **SIMT** (warps of 32 threads run in lockstep), high throughput for data-parallel work; branch divergence hurts.",
+    "**Multicore** (shared memory): **UMA/SMP** (equal access time) vs **NUMA** (local memory faster).",
+    "**Cache coherence**: all cores must see a consistent value. **Snooping** (bus-based, broadcast) or **directory-based** protocols. **MSI / MESI**: Modified, Exclusive, Shared, Invalid.",
+    "**False sharing**: different variables on the same cache line cause needless coherence traffic.",
+    "**Hardware multithreading**: fine-grained, coarse-grained, **simultaneous multithreading (SMT, Hyper-Threading)**."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "Core 0 and core 1 both read X       -> both lines Shared\nCore 0 writes X                     -> core 0: Modified, core 1: Invalid (invalidation sent)\nCore 1 reads X                      -> core 0 supplies data / writes back; both Shared",
+    "title": "MESI in action"
+   },
+   "table": {
+    "head": [
+     "MESI state",
+     "Meaning"
+    ],
+    "rows": [
+     [
+      "Modified",
+      "Only this cache has it, changed (memory is stale)"
+     ],
+     [
+      "Exclusive",
+      "Only this cache has it, clean"
+     ],
+     [
+      "Shared",
+      "Several caches may have it, clean"
+     ],
+     [
+      "Invalid",
+      "The line is not valid"
+     ]
+    ]
+   },
+   "trap": "**False sharing**: two threads update **different** variables that sit in the **same cache line**, so the line bounces between cores even though no data is really shared.",
+   "remember": "SIMD = one instruction, many data. Coherence = every core sees one value per address.",
+   "mistakes": [
+    "Expecting GPUs to speed up branch-heavy, sequential code.",
+    "Confusing coherence (one address) with consistency (order across addresses)."
+   ],
+   "summary": [
+    "Flynn's taxonomy, SIMD, GPUs.",
+    "Multicore, UMA/NUMA.",
+    "Coherence protocols, false sharing, SMT."
+   ]
+  },
+  "CA10": {
+   "oneLine": "**Input/output** connects the CPU to devices through **buses** and interfaces. Data transfer can use **programmed I/O (polling)**, **interrupts** or **DMA**. **Storage** includes HDDs, SSDs and **RAID** arrays.",
+   "points": [
+    "**Polling**: the CPU repeatedly checks a device status register: simple, wastes CPU time.",
+    "**Interrupt-driven I/O**: the device signals the CPU when ready; the CPU runs an **interrupt service routine**. Good for slow devices.",
+    "**DMA (direct memory access)**: a DMA controller moves blocks between device and memory; the CPU is interrupted only when the transfer ends. Best for bulk data (disk, network).",
+    "**Memory-mapped I/O** (device registers have memory addresses) vs **isolated/port I/O** (special IN/OUT instructions).",
+    "Buses and links: system bus (address, data, control lines), **PCIe** (serial point-to-point lanes), USB, SATA, NVMe.",
+    "**HDD** access time = seek + rotational latency + transfer + controller. **SSD**: flash, no moving parts, fast random reads, limited write endurance (**wear levelling**).",
+    "**RAID**: 0 striping, 1 mirroring, 5 striping with distributed parity (N − 1 disks of capacity), 6 double parity, 10 mirror + stripe."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "HDD: 7200 RPM, average seek 4 ms, transfer 4 KB at 200 MB/s, controller 0.2 ms\n  rotational latency = 0.5 × 60/7200 s = 4.17 ms\n  transfer = 4 KB / 200 MB/s ≈ 0.02 ms\n  access time ≈ 4 + 4.17 + 0.02 + 0.2 ≈ 8.39 ms",
+    "title": "Disk access time"
+   },
+   "table": {
+    "head": [
+     "Method",
+     "CPU involvement",
+     "Best for"
+    ],
+    "rows": [
+     [
+      "Polling",
+      "High: keeps checking",
+      "Very fast or simple devices"
+     ],
+     [
+      "Interrupts",
+      "Per event",
+      "Keyboards, slow devices"
+     ],
+     [
+      "DMA",
+      "Only at start and end of a block",
+      "Disks, network cards, bulk transfers"
+     ]
+    ]
+   },
+   "trap": "With **RAID 5** on N disks, usable capacity is **N − 1** disks; it survives **one** disk failure.",
+   "remember": "Polling asks; interrupts tell; DMA does the copying.",
+   "mistakes": [
+    "Thinking DMA needs the CPU to copy each byte.",
+    "Using RAID 0 as a backup (one failure loses everything)."
+   ],
+   "summary": [
+    "Polling, interrupts, DMA.",
+    "Memory-mapped vs port I/O; buses.",
+    "HDDs, SSDs and RAID."
+   ]
+  }
+ },
+ "questions": [
+  {
+   "id": "CA01-01",
+   "topic": "CA01",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which formula gives CPU execution time?",
+   "o": [
+    "MIPS × clock rate",
+    "Instruction count × CPI × clock cycle time",
+    "Instruction count / CPI",
+    "Clock rate × CPI"
+   ],
+   "a": "B",
+   "why": "Equivalently IC × CPI / clock rate."
+  },
+  {
+   "id": "CA01-02",
+   "topic": "CA01",
+   "d": 1,
+   "skill": "understand",
+   "q": "Why did processor makers move to multicore designs?",
+   "o": [
+    "Compilers required it",
+    "Memory became faster",
+    "Single cores became too cheap",
+    "Power and heat limited further clock-rate increases"
+   ],
+   "a": "D",
+   "why": "The power wall."
+  },
+  {
+   "id": "CA01-03",
+   "topic": "CA01",
+   "d": 2,
+   "skill": "apply",
+   "q": "A program has 10⁹ instructions, CPI 2, on a 2 GHz clock. What is its CPU time?",
+   "o": [
+    "4 s",
+    "0.5 s",
+    "2 s",
+    "1 s"
+   ],
+   "a": "D",
+   "why": "10⁹ × 2 / (2 × 10⁹) = 1 s."
+  },
+  {
+   "id": "CA01-04",
+   "topic": "CA01",
+   "d": 2,
+   "skill": "apply",
+   "q": "Instruction mix: 50% ALU (CPI 1), 30% load/store (CPI 2), 20% branch (CPI 3). What is the average CPI?",
+   "o": [
+    "1.5",
+    "2.5",
+    "2.0",
+    "1.7"
+   ],
+   "a": "D",
+   "why": "0.5 + 0.6 + 0.6 = 1.7."
+  },
+  {
+   "id": "CA01-05",
+   "topic": "CA01",
+   "d": 2,
+   "skill": "apply",
+   "q": "Machine A runs a program in 10 s, machine B in 15 s. How much faster is A?",
+   "o": [
+    "5 times",
+    "0.67 times",
+    "2 times",
+    "1.5 times"
+   ],
+   "a": "D",
+   "why": "15 / 10 = 1.5."
+  },
+  {
+   "id": "CA01-06",
+   "topic": "CA01",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Lowering supply voltage by 20% (same frequency) changes dynamic power to roughly what fraction?",
+   "o": [
+    "40%",
+    "96%",
+    "80%",
+    "64%"
+   ],
+   "a": "D",
+   "why": "Power ∝ V², and 0.8² = 0.64."
+  },
+  {
+   "id": "CA01-07",
+   "topic": "CA01",
+   "d": 3,
+   "skill": "apply",
+   "q": "80% of a program can be parallelised perfectly on 4 cores. What is the speedup?",
+   "o": [
+    "5",
+    "2.5",
+    "4",
+    "3.2"
+   ],
+   "a": "B",
+   "why": "1 / (0.2 + 0.8 / 4) = 1 / 0.4 = 2.5."
+  },
+  {
+   "id": "CA01-08",
+   "topic": "CA01",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Why can MIPS be a misleading way to compare a RISC and a CISC processor?",
+   "o": [
+    "MIPS is always the same",
+    "They execute different numbers of instructions for the same program, so more MIPS need not mean less time",
+    "MIPS ignores the clock",
+    "MIPS measures memory"
+   ],
+   "a": "B",
+   "why": "Instruction counts differ between ISAs."
+  },
+  {
+   "id": "CA02-01",
+   "topic": "CA02",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which addressing mode puts the operand value itself in the instruction?",
+   "o": [
+    "Register indirect",
+    "Indirect",
+    "Direct",
+    "Immediate"
+   ],
+   "a": "D",
+   "why": "e.g. addi $t0, $t0, 5."
+  },
+  {
+   "id": "CA02-02",
+   "topic": "CA02",
+   "d": 1,
+   "skill": "understand",
+   "q": "A key feature of RISC architectures is:",
+   "o": [
+    "Variable-length instructions",
+    "Only load and store instructions access memory",
+    "Few registers",
+    "Very complex instructions"
+   ],
+   "a": "B",
+   "why": "The load–store architecture."
+  },
+  {
+   "id": "CA02-03",
+   "topic": "CA02",
+   "d": 2,
+   "skill": "apply",
+   "q": "`lw $t0, 16($s1)` with $s1 = 1000 reads memory at which address?",
+   "o": [
+    "1016",
+    "16000",
+    "1000",
+    "16"
+   ],
+   "a": "A",
+   "why": "Base + displacement."
+  },
+  {
+   "id": "CA02-04",
+   "topic": "CA02",
+   "d": 2,
+   "skill": "apply",
+   "q": "In big-endian order, 0xA1B2C3D4 stored at address 200 puts which byte at address 200?",
+   "o": [
+    "D4",
+    "C3",
+    "A1",
+    "B2"
+   ],
+   "a": "C",
+   "why": "Most significant byte first."
+  },
+  {
+   "id": "CA02-05",
+   "topic": "CA02",
+   "d": 2,
+   "skill": "understand",
+   "q": "MIPS branches such as beq usually use which addressing mode for the target?",
+   "o": [
+    "Immediate",
+    "Stack",
+    "Indirect",
+    "PC-relative"
+   ],
+   "a": "D",
+   "why": "Target = PC + 4 + offset × 4."
+  },
+  {
+   "id": "CA02-06",
+   "topic": "CA02",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why do RISC ISAs make pipelining easier?",
+   "o": [
+    "They have no branches",
+    "They use memory operands everywhere",
+    "They have no registers",
+    "Fixed-length, simple instructions take similar steps and are easy to decode"
+   ],
+   "a": "D",
+   "why": "Uniform instructions flow smoothly through stages."
+  },
+  {
+   "id": "CA02-07",
+   "topic": "CA02",
+   "d": 3,
+   "skill": "apply",
+   "q": "A MIPS R-type instruction has which fields?",
+   "o": [
+    "op, rs, rt, immediate",
+    "op, rd, label",
+    "op, address",
+    "op, rs, rt, rd, shamt, funct"
+   ],
+   "a": "D",
+   "why": "6 + 5 + 5 + 5 + 5 + 6 = 32 bits."
+  },
+  {
+   "id": "CA02-08",
+   "topic": "CA02",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "An instruction contains an address, and the word at that address holds the address of the operand. Which mode is this?",
+   "o": [
+    "Direct",
+    "Immediate",
+    "Register",
+    "Memory indirect"
+   ],
+   "a": "D",
+   "why": "Two memory accesses: one for the pointer, one for the data."
+  },
+  {
+   "id": "CA03-01",
+   "topic": "CA03",
+   "d": 1,
+   "skill": "understand",
+   "q": "What is the range of an 8-bit two's complement integer?",
+   "o": [
+    "−256 to 255",
+    "−127 to 127",
+    "−128 to 127",
+    "0 to 255"
+   ],
+   "a": "C",
+   "why": "−2⁷ to 2⁷ − 1."
+  },
+  {
+   "id": "CA03-02",
+   "topic": "CA03",
+   "d": 1,
+   "skill": "understand",
+   "q": "What is the exponent bias in IEEE 754 single precision?",
+   "o": [
+    "128",
+    "255",
+    "1023",
+    "127"
+   ],
+   "a": "D",
+   "why": "Stored exponent = true exponent + 127."
+  },
+  {
+   "id": "CA03-03",
+   "topic": "CA03",
+   "d": 2,
+   "skill": "apply",
+   "q": "What is the 8-bit two's complement representation of −12?",
+   "o": [
+    "10001100",
+    "00001100",
+    "11110011",
+    "11110100"
+   ],
+   "a": "D",
+   "why": "12 = 00001100 → invert 11110011 → add 1 → 11110100."
+  },
+  {
+   "id": "CA03-04",
+   "topic": "CA03",
+   "d": 2,
+   "skill": "apply",
+   "q": "8-bit signed addition 01110000 (112) + 00100000 (32) gives 10010000. What happened?",
+   "o": [
+    "Correct result 144",
+    "Underflow to zero",
+    "Overflow: two positives gave a negative result",
+    "Carry only, no error"
+   ],
+   "a": "C",
+   "why": "144 exceeds 127."
+  },
+  {
+   "id": "CA03-05",
+   "topic": "CA03",
+   "d": 2,
+   "skill": "apply",
+   "q": "In IEEE 754 single precision, which number has sign 0, exponent 10000000 and fraction all zeros?",
+   "o": [
+    "1.0",
+    "4.0",
+    "0.5",
+    "2.0"
+   ],
+   "a": "D",
+   "why": "Exponent 128 − 127 = 1: 1.0 × 2¹ = 2."
+  },
+  {
+   "id": "CA03-06",
+   "topic": "CA03",
+   "d": 2,
+   "skill": "understand",
+   "q": "An IEEE 754 value with exponent bits all 1s and a non-zero fraction is:",
+   "o": [
+    "Zero",
+    "NaN (not a number)",
+    "Infinity",
+    "A denormal"
+   ],
+   "a": "B",
+   "why": "Fraction 0 would mean infinity."
+  },
+  {
+   "id": "CA03-07",
+   "topic": "CA03",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Why can (a + b) + c differ from a + (b + c) in floating point?",
+   "o": [
+    "Addition is broken in hardware",
+    "Integers overflow",
+    "Floating point has no zero",
+    "Each operation rounds to a limited number of bits, so the order changes the rounding"
+   ],
+   "a": "D",
+   "why": "e.g. a huge number plus a tiny one loses the tiny part."
+  },
+  {
+   "id": "CA03-08",
+   "topic": "CA03",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A program checks `if (total == 0.3)` after adding 0.1 and 0.2 as doubles. What is the better test?",
+   "o": [
+    "Check whether |total − 0.3| is smaller than a small tolerance",
+    "Use float instead",
+    "Use == twice",
+    "Convert to int first"
+   ],
+   "a": "A",
+   "why": "0.1 and 0.2 are not exact in binary."
+  },
+  {
+   "id": "CA04-01",
+   "topic": "CA04",
+   "d": 1,
+   "skill": "understand",
+   "q": "In a single-cycle datapath, the clock period is set by:",
+   "o": [
+    "The register file only",
+    "The fastest instruction",
+    "The average instruction",
+    "The slowest instruction"
+   ],
+   "a": "D",
+   "why": "Every instruction must finish in one cycle."
+  },
+  {
+   "id": "CA04-02",
+   "topic": "CA04",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which unit selects between two inputs using a control signal?",
+   "o": [
+    "ALU",
+    "Sign extender",
+    "Multiplexer",
+    "Register file"
+   ],
+   "a": "C",
+   "why": "Muxes route data in the datapath."
+  },
+  {
+   "id": "CA04-03",
+   "topic": "CA04",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which instruction type uses all five steps (IF, ID, EX, MEM, WB)?",
+   "o": [
+    "R-type add",
+    "Jump",
+    "Load word",
+    "Branch"
+   ],
+   "a": "C",
+   "why": "Load reads memory and writes a register."
+  },
+  {
+   "id": "CA04-04",
+   "topic": "CA04",
+   "d": 2,
+   "skill": "apply",
+   "q": "With step times 200 ps (fetch), 100 (decode), 200 (ALU), 200 (memory), 100 (write), what is the multi-cycle clock period?",
+   "o": [
+    "1000 ps",
+    "800 ps",
+    "100 ps",
+    "200 ps"
+   ],
+   "a": "D",
+   "why": "The slowest step sets the clock."
+  },
+  {
+   "id": "CA04-05",
+   "topic": "CA04",
+   "d": 2,
+   "skill": "analyze",
+   "q": "What is a benefit of microprogrammed control?",
+   "o": [
+    "Easier to change and to support complex instructions",
+    "Always faster than hardwired",
+    "No control store needed",
+    "No clock needed"
+   ],
+   "a": "A",
+   "why": "Control is written as microcode."
+  },
+  {
+   "id": "CA04-06",
+   "topic": "CA04",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which control signal lets the ALU take its second operand from the sign-extended immediate?",
+   "o": [
+    "Branch",
+    "MemtoReg",
+    "RegDst",
+    "ALUSrc"
+   ],
+   "a": "D",
+   "why": "ALUSrc chooses register or immediate."
+  },
+  {
+   "id": "CA04-07",
+   "topic": "CA04",
+   "d": 3,
+   "skill": "apply",
+   "q": "A workload is 25% loads (5 cycles), 10% stores (4), 50% R-type (4), 15% branches (3) on a multi-cycle machine. What is the average CPI?",
+   "o": [
+    "5",
+    "3.5",
+    "4.5",
+    "4.1"
+   ],
+   "a": "D",
+   "why": "1.25 + 0.4 + 2.0 + 0.45 = 4.1."
+  },
+  {
+   "id": "CA04-08",
+   "topic": "CA04",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Why is a multi-cycle design often faster on average than single-cycle?",
+   "o": [
+    "It removes the ALU",
+    "Simple instructions finish in fewer short cycles instead of waiting for the slowest instruction's time",
+    "It runs each instruction in one cycle",
+    "It needs fewer registers"
+   ],
+   "a": "B",
+   "why": "Time is matched to each instruction's needs."
+  },
+  {
+   "id": "CA05-01",
+   "topic": "CA05",
+   "d": 1,
+   "skill": "understand",
+   "q": "What does pipelining improve?",
+   "o": [
+    "Memory size",
+    "Throughput (instructions completed per unit time)",
+    "Clock voltage",
+    "Latency of each instruction"
+   ],
+   "a": "B",
+   "why": "Each instruction still takes all stages."
+  },
+  {
+   "id": "CA05-02",
+   "topic": "CA05",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which hazard occurs when an instruction needs a result that an earlier instruction has not produced yet?",
+   "o": [
+    "Power hazard",
+    "Control hazard",
+    "Structural hazard",
+    "Data hazard"
+   ],
+   "a": "D",
+   "why": "A read-after-write dependence."
+  },
+  {
+   "id": "CA05-03",
+   "topic": "CA05",
+   "d": 2,
+   "skill": "apply",
+   "q": "How many cycles do 100 instructions take on an ideal 5-stage pipeline?",
+   "o": [
+    "104",
+    "500",
+    "100",
+    "105"
+   ],
+   "a": "A",
+   "why": "5 + 100 − 1 = 104."
+  },
+  {
+   "id": "CA05-04",
+   "topic": "CA05",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which technique passes an ALU result directly to a following instruction without waiting for write-back?",
+   "o": [
+    "Branch prediction",
+    "Forwarding (bypassing)",
+    "Stalling",
+    "Flushing"
+   ],
+   "a": "B",
+   "why": "Results are taken from pipeline registers."
+  },
+  {
+   "id": "CA05-05",
+   "topic": "CA05",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Even with forwarding, `lw $t0, 0($s0)` followed immediately by `add $t1, $t0, $t2` needs:",
+   "o": [
+    "No stall",
+    "Five stalls",
+    "A flush of the pipeline",
+    "One stall cycle"
+   ],
+   "a": "D",
+   "why": "The loaded value is only available after MEM."
+  },
+  {
+   "id": "CA05-06",
+   "topic": "CA05",
+   "d": 2,
+   "skill": "understand",
+   "q": "A 2-bit saturating counter branch predictor changes its prediction only after:",
+   "o": [
+    "Every branch",
+    "Two wrong predictions in a row",
+    "One wrong prediction",
+    "A cache miss"
+   ],
+   "a": "B",
+   "why": "It tolerates one unusual outcome, good for loops."
+  },
+  {
+   "id": "CA05-07",
+   "topic": "CA05",
+   "d": 3,
+   "skill": "apply",
+   "q": "A non-pipelined machine takes 5 ns per instruction. A 5-stage pipeline has 1 ns stages plus 0.2 ns register overhead. What is the speedup for a long program?",
+   "o": [
+    "4.5",
+    "6",
+    "4.17",
+    "5"
+   ],
+   "a": "C",
+   "why": "5 / 1.2 ≈ 4.17."
+  },
+  {
+   "id": "CA05-08",
+   "topic": "CA05",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Why does a separate instruction memory and data memory (or split caches) help a pipeline?",
+   "o": [
+    "IF and MEM can access memory in the same cycle, removing a structural hazard",
+    "It doubles the clock",
+    "It removes branches",
+    "It reduces data hazards"
+   ],
+   "a": "A",
+   "why": "Two stages need memory at once."
+  },
+  {
+   "id": "CA06-01",
+   "topic": "CA06",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which type of locality says data near a recently used address will likely be used soon?",
+   "o": [
+    "Spatial locality",
+    "Coherence",
+    "Temporal locality",
+    "Sequential consistency"
+   ],
+   "a": "A",
+   "why": "Larger blocks exploit it."
+  },
+  {
+   "id": "CA06-02",
+   "topic": "CA06",
+   "d": 1,
+   "skill": "understand",
+   "q": "In which cache organisation can a block go in only one specific line?",
+   "o": [
+    "Direct-mapped",
+    "Fully associative",
+    "4-way set-associative",
+    "Victim cache"
+   ],
+   "a": "A",
+   "why": "The index fixes its place."
+  },
+  {
+   "id": "CA06-03",
+   "topic": "CA06",
+   "d": 2,
+   "skill": "apply",
+   "q": "A cache has 32-byte blocks. How many offset bits are in each address?",
+   "o": [
+    "6",
+    "32",
+    "5",
+    "4"
+   ],
+   "a": "C",
+   "why": "log₂ 32 = 5."
+  },
+  {
+   "id": "CA06-04",
+   "topic": "CA06",
+   "d": 2,
+   "skill": "apply",
+   "q": "Hit time 2 cycles, miss rate 10%, miss penalty 50 cycles. What is the AMAT?",
+   "o": [
+    "5 cycles",
+    "7 cycles",
+    "12 cycles",
+    "52 cycles"
+   ],
+   "a": "B",
+   "why": "2 + 0.1 × 50 = 7."
+  },
+  {
+   "id": "CA06-05",
+   "topic": "CA06",
+   "d": 2,
+   "skill": "analyze",
+   "q": "With a write-back cache, when is a modified block written to main memory?",
+   "o": [
+    "Never",
+    "On every store",
+    "When it is evicted (if its dirty bit is set)",
+    "Every clock cycle"
+   ],
+   "a": "C",
+   "why": "This saves memory traffic."
+  },
+  {
+   "id": "CA06-06",
+   "topic": "CA06",
+   "d": 2,
+   "skill": "apply",
+   "q": "A 32 KB, 4-way set-associative cache with 64-byte blocks has how many sets?",
+   "o": [
+    "64",
+    "128",
+    "256",
+    "512"
+   ],
+   "a": "B",
+   "why": "32 KB / 64 B = 512 blocks; 512 / 4 = 128 sets."
+  },
+  {
+   "id": "CA06-07",
+   "topic": "CA06",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Two arrays used in a loop map to the same cache line in a direct-mapped cache and keep evicting each other. What kind of misses are these, and what helps?",
+   "o": [
+    "Compulsory; larger blocks",
+    "Coherence; more cores",
+    "Capacity; bigger disk",
+    "Conflict; higher associativity"
+   ],
+   "a": "D",
+   "why": "Set-associativity lets both stay."
+  },
+  {
+   "id": "CA06-08",
+   "topic": "CA06",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A matrix stored row-major is summed column by column, giving many cache misses. What is the best software fix?",
+   "o": [
+    "Use a bigger L1 cache",
+    "Add more registers",
+    "Sum it twice",
+    "Loop over rows in the outer loop, so accesses are consecutive in memory"
+   ],
+   "a": "D",
+   "why": "That uses spatial locality."
+  },
+  {
+   "id": "CA07-01",
+   "topic": "CA07",
+   "d": 1,
+   "skill": "understand",
+   "q": "What does the TLB cache?",
+   "o": [
+    "Recent virtual-to-physical page translations",
+    "Disk blocks",
+    "Instructions",
+    "Branch outcomes"
+   ],
+   "a": "A",
+   "why": "It avoids an extra memory access per load or store."
+  },
+  {
+   "id": "CA07-02",
+   "topic": "CA07",
+   "d": 1,
+   "skill": "understand",
+   "q": "During address translation, which part of the address stays the same?",
+   "o": [
+    "The whole address",
+    "The tag",
+    "The virtual page number",
+    "The page offset"
+   ],
+   "a": "D",
+   "why": "Only the page number is mapped."
+  },
+  {
+   "id": "CA07-03",
+   "topic": "CA07",
+   "d": 2,
+   "skill": "apply",
+   "q": "With 8 KB pages, how many offset bits does an address have?",
+   "o": [
+    "13",
+    "12",
+    "10",
+    "16"
+   ],
+   "a": "A",
+   "why": "8 KB = 2¹³."
+  },
+  {
+   "id": "CA07-04",
+   "topic": "CA07",
+   "d": 2,
+   "skill": "apply",
+   "q": "A 32-bit address space with 4 KB pages has how many virtual pages?",
+   "o": [
+    "2³²",
+    "2²⁰",
+    "2¹⁶",
+    "2¹²"
+   ],
+   "a": "B",
+   "why": "2³² / 2¹² = 2²⁰."
+  },
+  {
+   "id": "CA07-05",
+   "topic": "CA07",
+   "d": 2,
+   "skill": "analyze",
+   "q": "A TLB miss occurs, but the page is in main memory. What happens?",
+   "o": [
+    "The page table is walked to find the entry, which is then loaded into the TLB",
+    "The OS loads the page from disk",
+    "The cache is flushed",
+    "The program crashes"
+   ],
+   "a": "A",
+   "why": "Only a missing page causes a page fault."
+  },
+  {
+   "id": "CA07-06",
+   "topic": "CA07",
+   "d": 2,
+   "skill": "understand",
+   "q": "Why are pages much larger than cache blocks?",
+   "o": [
+    "To make TLBs slower",
+    "Pages hold only code",
+    "Disk access is so slow that moving larger chunks per fault pays off",
+    "Caches need large pages"
+   ],
+   "a": "C",
+   "why": "The miss penalty is enormous, so transfers are big."
+  },
+  {
+   "id": "CA07-07",
+   "topic": "CA07",
+   "d": 3,
+   "skill": "apply",
+   "q": "A 48-bit virtual address space, 4 KB pages and 8-byte entries: how big would a single-level page table be?",
+   "o": [
+    "4 MB",
+    "512 GB",
+    "2 GB",
+    "256 KB"
+   ],
+   "a": "B",
+   "why": "2³⁶ entries × 8 B = 2³⁹ B = 512 GB, which is why multi-level tables are used."
+  },
+  {
+   "id": "CA07-08",
+   "topic": "CA07",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "How does virtual memory protect one process from another?",
+   "o": [
+    "By using bigger caches",
+    "Each process has its own page table, so it can only reach the physical pages mapped for it",
+    "By running processes one at a time",
+    "By encrypting memory"
+   ],
+   "a": "B",
+   "why": "Other processes' frames are simply not mapped."
+  },
+  {
+   "id": "CA08-01",
+   "topic": "CA08",
+   "d": 1,
+   "skill": "understand",
+   "q": "A processor that can issue several instructions per cycle using hardware scheduling is:",
+   "o": [
+    "Microprogrammed",
+    "Superscalar",
+    "Scalar only",
+    "Single-cycle"
+   ],
+   "a": "B",
+   "why": "It aims for IPC above 1."
+  },
+  {
+   "id": "CA08-02",
+   "topic": "CA08",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which hazard type is a true data dependence that renaming cannot remove?",
+   "o": [
+    "WAW",
+    "Structural",
+    "RAW",
+    "WAR"
+   ],
+   "a": "C",
+   "why": "The value really is needed."
+  },
+  {
+   "id": "CA08-03",
+   "topic": "CA08",
+   "d": 2,
+   "skill": "understand",
+   "q": "What is the role of the reorder buffer?",
+   "o": [
+    "To rename memory addresses",
+    "To store branch targets",
+    "To commit results in program order, allowing precise exceptions and speculation",
+    "To fetch instructions faster"
+   ],
+   "a": "C",
+   "why": "Out-of-order execution, in-order retirement."
+  },
+  {
+   "id": "CA08-04",
+   "topic": "CA08",
+   "d": 2,
+   "skill": "understand",
+   "q": "In a VLIW processor, who decides which operations run in parallel?",
+   "o": [
+    "The branch predictor",
+    "The operating system",
+    "The reorder buffer",
+    "The compiler"
+   ],
+   "a": "D",
+   "why": "Static scheduling packs operations into long instructions."
+  },
+  {
+   "id": "CA08-05",
+   "topic": "CA08",
+   "d": 2,
+   "skill": "apply",
+   "q": "Instructions: `add r1, r2, r3` then `sub r2, r4, r5`. What dependence exists between them?",
+   "o": [
+    "WAR on r2",
+    "WAW on r1",
+    "RAW on r1",
+    "None"
+   ],
+   "a": "A",
+   "why": "sub writes r2 after add reads it."
+  },
+  {
+   "id": "CA08-06",
+   "topic": "CA08",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why does loop unrolling help ILP?",
+   "o": [
+    "It removes all dependences",
+    "It disables caches",
+    "It reduces code size",
+    "It exposes more independent instructions and fewer branches per useful operation"
+   ],
+   "a": "D",
+   "why": "The scheduler has more work to overlap."
+  },
+  {
+   "id": "CA08-07",
+   "topic": "CA08",
+   "d": 3,
+   "skill": "apply",
+   "q": "A 4-wide superscalar core averages 1.6 instructions per cycle at 3 GHz. How many instructions per second is that?",
+   "o": [
+    "1.2 × 10⁹",
+    "3 × 10⁹",
+    "12 × 10⁹",
+    "4.8 × 10⁹"
+   ],
+   "a": "D",
+   "why": "1.6 × 3 × 10⁹ = 4.8 × 10⁹."
+  },
+  {
+   "id": "CA08-08",
+   "topic": "CA08",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Why did designers stop pushing ILP harder and turn to multicore?",
+   "o": [
+    "Diminishing returns from dependences and mispredictions, plus rising power and complexity",
+    "ILP was fully exploited at 2 IPC",
+    "Caches became unnecessary",
+    "Compilers stopped working"
+   ],
+   "a": "A",
+   "why": "Thread-level parallelism scales better."
+  },
+  {
+   "id": "CA09-01",
+   "topic": "CA09",
+   "d": 1,
+   "skill": "understand",
+   "q": "In Flynn's taxonomy, a GPU or vector unit applying one instruction to many data items is:",
+   "o": [
+    "SISD",
+    "MIMD",
+    "SIMD",
+    "MISD"
+   ],
+   "a": "C",
+   "why": "Single instruction, multiple data."
+  },
+  {
+   "id": "CA09-02",
+   "topic": "CA09",
+   "d": 1,
+   "skill": "understand",
+   "q": "In MESI, a cache line that only this cache holds and has changed is in which state?",
+   "o": [
+    "Exclusive",
+    "Modified",
+    "Shared",
+    "Invalid"
+   ],
+   "a": "B",
+   "why": "Memory's copy is stale."
+  },
+  {
+   "id": "CA09-03",
+   "topic": "CA09",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which coherence approach broadcasts requests on a shared bus that all caches watch?",
+   "o": [
+    "Write-back",
+    "NUMA",
+    "Directory-based",
+    "Snooping"
+   ],
+   "a": "D",
+   "why": "Each cache snoops bus transactions."
+  },
+  {
+   "id": "CA09-04",
+   "topic": "CA09",
+   "d": 2,
+   "skill": "understand",
+   "q": "In a NUMA system:",
+   "o": [
+    "Only GPUs are used",
+    "Access to a core's local memory is faster than to remote memory",
+    "There is no shared memory",
+    "All memory has the same latency"
+   ],
+   "a": "B",
+   "why": "Non-uniform memory access."
+  },
+  {
+   "id": "CA09-05",
+   "topic": "CA09",
+   "d": 2,
+   "skill": "apply",
+   "q": "An AVX instruction works on 256-bit registers. How many 32-bit floats does one instruction add?",
+   "o": [
+    "8",
+    "16",
+    "4",
+    "32"
+   ],
+   "a": "A",
+   "why": "256 / 32 = 8."
+  },
+  {
+   "id": "CA09-06",
+   "topic": "CA09",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Two threads increment separate counters that sit next to each other in memory, and performance is poor. What is the likely cause?",
+   "o": [
+    "Page faults",
+    "Too few registers",
+    "False sharing of one cache line",
+    "Branch misprediction"
+   ],
+   "a": "C",
+   "why": "Pad counters onto separate lines."
+  },
+  {
+   "id": "CA09-07",
+   "topic": "CA09",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Why do GPUs slow down when threads in a warp take different branches?",
+   "o": [
+    "Divergent paths run one after another while other threads in the warp wait",
+    "Memory doubles",
+    "GPUs have no branches",
+    "The compiler refuses"
+   ],
+   "a": "A",
+   "why": "SIMT executes in lockstep."
+  },
+  {
+   "id": "CA09-08",
+   "topic": "CA09",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Simultaneous multithreading (SMT) improves performance mainly by:",
+   "o": [
+    "Adding more caches",
+    "Doubling memory",
+    "Raising clock speed",
+    "Filling idle execution units with instructions from another thread"
+   ],
+   "a": "D",
+   "why": "One core issues from several threads each cycle."
+  },
+  {
+   "id": "CA10-01",
+   "topic": "CA10",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which I/O method lets a controller move a block of data to memory without the CPU copying each word?",
+   "o": [
+    "Port I/O",
+    "Programmed I/O",
+    "DMA",
+    "Polling"
+   ],
+   "a": "C",
+   "why": "The CPU is interrupted when the block is done."
+  },
+  {
+   "id": "CA10-02",
+   "topic": "CA10",
+   "d": 1,
+   "skill": "understand",
+   "q": "In memory-mapped I/O, device registers are accessed:",
+   "o": [
+    "With special IN/OUT instructions only",
+    "Using normal load and store instructions at reserved addresses",
+    "Through the cache only",
+    "By the compiler"
+   ],
+   "a": "B",
+   "why": "They appear in the address space."
+  },
+  {
+   "id": "CA10-03",
+   "topic": "CA10",
+   "d": 2,
+   "skill": "apply",
+   "q": "Six 2 TB disks form a RAID 5 array. What is the usable capacity?",
+   "o": [
+    "8 TB",
+    "12 TB",
+    "6 TB",
+    "10 TB"
+   ],
+   "a": "D",
+   "why": "(6 − 1) × 2 TB."
+  },
+  {
+   "id": "CA10-04",
+   "topic": "CA10",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which RAID level gives speed but no redundancy?",
+   "o": [
+    "RAID 0",
+    "RAID 6",
+    "RAID 1",
+    "RAID 5"
+   ],
+   "a": "A",
+   "why": "Striping only."
+  },
+  {
+   "id": "CA10-05",
+   "topic": "CA10",
+   "d": 2,
+   "skill": "analyze",
+   "q": "A keyboard sends a key press a few times per second. Which I/O method wastes the least CPU time?",
+   "o": [
+    "Busy-waiting",
+    "Constant polling",
+    "DMA for every key",
+    "Interrupt-driven I/O"
+   ],
+   "a": "D",
+   "why": "The CPU only responds when a key is pressed."
+  },
+  {
+   "id": "CA10-06",
+   "topic": "CA10",
+   "d": 2,
+   "skill": "understand",
+   "q": "Why do SSDs use wear levelling?",
+   "o": [
+    "Flash cells endure a limited number of writes, so writes are spread evenly",
+    "To reduce seek time",
+    "To cache metadata",
+    "To spin faster"
+   ],
+   "a": "A",
+   "why": "It extends the drive's life."
+  },
+  {
+   "id": "CA10-07",
+   "topic": "CA10",
+   "d": 3,
+   "skill": "apply",
+   "q": "A 10,000 RPM disk has what average rotational latency?",
+   "o": [
+    "10 ms",
+    "6 ms",
+    "1 ms",
+    "3 ms"
+   ],
+   "a": "D",
+   "why": "One turn = 6 ms; half = 3 ms."
+  },
+  {
+   "id": "CA10-08",
+   "topic": "CA10",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A server must survive any two simultaneous disk failures in one array. Which RAID level fits?",
+   "o": [
+    "RAID 1 with two disks",
+    "RAID 0",
+    "RAID 5",
+    "RAID 6"
+   ],
+   "a": "D",
+   "why": "Double parity tolerates two failures."
+  }
+ ]
+}

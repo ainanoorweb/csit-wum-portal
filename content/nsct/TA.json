@@ -373,7 +373,7 @@
    ],
    "code": {
     "lang": "text",
-    "source": "TM for { a^n b^n }: tape a a b b _\n1. In q0, read a: write X, move right, go to q1 (find a b)\n2. In q1, skip a and Y to the right; read b: write Y, move left, go to q2\n3. In q2, move left to the X, then right; back to q0\n4. In q0, read Y: check only Y's remain until blank -> accept\nTape:  aabb_ -> XabB.. -> XaYb_ -> XXYb_ -> XXYY_ -> accept",
+    "source": "TM for { a^n b^n }: tape a a b b _\n1. In q0, read a: write X, move right, go to q1 (find a b)\n2. In q1, skip a and Y to the right; read b: write Y, move left, go to q2\n3. In q2, move left to the X, then right; back to q0\n4. In q0, read Y: check only Y's remain until blank -> accept\nTape:  aabb_ -> Xabb_ -> XaYb_ -> XXYb_ -> XXYY_ -> accept",
     "title": "Crossing off matching symbols"
    },
    "table": {
