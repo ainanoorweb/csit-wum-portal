@@ -824,7 +824,7 @@
    "q": "Which order grows fastest as n becomes large?",
    "o": [
     "O(n log n)",
-    "O(n¹⁰⁰) for small n only",
+    "O(n³)",
     "O(n²)",
     "O(2ⁿ)"
    ],
@@ -1076,7 +1076,7 @@
    "topic": "DS03",
    "d": 2,
    "skill": "apply",
-   "q": "How many times is `hanoi` called in total for 3 disks if T(n) = 2T(n−1) + 1 and T(0) counts as one call that does nothing... Simpler: how many disk moves does Tower of Hanoi need for 3 disks?",
+   "q": "How many disk moves does the Tower of Hanoi need for 3 disks, given moves(n) = 2·moves(n−1) + 1 and moves(1) = 1?",
    "o": [
     "3",
     "9",
