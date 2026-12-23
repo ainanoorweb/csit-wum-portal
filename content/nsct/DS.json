@@ -1,0 +1,2200 @@
+{
+ "course": "DS",
+ "notes": {
+  "DS01": {
+   "oneLine": "An **abstract data type (ADT)** defines *what* operations a structure offers, not *how*. **Big-O** describes how running time or memory grows with input size n, in the worst case, ignoring constants.",
+   "points": [
+    "ADT examples: Stack (push, pop), Queue (enqueue, dequeue), List, Map. A data structure is one **implementation** of an ADT.",
+    "Count the **dominant operation** as n grows; drop constants and lower-order terms: 3n² + 5n + 7 → **O(n²)**.",
+    "Common orders: O(1) < O(log n) < O(n) < O(n log n) < O(n²) < O(2ⁿ) < O(n!).",
+    "A loop from 1 to n is O(n); two nested loops over n are O(n²); halving n each step is O(log n).",
+    "**Big-O** is an upper bound, **Ω** a lower bound, **Θ** a tight bound.",
+    "**Best, average, worst** case: e.g. linear search is O(1) best and O(n) worst."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "def count_pairs(a):            # O(n^2): nested loops\n    c = 0\n    for i in range(len(a)):\n        for j in range(i + 1, len(a)):\n            c += 1\n    return c\n\ndef halvings(n):               # O(log n): n halves each step\n    steps = 0\n    while n > 1:\n        n //= 2; steps += 1\n    return steps\n\nprint(count_pairs([1, 2, 3, 4]), halvings(1024))",
+    "output": "6 10",
+    "title": "Counting steps"
+   },
+   "table": {
+    "head": [
+     "Order",
+     "Name",
+     "Example"
+    ],
+    "rows": [
+     [
+      "O(1)",
+      "Constant",
+      "Array index"
+     ],
+     [
+      "O(log n)",
+      "Logarithmic",
+      "Binary search"
+     ],
+     [
+      "O(n)",
+      "Linear",
+      "Linear search"
+     ],
+     [
+      "O(n log n)",
+      "Linearithmic",
+      "Merge sort"
+     ],
+     [
+      "O(n²)",
+      "Quadratic",
+      "Bubble sort"
+     ],
+     [
+      "O(2ⁿ)",
+      "Exponential",
+      "All subsets"
+     ]
+    ]
+   },
+   "trap": "Two **separate** (not nested) loops of n each are O(n) + O(n) = **O(n)**, not O(n²).",
+   "remember": "Keep the biggest term, drop the constants.",
+   "mistakes": [
+    "Treating an ADT and its implementation as the same thing.",
+    "Saying O(2n) is different from O(n)."
+   ],
+   "summary": [
+    "ADT = interface; data structure = implementation.",
+    "Big-O growth classes.",
+    "Best, average and worst case."
+   ]
+  },
+  "DS02": {
+   "oneLine": "A **stack** is a **LIFO** (last in, first out) structure: you add (**push**) and remove (**pop**) only at the **top**. It can be built on an array or a linked list, with O(1) push and pop.",
+   "points": [
+    "Operations: push, pop, peek/top, isEmpty, (isFull for a fixed array).",
+    "**Array** version: an index `top` (−1 when empty); push = `a[++top] = x`; pop = `a[top--]`. Pushing onto a full array is **overflow**.",
+    "**Linked list** version: push and pop at the **head**; no fixed size limit.",
+    "Popping an empty stack is **underflow**.",
+    "Uses: function calls (call stack), undo, backtracking, bracket matching, expression evaluation (postfix), DFS.",
+    "**Postfix** (Reverse Polish) evaluation: push operands; on an operator, pop two, apply, push the result."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "def eval_postfix(expr):\n    st = []\n    for t in expr.split():\n        if t.isdigit():\n            st.append(int(t))\n        else:\n            b, a = st.pop(), st.pop()      # second operand comes off first\n            st.append({'+': a + b, '-': a - b, '*': a * b}[t])\n    return st.pop()\n\nprint(eval_postfix(\"5 3 2 * +\"), eval_postfix(\"8 2 -\"))",
+    "output": "11 6",
+    "title": "Evaluating postfix with a stack"
+   },
+   "table": {
+    "head": [
+     "Operation",
+     "Array stack",
+     "Linked-list stack"
+    ],
+    "rows": [
+     [
+      "push",
+      "O(1) (overflow if full)",
+      "O(1) (insert at head)"
+     ],
+     [
+      "pop",
+      "O(1)",
+      "O(1) (delete head)"
+     ],
+     [
+      "peek",
+      "O(1)",
+      "O(1)"
+     ],
+     [
+      "Size limit",
+      "Fixed",
+      "Only memory"
+     ]
+    ]
+   },
+   "trap": "In postfix evaluation the **first** value popped is the **right** operand: for `8 2 -`, pop 2 then 8, compute 8 − 2.",
+   "remember": "LIFO: the plate put on last comes off first.",
+   "mistakes": [
+    "Pushing at the tail of a singly linked list (pop would then be O(n)).",
+    "Forgetting to check for an empty stack before popping."
+   ],
+   "summary": [
+    "LIFO with push/pop at the top.",
+    "Array vs linked-list implementations.",
+    "Uses: calls, undo, brackets, postfix."
+   ]
+  },
+  "DS03": {
+   "oneLine": "**Recursion** solves a problem by calling the same function on a **smaller** version until a **base case**. **Divide and conquer** splits a problem into parts, solves them recursively and combines the results.",
+   "points": [
+    "Every recursive function needs a **base case** (stops) and a **recursive case** that moves toward it.",
+    "Each call gets its own stack frame; too deep → **stack overflow**.",
+    "Analyse with a **recurrence**: factorial T(n) = T(n−1) + O(1) → **O(n)**; binary search T(n) = T(n/2) + O(1) → **O(log n)**; merge sort T(n) = 2T(n/2) + O(n) → **O(n log n)**.",
+    "Naive Fibonacci T(n) = T(n−1) + T(n−2) + O(1) is **exponential**, because it recomputes the same values. **Memoisation** makes it O(n).",
+    "**Tail recursion**: the recursive call is the last action; it can be turned into a loop.",
+    "Divide and conquer steps: **divide → conquer → combine** (merge sort, quick sort, binary search)."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "def fact(n):\n    if n <= 1:              # base case\n        return 1\n    return n * fact(n - 1)  # recursive case\n\ndef power(x, n):            # divide and conquer: O(log n)\n    if n == 0: return 1\n    half = power(x, n // 2)\n    return half * half if n % 2 == 0 else half * half * x\n\nprint(fact(5), power(2, 10))",
+    "output": "120 1024",
+    "title": "Two recursive functions"
+   },
+   "table": {
+    "head": [
+     "Recurrence",
+     "Solution",
+     "Example"
+    ],
+    "rows": [
+     [
+      "T(n) = T(n−1) + 1",
+      "O(n)",
+      "Factorial"
+     ],
+     [
+      "T(n) = T(n/2) + 1",
+      "O(log n)",
+      "Binary search"
+     ],
+     [
+      "T(n) = 2T(n/2) + n",
+      "O(n log n)",
+      "Merge sort"
+     ],
+     [
+      "T(n) = 2T(n−1) + 1",
+      "O(2ⁿ)",
+      "Tower of Hanoi"
+     ]
+    ]
+   },
+   "trap": "Naive recursive Fibonacci looks like O(n) but is roughly **O(2ⁿ)**: fib(n−2) is computed again inside fib(n−1).",
+   "remember": "No base case = infinite recursion = stack overflow.",
+   "mistakes": [
+    "A recursive call that does not move toward the base case.",
+    "Using recursion where a simple loop is clearer and cheaper."
+   ],
+   "summary": [
+    "Base case plus recursive case.",
+    "Recurrences give the complexity.",
+    "Divide, conquer, combine."
+   ]
+  },
+  "DS04": {
+   "oneLine": "**Sorting** puts items in order. Simple sorts (bubble, selection, insertion) are **O(n²)**; efficient ones (merge, quick, heap) are **O(n log n)**; counting/radix sort can be linear for limited key ranges.",
+   "points": [
+    "**Bubble sort**: swap adjacent out-of-order pairs; the largest 'bubbles' to the end each pass. With an early-exit flag, best case O(n).",
+    "**Selection sort**: find the minimum, swap it into place. Always O(n²) comparisons, at most n − 1 swaps.",
+    "**Insertion sort**: grow a sorted prefix by inserting the next item. O(n) on nearly sorted data, **stable**.",
+    "**Merge sort**: split in half, sort each, merge. O(n log n) always, **stable**, needs O(n) extra memory.",
+    "**Quick sort**: pick a pivot, partition, recurse. O(n log n) average, **O(n²) worst** (bad pivots, e.g. sorted input with first-element pivot), in place.",
+    "**Heap sort**: O(n log n) always, in place, not stable.",
+    "A **stable** sort keeps equal keys in their original order."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "def insertion_sort(a):\n    for i in range(1, len(a)):\n        key, j = a[i], i - 1\n        while j >= 0 and a[j] > key:\n            a[j + 1] = a[j]; j -= 1\n        a[j + 1] = key\n    return a\n\nprint(insertion_sort([5, 2, 4, 6, 1, 3]))",
+    "output": "[1, 2, 3, 4, 5, 6]",
+    "title": "Insertion sort"
+   },
+   "table": {
+    "head": [
+     "Algorithm",
+     "Best",
+     "Average",
+     "Worst",
+     "Stable",
+     "Extra memory"
+    ],
+    "rows": [
+     [
+      "Bubble",
+      "O(n)*",
+      "O(n²)",
+      "O(n²)",
+      "Yes",
+      "O(1)"
+     ],
+     [
+      "Selection",
+      "O(n²)",
+      "O(n²)",
+      "O(n²)",
+      "No",
+      "O(1)"
+     ],
+     [
+      "Insertion",
+      "O(n)",
+      "O(n²)",
+      "O(n²)",
+      "Yes",
+      "O(1)"
+     ],
+     [
+      "Merge",
+      "O(n log n)",
+      "O(n log n)",
+      "O(n log n)",
+      "Yes",
+      "O(n)"
+     ],
+     [
+      "Quick",
+      "O(n log n)",
+      "O(n log n)",
+      "O(n²)",
+      "No",
+      "O(log n) stack"
+     ],
+     [
+      "Heap",
+      "O(n log n)",
+      "O(n log n)",
+      "O(n log n)",
+      "No",
+      "O(1)"
+     ]
+    ],
+    "caption": "Sorting at a glance (*with early exit)"
+   },
+   "trap": "Quick sort is usually fastest in practice, but its **worst case is O(n²)**; merge sort guarantees O(n log n) but needs extra memory.",
+   "remember": "Nearly sorted → insertion sort. Need stable and guaranteed → merge sort.",
+   "mistakes": [
+    "Calling quick sort O(n log n) in every case.",
+    "Forgetting that selection sort is not stable."
+   ],
+   "summary": [
+    "Simple O(n²) sorts vs O(n log n) sorts.",
+    "Stability and memory.",
+    "Quick sort's worst case."
+   ]
+  },
+  "DS05": {
+   "oneLine": "A **queue** is **FIFO** (first in, first out): add at the **rear** (enqueue), remove at the **front** (dequeue). A **deque** allows both ends; a **priority queue** always removes the highest-priority item.",
+   "points": [
+    "Array queue with front/rear moving forward wastes space; a **circular queue** wraps around with `rear = (rear + 1) % size`.",
+    "Circular queue: empty when count is 0; full when count = size (or one slot is left empty to tell full from empty).",
+    "Linked-list queue: enqueue at the tail, dequeue at the head, both O(1) with head and tail pointers.",
+    "**Deque** (double-ended queue): insert/delete at both front and rear.",
+    "**Priority queue**: usually a **binary heap**: insert and remove-max/min in **O(log n)**, peek O(1).",
+    "Uses: printer jobs, CPU scheduling (round robin), BFS, buffering; priority queues in Dijkstra's algorithm and event simulation."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "from collections import deque\nimport heapq\n\nq = deque(); q.append(\"A\"); q.append(\"B\"); q.append(\"C\")\nfirst = q.popleft()                  # FIFO\n\npq = []\nfor p in [5, 1, 4]: heapq.heappush(pq, p)\nprint(first, list(q), heapq.heappop(pq))   # smallest first (min-heap)",
+    "output": "A ['B', 'C'] 1",
+    "title": "Queue and priority queue in Python"
+   },
+   "table": {
+    "head": [
+     "Structure",
+     "Insert",
+     "Remove",
+     "Order"
+    ],
+    "rows": [
+     [
+      "Queue",
+      "Rear",
+      "Front",
+      "FIFO"
+     ],
+     [
+      "Stack",
+      "Top",
+      "Top",
+      "LIFO"
+     ],
+     [
+      "Deque",
+      "Both ends",
+      "Both ends",
+      "Flexible"
+     ],
+     [
+      "Priority queue (heap)",
+      "O(log n)",
+      "O(log n), highest priority",
+      "By priority"
+     ]
+    ]
+   },
+   "trap": "In a circular queue of size 5 with rear at index 4, the next enqueue goes to index **(4 + 1) % 5 = 0**, if that slot is free.",
+   "remember": "Queue = line at the bank; stack = pile of plates.",
+   "mistakes": [
+    "Using a plain array queue and declaring it full when there is free space at the front.",
+    "Implementing a priority queue with an unsorted list and expecting O(log n) removal."
+   ],
+   "summary": [
+    "FIFO queue and circular arrays.",
+    "Deque and priority queue.",
+    "Heaps give O(log n) priority operations."
+   ]
+  },
+  "DS06": {
+   "oneLine": "A **linked list** stores items in **nodes** that point to the next node, so it can grow easily and insert/delete without shifting, but access by position is O(n).",
+   "points": [
+    "**Singly** linked: each node has data + next. **Doubly**: also a prev pointer. **Circular**: the last node points back to the first.",
+    "Insert/delete at the **head**: O(1). At the tail: O(1) with a tail pointer, otherwise O(n). Finding the k-th item or searching: **O(n)**.",
+    "Deleting a node in a singly list needs its **previous** node; doubly linked lists make this easier.",
+    "A **sorted linked list** inserts each new value at its correct place (walk until the next value is larger).",
+    "vs arrays: no wasted capacity or shifting, but extra memory for pointers, no random access and poor cache locality.",
+    "Classic tricks: reverse a list by re-pointing links; detect a cycle with **fast and slow pointers** (Floyd)."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "class Node:\n    def __init__(self, data, nxt=None): self.data, self.next = data, nxt\n\ndef insert_sorted(head, x):\n    if head is None or x < head.data:\n        return Node(x, head)\n    cur = head\n    while cur.next and cur.next.data < x:\n        cur = cur.next\n    cur.next = Node(x, cur.next)\n    return head\n\nh = None\nfor v in [7, 3, 9, 5]: h = insert_sorted(h, v)\nout = []\nwhile h: out.append(h.data); h = h.next\nprint(out)",
+    "output": "[3, 5, 7, 9]",
+    "title": "A sorted linked list"
+   },
+   "table": {
+    "head": [
+     "Operation",
+     "Array",
+     "Singly linked list"
+    ],
+    "rows": [
+     [
+      "Access k-th",
+      "O(1)",
+      "O(n)"
+     ],
+     [
+      "Insert at front",
+      "O(n) (shift)",
+      "O(1)"
+     ],
+     [
+      "Insert at end",
+      "O(1) amortised",
+      "O(1) with tail, else O(n)"
+     ],
+     [
+      "Delete given node",
+      "O(n)",
+      "O(n) to find previous"
+     ],
+     [
+      "Memory",
+      "Contiguous",
+      "Extra pointer per node"
+     ]
+    ]
+   },
+   "trap": "Binary search does **not** help on a linked list: getting to the middle is already O(n).",
+   "remember": "Lists: cheap inserts, expensive access. Arrays: the opposite.",
+   "mistakes": [
+    "Losing the rest of the list by changing `next` before saving it.",
+    "Forgetting to update head when deleting the first node."
+   ],
+   "summary": [
+    "Singly, doubly, circular lists.",
+    "Costs compared with arrays.",
+    "Sorted insert, reversal, cycle detection."
+   ]
+  },
+  "DS07": {
+   "oneLine": "**Linear search** checks items one by one (O(n)) and works on any list. **Binary search** repeatedly halves a **sorted** array (O(log n)).",
+   "points": [
+    "Linear search: best O(1), worst/average O(n). No ordering needed.",
+    "Binary search: compare with the middle; go left if smaller, right if larger. Needs **sorted** data and **random access** (arrays).",
+    "Maximum comparisons for binary search ≈ ⌊log₂ n⌋ + 1: about 20 for a million items.",
+    "Compute the middle as `low + (high - low) / 2` to avoid integer overflow.",
+    "Loop condition `low <= high`; update `low = mid + 1` or `high = mid - 1`, or the loop can run forever.",
+    "Sorting first costs O(n log n): worth it only if you search many times."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "def binary_search(a, x):\n    lo, hi, steps = 0, len(a) - 1, 0\n    while lo <= hi:\n        steps += 1\n        mid = lo + (hi - lo) // 2\n        if a[mid] == x: return mid, steps\n        if a[mid] < x: lo = mid + 1\n        else: hi = mid - 1\n    return -1, steps\n\nprint(binary_search([3, 8, 15, 21, 34, 42, 57, 66], 42))",
+    "output": "(5, 3)",
+    "title": "Binary search: index 5 found in 3 steps"
+   },
+   "table": {
+    "head": [
+     "",
+     "Linear search",
+     "Binary search"
+    ],
+    "rows": [
+     [
+      "Needs sorted data",
+      "No",
+      "Yes"
+     ],
+     [
+      "Worst case",
+      "O(n)",
+      "O(log n)"
+     ],
+     [
+      "Works on linked lists",
+      "Yes",
+      "Not efficiently"
+     ],
+     [
+      "1,000,000 items (worst)",
+      "1,000,000 checks",
+      "about 20 checks"
+     ]
+    ]
+   },
+   "trap": "Binary search on **unsorted** data can return 'not found' even when the item is there.",
+   "remember": "Halve each time: n → n/2 → n/4 … → 1 is log₂ n steps.",
+   "mistakes": [
+    "Writing `high = mid` with `while (low <= high)`, which can loop forever.",
+    "Using `(low + high) / 2` with very large indices in C/Java (overflow)."
+   ],
+   "summary": [
+    "Linear: any data, O(n).",
+    "Binary: sorted array, O(log n).",
+    "Careful mid and bounds."
+   ]
+  },
+  "DS08": {
+   "oneLine": "**Hashing** maps a key to an array index with a **hash function**, giving average **O(1)** insert, search and delete. Two keys with the same index **collide**; collisions are handled by **chaining** or **open addressing**.",
+   "points": [
+    "A good hash function is fast and spreads keys evenly; a common simple one is `h(k) = k mod m` (m often prime).",
+    "**Chaining**: each slot holds a list of all keys that hash there.",
+    "**Open addressing**: on collision, probe other slots: **linear probing** (h + 1, h + 2, …), **quadratic probing** (h + 1², h + 2², …), **double hashing** (h + i·h₂(k)).",
+    "Linear probing suffers **primary clustering** (long runs of filled slots).",
+    "**Load factor** α = n / m. Performance drops as α grows; tables **rehash** (resize) when α passes a limit (e.g. 0.7).",
+    "In open addressing, deleted slots are marked **tombstones**, otherwise later searches stop too early.",
+    "Worst case (all keys collide) is O(n). Hash tables keep no order."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "m = 7\ntable = [None] * m\nfor k in [10, 17, 24, 5]:          # 10, 17, 24 all hash to 3 (k mod 7)\n    i = k % m\n    while table[i] is not None:     # linear probing\n        i = (i + 1) % m\n    table[i] = k\nprint(table)",
+    "output": "[None, None, None, 10, 17, 24, 5]",
+    "title": "Linear probing with h(k) = k mod 7"
+   },
+   "table": {
+    "head": [
+     "Method",
+     "On collision",
+     "Weakness"
+    ],
+    "rows": [
+     [
+      "Chaining",
+      "Add to the slot's list",
+      "Extra memory for lists"
+     ],
+     [
+      "Linear probing",
+      "Try next slot",
+      "Primary clustering"
+     ],
+     [
+      "Quadratic probing",
+      "Try h + i²",
+      "Secondary clustering"
+     ],
+     [
+      "Double hashing",
+      "Step by a second hash",
+      "Two hash computations"
+     ]
+    ]
+   },
+   "trap": "With chaining, the load factor **can be greater than 1**; with open addressing it **cannot** (each slot holds one key).",
+   "remember": "Average O(1), worst O(n). Keep the load factor low.",
+   "mistakes": [
+    "Simply emptying a slot on delete in open addressing (breaks probe chains).",
+    "Expecting a hash table to return keys in sorted order."
+   ],
+   "summary": [
+    "Hash function, collisions.",
+    "Chaining vs open addressing.",
+    "Load factor and rehashing."
+   ]
+  },
+  "DS09": {
+   "oneLine": "A **tree** is a hierarchy of nodes with one **root**; a **binary tree** gives each node at most two children. A **binary search tree (BST)** keeps left < node < right, so search, insert and delete follow one path: O(h).",
+   "points": [
+    "Terms: root, parent, child, leaf (no children), **height** (longest root-to-leaf path), depth, subtree.",
+    "Traversals: **in-order** (L, N, R), **pre-order** (N, L, R), **post-order** (L, R, N), **level-order** (BFS, by levels with a queue).",
+    "**In-order traversal of a BST gives the keys in sorted order.**",
+    "BST search/insert: compare and go left or right. Cost O(h): O(log n) if balanced, **O(n) if skewed** (e.g. inserting sorted keys).",
+    "Delete: leaf → remove; one child → replace by the child; two children → replace by the **in-order successor** (smallest in the right subtree) or predecessor.",
+    "A binary tree with n nodes has n − 1 edges; a full binary tree of height h has at most 2^(h+1) − 1 nodes."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "           50\n         /    \\\n       30      70\n      /  \\    /  \\\n    20   40  60   80\n\nin-order:    20 30 40 50 60 70 80   (sorted)\npre-order:   50 30 20 40 70 60 80\npost-order:  20 40 30 60 80 70 50\nlevel-order: 50 30 70 20 40 60 80",
+    "title": "Four traversals of one BST"
+   },
+   "table": {
+    "head": [
+     "Traversal",
+     "Order",
+     "Typical use"
+    ],
+    "rows": [
+     [
+      "In-order",
+      "Left, Node, Right",
+      "Sorted output of a BST"
+     ],
+     [
+      "Pre-order",
+      "Node, Left, Right",
+      "Copy a tree, prefix expressions"
+     ],
+     [
+      "Post-order",
+      "Left, Right, Node",
+      "Delete a tree, postfix expressions"
+     ],
+     [
+      "Level-order",
+      "Level by level",
+      "Shortest path in levels"
+     ]
+    ]
+   },
+   "trap": "Inserting keys **already in sorted order** into a plain BST builds a **linked-list-shaped** tree: every operation becomes O(n).",
+   "remember": "In-order of a BST = sorted.",
+   "mistakes": [
+    "Mixing up pre-order and post-order.",
+    "Deleting a two-child node without using the successor or predecessor."
+   ],
+   "summary": [
+    "Tree terms and traversals.",
+    "BST property and O(h) operations.",
+    "Skewed vs balanced height."
+   ]
+  },
+  "DS10": {
+   "oneLine": "A **heap** is a complete binary tree where each parent is ≥ its children (**max-heap**) or ≤ (**min-heap**). **Balanced trees** (AVL, red-black) keep BST height O(log n); **M-way trees** (B-trees) keep many keys per node for disk storage.",
+   "points": [
+    "A heap is stored in an **array**: children of index i are 2i + 1 and 2i + 2, parent is (i − 1) // 2 (0-based).",
+    "Insert: add at the end and **sift up**; remove root: move the last item to the root and **sift down**. Both O(log n). **Build-heap** from n items: O(n).",
+    "**AVL tree**: for every node, the heights of the left and right subtrees differ by at most **1** (balance factor −1, 0, +1); fixed by **rotations** (LL, RR, LR, RL).",
+    "**Red-black tree**: looser balance using colours; used in many libraries (C++ map, Java TreeMap).",
+    "**B-tree of order m** (an M-way search tree): each node holds up to m − 1 keys and m children, all leaves on the same level. Few levels → few **disk reads**; databases use **B+ trees**.",
+    "A heap is **not** a BST: in-order traversal of a heap is not sorted."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "import heapq\na = [9, 4, 7, 1, 8, 2]\nheapq.heapify(a)          # min-heap in O(n)\nprint(a[0], a)\nheapq.heappush(a, 0)\nprint([heapq.heappop(a) for _ in range(3)])",
+    "output": "1 [1, 4, 2, 9, 8, 7]\n[0, 1, 2]",
+    "title": "A min-heap"
+   },
+   "table": {
+    "head": [
+     "Structure",
+     "Balance rule",
+     "Search",
+     "Used for"
+    ],
+    "rows": [
+     [
+      "Binary heap",
+      "Complete tree, heap order",
+      "O(n) (not a search tree)",
+      "Priority queues, heap sort"
+     ],
+     [
+      "AVL",
+      "Height difference ≤ 1",
+      "O(log n)",
+      "Lookup-heavy data"
+     ],
+     [
+      "Red-black",
+      "Colour rules",
+      "O(log n)",
+      "Library maps and sets"
+     ],
+     [
+      "B-tree / B+ tree",
+      "All leaves same level, many keys per node",
+      "O(log n), few disk reads",
+      "Databases, file systems"
+     ]
+    ]
+   },
+   "trap": "Finding the **minimum** in a **max-heap** is O(n): only the maximum is at the root.",
+   "remember": "Heap: parent beats children. AVL: heights differ by at most 1.",
+   "mistakes": [
+    "Treating a heap like a BST.",
+    "Forgetting that heap insertion sifts up, deletion sifts down."
+   ],
+   "summary": [
+    "Heaps in arrays, sift up/down.",
+    "AVL and red-black balancing.",
+    "B-trees for disk."
+   ]
+  },
+  "DS11": {
+   "oneLine": "A **graph** is a set of **vertices** joined by **edges** (directed or undirected, weighted or not). It is stored as an **adjacency matrix** or **adjacency list**, and explored with **BFS** and **DFS**.",
+   "points": [
+    "**Adjacency matrix**: V × V table; O(1) edge check, O(V²) memory: good for **dense** graphs.",
+    "**Adjacency list**: each vertex keeps a list of neighbours; O(V + E) memory: good for **sparse** graphs.",
+    "**BFS** uses a **queue**, visits level by level, and finds **shortest paths in unweighted** graphs. O(V + E) with lists.",
+    "**DFS** uses a **stack** or recursion, goes deep first; used for cycle detection, connected components and topological sort.",
+    "**Topological order** (only for **DAGs**): every edge u → v has u before v. Kahn's algorithm repeatedly removes vertices with in-degree 0.",
+    "**Shortest paths**: Dijkstra for non-negative weights; Bellman–Ford allows negative weights."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "from collections import deque\ng = {'A': ['B', 'C'], 'B': ['D'], 'C': ['D', 'E'], 'D': ['F'], 'E': ['F'], 'F': []}\n\ndef bfs(s):\n    seen, q, order = {s}, deque([s]), []\n    while q:\n        u = q.popleft(); order.append(u)\n        for v in g[u]:\n            if v not in seen: seen.add(v); q.append(v)\n    return order\n\ndef dfs(u, seen=None):\n    seen = seen or set(); seen.add(u); out = [u]\n    for v in g[u]:\n        if v not in seen: out += dfs(v, seen)\n    return out\n\nprint(bfs('A'), dfs('A'))",
+    "output": "['A', 'B', 'C', 'D', 'E', 'F'] ['A', 'B', 'D', 'F', 'C', 'E']",
+    "title": "BFS and DFS on the same graph"
+   },
+   "table": {
+    "head": [
+     "",
+     "Adjacency matrix",
+     "Adjacency list"
+    ],
+    "rows": [
+     [
+      "Memory",
+      "O(V²)",
+      "O(V + E)"
+     ],
+     [
+      "Is u–v an edge?",
+      "O(1)",
+      "O(degree of u)"
+     ],
+     [
+      "List neighbours",
+      "O(V)",
+      "O(degree)"
+     ],
+     [
+      "Best for",
+      "Dense graphs",
+      "Sparse graphs"
+     ],
+     [
+      "BFS/DFS time",
+      "O(V²)",
+      "O(V + E)"
+     ]
+    ]
+   },
+   "trap": "BFS gives shortest paths only when all edges have **equal weight**; with different weights use Dijkstra.",
+   "remember": "BFS → queue → levels. DFS → stack → depth.",
+   "mistakes": [
+    "Running topological sort on a graph with a cycle.",
+    "Forgetting to mark visited vertices, causing infinite loops."
+   ],
+   "summary": [
+    "Matrix vs list representations.",
+    "BFS (queue) and DFS (stack).",
+    "Topological order and shortest paths."
+   ]
+  },
+  "DS12": {
+   "oneLine": "**Memory management** decides how a program gets and returns memory. Manual systems use `malloc/free` or `new/delete`; **garbage collection** finds and frees objects that are no longer **reachable**.",
+   "points": [
+    "Program memory: **code**, **static/global data**, **stack** (function frames) and **heap** (dynamic objects).",
+    "The heap allocator keeps a **free list** of blocks; strategies: **first fit**, **best fit**, **worst fit**.",
+    "**External fragmentation**: enough free memory in total, but in small separate pieces. **Internal fragmentation**: unused space inside an allocated block.",
+    "**Reference counting**: free an object when its count reaches 0; simple and immediate, but **cannot free cycles**.",
+    "**Mark and sweep**: mark everything reachable from the **roots** (stack, globals), then sweep away the rest; handles cycles but may pause the program.",
+    "**Copying / generational** collectors move live objects and focus on young objects, because most objects die young.",
+    "Problems in manual management: memory leaks, dangling pointers, double free."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "import sys\na = []                     # reference count 1 (plus the temporary from getrefcount)\nb = a                      # now 2\nprint(sys.getrefcount(a) - 1)\ndel b\nprint(sys.getrefcount(a) - 1)\nx = {}; y = {}; x['y'] = y; y['x'] = x   # a cycle: needs the cycle collector",
+    "output": "2\n1",
+    "title": "Reference counts in CPython"
+   },
+   "table": {
+    "head": [
+     "Method",
+     "Frees cycles?",
+     "Pauses",
+     "Used in"
+    ],
+    "rows": [
+     [
+      "Manual (free/delete)",
+      "If you do it",
+      "No",
+      "C, C++"
+     ],
+     [
+      "Reference counting",
+      "No (needs extra help)",
+      "Small, spread out",
+      "CPython, Swift"
+     ],
+     [
+      "Mark and sweep",
+      "Yes",
+      "Can pause",
+      "Many runtimes"
+     ],
+     [
+      "Generational copying",
+      "Yes",
+      "Short, frequent",
+      "Java, .NET"
+     ]
+    ]
+   },
+   "trap": "Pure reference counting **leaks cycles**: two objects that refer to each other keep counts above 0 even when nothing else uses them.",
+   "remember": "Garbage = unreachable from the roots.",
+   "mistakes": [
+    "Thinking garbage collection prevents all leaks (objects still referenced by mistake stay alive).",
+    "Confusing internal and external fragmentation."
+   ],
+   "summary": [
+    "Stack, heap and fragmentation.",
+    "Reference counting vs mark and sweep.",
+    "Generational collection."
+   ]
+  }
+ },
+ "questions": [
+  {
+   "id": "DS01-01",
+   "topic": "DS01",
+   "d": 1,
+   "skill": "understand",
+   "q": "What is the Big-O of 4n³ + 2n² + 100?",
+   "o": [
+    "O(n²)",
+    "O(n³)",
+    "O(4n³)",
+    "O(100)"
+   ],
+   "a": "B",
+   "why": "Keep the dominant term and drop constants."
+  },
+  {
+   "id": "DS01-02",
+   "topic": "DS01",
+   "d": 1,
+   "skill": "understand",
+   "q": "An abstract data type specifies:",
+   "o": [
+    "The operations and their behaviour, not the implementation",
+    "Only the programming language",
+    "The running time in seconds",
+    "The exact memory layout"
+   ],
+   "a": "A",
+   "why": "How it is implemented is left to the data structure."
+  },
+  {
+   "id": "DS01-03",
+   "topic": "DS01",
+   "d": 2,
+   "skill": "apply",
+   "q": "What is the time complexity of: `for i in range(n): for j in range(n): x += 1` followed by `for k in range(n): y += 1`?",
+   "o": [
+    "O(2n)",
+    "O(n²)",
+    "O(n)",
+    "O(n³)"
+   ],
+   "a": "B",
+   "why": "n² + n is O(n²)."
+  },
+  {
+   "id": "DS01-04",
+   "topic": "DS01",
+   "d": 2,
+   "skill": "apply",
+   "q": "`i = n; while i > 1: i = i // 2` runs about how many times?",
+   "o": [
+    "log₂ n",
+    "n²",
+    "n",
+    "n/2"
+   ],
+   "a": "A",
+   "why": "Halving each time gives logarithmic steps."
+  },
+  {
+   "id": "DS01-05",
+   "topic": "DS01",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which order grows fastest as n becomes large?",
+   "o": [
+    "O(n log n)",
+    "O(n¹⁰⁰) for small n only",
+    "O(n²)",
+    "O(2ⁿ)"
+   ],
+   "a": "D",
+   "why": "Exponential growth beats any polynomial eventually."
+  },
+  {
+   "id": "DS01-06",
+   "topic": "DS01",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Linear search on an array of n items has which best-case and worst-case times?",
+   "o": [
+    "O(1) and O(n)",
+    "O(1) and O(log n)",
+    "O(log n) and O(n)",
+    "O(n) and O(n)"
+   ],
+   "a": "A",
+   "why": "Best: the first item matches; worst: last or absent."
+  },
+  {
+   "id": "DS01-07",
+   "topic": "DS01",
+   "d": 3,
+   "skill": "analyze",
+   "q": "`for (i = 1; i < n; i *= 2) for (j = 0; j < n; j++) work();` What is the complexity?",
+   "o": [
+    "O(n²)",
+    "O(n log n)",
+    "O(log n)",
+    "O(n)"
+   ],
+   "a": "B",
+   "why": "The outer loop runs log n times; the inner n times each."
+  },
+  {
+   "id": "DS01-08",
+   "topic": "DS01",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Algorithm A takes 100n steps and B takes n² steps. Which is better for large n, and from roughly what n?",
+   "o": [
+    "B always",
+    "A only for n < 100",
+    "A, once n is larger than about 100",
+    "They are equal"
+   ],
+   "a": "C",
+   "why": "100n < n² when n > 100; for large inputs the lower order wins."
+  },
+  {
+   "id": "DS02-01",
+   "topic": "DS02",
+   "d": 1,
+   "skill": "understand",
+   "q": "A stack follows which order?",
+   "o": [
+    "FIFO",
+    "Random",
+    "LIFO",
+    "Priority"
+   ],
+   "a": "C",
+   "why": "Last in, first out."
+  },
+  {
+   "id": "DS02-02",
+   "topic": "DS02",
+   "d": 1,
+   "skill": "apply",
+   "q": "Push 1, push 2, push 3, pop, push 4, pop, pop. What is left on the stack?",
+   "o": [
+    "1, 2",
+    "Empty",
+    "1",
+    "2"
+   ],
+   "a": "C",
+   "why": "After pops: 3 removed, 4 removed, 2 removed; 1 remains."
+  },
+  {
+   "id": "DS02-03",
+   "topic": "DS02",
+   "d": 2,
+   "skill": "apply",
+   "q": "What is the value of the postfix expression `6 2 3 + *`?",
+   "o": [
+    "20",
+    "11",
+    "30",
+    "15"
+   ],
+   "a": "C",
+   "why": "2 + 3 = 5; 6 × 5 = 30."
+  },
+  {
+   "id": "DS02-04",
+   "topic": "DS02",
+   "d": 2,
+   "skill": "understand",
+   "q": "In an array-based stack with `top = -1` meaning empty, what does trying to push when `top == size - 1` cause?",
+   "o": [
+    "Nothing",
+    "A dangling pointer",
+    "Underflow",
+    "Overflow"
+   ],
+   "a": "D",
+   "why": "The array is full."
+  },
+  {
+   "id": "DS02-05",
+   "topic": "DS02",
+   "d": 2,
+   "skill": "analyze",
+   "q": "For a linked-list stack, where should push and pop happen to keep both O(1)?",
+   "o": [
+    "Push at head, pop at tail",
+    "In the middle",
+    "At the tail",
+    "At the head"
+   ],
+   "a": "D",
+   "why": "Head insert and delete are O(1) in a singly linked list."
+  },
+  {
+   "id": "DS02-06",
+   "topic": "DS02",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which task naturally uses a stack?",
+   "o": [
+    "Breadth-first search",
+    "Checking that brackets in an expression are balanced",
+    "Printing jobs in arrival order",
+    "Round-robin CPU scheduling"
+   ],
+   "a": "B",
+   "why": "Each closing bracket must match the most recent opening one."
+  },
+  {
+   "id": "DS02-07",
+   "topic": "DS02",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Using a stack to check brackets in `{ [ ( ] ) }`, where does it fail?",
+   "o": [
+    "At the first ], because the top is (",
+    "At the first {",
+    "It is balanced",
+    "At the end, stack not empty"
+   ],
+   "a": "A",
+   "why": "] must match [, but the top of the stack is (."
+  },
+  {
+   "id": "DS02-08",
+   "topic": "DS02",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A text editor needs unlimited undo of actions in reverse order. Which structure fits best?",
+   "o": [
+    "A sorted array",
+    "A hash table",
+    "A stack of actions",
+    "A queue of actions"
+   ],
+   "a": "C",
+   "why": "Undo reverses the most recent action first: LIFO."
+  },
+  {
+   "id": "DS03-01",
+   "topic": "DS03",
+   "d": 1,
+   "skill": "understand",
+   "q": "What stops a recursive function from calling itself forever?",
+   "o": [
+    "A global variable",
+    "The base case",
+    "The return type",
+    "The compiler"
+   ],
+   "a": "B",
+   "why": "The base case returns without another recursive call."
+  },
+  {
+   "id": "DS03-02",
+   "topic": "DS03",
+   "d": 1,
+   "skill": "apply",
+   "q": "`def f(n): return 0 if n == 0 else n + f(n - 1)`. What is f(4)?",
+   "o": [
+    "4",
+    "10",
+    "0",
+    "24"
+   ],
+   "a": "B",
+   "why": "4 + 3 + 2 + 1 + 0 = 10."
+  },
+  {
+   "id": "DS03-03",
+   "topic": "DS03",
+   "d": 2,
+   "skill": "apply",
+   "q": "What is the solution of T(n) = T(n/2) + O(1)?",
+   "o": [
+    "O(log n)",
+    "O(n)",
+    "O(1)",
+    "O(n log n)"
+   ],
+   "a": "A",
+   "why": "The problem halves each step: logarithmic, as in binary search."
+  },
+  {
+   "id": "DS03-04",
+   "topic": "DS03",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why is naive recursive Fibonacci slow?",
+   "o": [
+    "It uses floating point",
+    "It has no base case",
+    "Recursion is always slow",
+    "It recomputes the same sub-problems many times"
+   ],
+   "a": "D",
+   "why": "Overlapping sub-problems make it exponential; memoisation fixes this."
+  },
+  {
+   "id": "DS03-05",
+   "topic": "DS03",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which are the three steps of divide and conquer?",
+   "o": [
+    "Divide, conquer, combine",
+    "Push, pop, peek",
+    "Sort, search, merge",
+    "Select, project, join"
+   ],
+   "a": "A",
+   "why": "Split, solve the parts recursively, then combine."
+  },
+  {
+   "id": "DS03-06",
+   "topic": "DS03",
+   "d": 2,
+   "skill": "apply",
+   "q": "How many times is `hanoi` called in total for 3 disks if T(n) = 2T(n−1) + 1 and T(0) counts as one call that does nothing... Simpler: how many disk moves does Tower of Hanoi need for 3 disks?",
+   "o": [
+    "3",
+    "9",
+    "8",
+    "7"
+   ],
+   "a": "D",
+   "why": "Moves = 2ⁿ − 1 = 7."
+  },
+  {
+   "id": "DS03-07",
+   "topic": "DS03",
+   "d": 3,
+   "skill": "analyze",
+   "q": "`def g(n): if n == 0: return; g(n + 1)` What happens when g(5) is called?",
+   "o": [
+    "Runs 6 times",
+    "Runs 5 times",
+    "Infinite recursion leading to a stack overflow",
+    "Returns immediately"
+   ],
+   "a": "C",
+   "why": "n grows, so the base case n == 0 is never reached."
+  },
+  {
+   "id": "DS03-08",
+   "topic": "DS03",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Computing fib(50) recursively is far too slow. Which change is best?",
+   "o": [
+    "Store results already computed (memoisation) or loop from the bottom up",
+    "Use a bigger stack",
+    "Use a faster computer",
+    "Use floating point"
+   ],
+   "a": "A",
+   "why": "Each value is then computed once: O(n)."
+  },
+  {
+   "id": "DS04-01",
+   "topic": "DS04",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which sort has a guaranteed O(n log n) worst case and is stable?",
+   "o": [
+    "Merge sort",
+    "Selection sort",
+    "Bubble sort",
+    "Quick sort"
+   ],
+   "a": "A",
+   "why": "Merge sort is O(n log n) in all cases and stable."
+  },
+  {
+   "id": "DS04-02",
+   "topic": "DS04",
+   "d": 1,
+   "skill": "understand",
+   "q": "What is the worst-case time of quick sort?",
+   "o": [
+    "O(n²)",
+    "O(log n)",
+    "O(n log n)",
+    "O(n)"
+   ],
+   "a": "A",
+   "why": "Very unbalanced partitions give O(n²)."
+  },
+  {
+   "id": "DS04-03",
+   "topic": "DS04",
+   "d": 2,
+   "skill": "apply",
+   "q": "After the first pass of bubble sort (ascending) on [5, 1, 4, 2, 8], the array is:",
+   "o": [
+    "[5, 1, 4, 2, 8]",
+    "[1, 4, 2, 5, 8]",
+    "[1, 5, 4, 2, 8]",
+    "[1, 2, 4, 5, 8]"
+   ],
+   "a": "B",
+   "why": "Swaps: 5↔1, 5↔4, 5↔2; 5 vs 8 no swap."
+  },
+  {
+   "id": "DS04-04",
+   "topic": "DS04",
+   "d": 2,
+   "skill": "apply",
+   "q": "Selection sort on [29, 10, 14, 37, 13]: what is the array after the first swap?",
+   "o": [
+    "[13, 10, 14, 37, 29]",
+    "[10, 29, 14, 37, 13]",
+    "[10, 14, 29, 37, 13]",
+    "[29, 10, 14, 13, 37]"
+   ],
+   "a": "B",
+   "why": "The minimum (10) is swapped with the first element (29)."
+  },
+  {
+   "id": "DS04-05",
+   "topic": "DS04",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Which sort is best for an array that is already almost sorted?",
+   "o": [
+    "Heap sort",
+    "Insertion sort",
+    "Selection sort",
+    "Quick sort with first-element pivot"
+   ],
+   "a": "B",
+   "why": "Insertion sort does very little work on nearly sorted data (close to O(n))."
+  },
+  {
+   "id": "DS04-06",
+   "topic": "DS04",
+   "d": 2,
+   "skill": "understand",
+   "q": "What does it mean for a sort to be stable?",
+   "o": [
+    "It always runs in O(n log n)",
+    "It never crashes",
+    "It uses O(1) memory",
+    "Equal keys keep their original relative order"
+   ],
+   "a": "D",
+   "why": "Stability matters when sorting by several keys."
+  },
+  {
+   "id": "DS04-07",
+   "topic": "DS04",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Quick sort always picks the first element as pivot. Which input causes its worst case?",
+   "o": [
+    "Data with two values",
+    "Random data",
+    "All different values",
+    "Data that is already sorted"
+   ],
+   "a": "D",
+   "why": "Each partition then removes only one element: O(n²)."
+  },
+  {
+   "id": "DS04-08",
+   "topic": "DS04",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Records already sorted by name must now be sorted by city, keeping names in order within each city. Which algorithm should be used?",
+   "o": [
+    "Heap sort",
+    "Selection sort",
+    "Merge sort (or another stable sort)",
+    "Quick sort"
+   ],
+   "a": "C",
+   "why": "A stable sort preserves the earlier name order among equal cities."
+  },
+  {
+   "id": "DS05-01",
+   "topic": "DS05",
+   "d": 1,
+   "skill": "understand",
+   "q": "A queue follows which order?",
+   "o": [
+    "Random",
+    "FIFO",
+    "LIFO",
+    "Sorted"
+   ],
+   "a": "B",
+   "why": "First in, first out."
+  },
+  {
+   "id": "DS05-02",
+   "topic": "DS05",
+   "d": 1,
+   "skill": "apply",
+   "q": "Enqueue 10, 20, 30; dequeue; enqueue 40; dequeue. What is at the front?",
+   "o": [
+    "40",
+    "10",
+    "30",
+    "20"
+   ],
+   "a": "C",
+   "why": "10 and 20 are removed; 30 is at the front."
+  },
+  {
+   "id": "DS05-03",
+   "topic": "DS05",
+   "d": 2,
+   "skill": "apply",
+   "q": "In a circular queue of size 8, rear is at index 7. Where is the next element placed (if free)?",
+   "o": [
+    "1",
+    "8",
+    "7",
+    "0"
+   ],
+   "a": "D",
+   "why": "(7 + 1) % 8 = 0."
+  },
+  {
+   "id": "DS05-04",
+   "topic": "DS05",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which structure allows insertion and deletion at both ends?",
+   "o": [
+    "Deque",
+    "Stack",
+    "Binary search tree",
+    "Priority queue"
+   ],
+   "a": "A",
+   "why": "A double-ended queue."
+  },
+  {
+   "id": "DS05-05",
+   "topic": "DS05",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why use a circular queue instead of a simple array queue?",
+   "o": [
+    "It sorts the data",
+    "It needs no index variables",
+    "It is LIFO",
+    "Space freed at the front can be reused"
+   ],
+   "a": "D",
+   "why": "Wrapping around avoids false 'full' states."
+  },
+  {
+   "id": "DS05-06",
+   "topic": "DS05",
+   "d": 2,
+   "skill": "understand",
+   "q": "Using a binary heap, what is the cost of removing the highest-priority item?",
+   "o": [
+    "O(n log n)",
+    "O(1)",
+    "O(log n)",
+    "O(n)"
+   ],
+   "a": "C",
+   "why": "The heap is fixed by sifting down along one path."
+  },
+  {
+   "id": "DS05-07",
+   "topic": "DS05",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Which algorithm uses a queue as its main structure?",
+   "o": [
+    "Postfix evaluation",
+    "Depth-first search",
+    "Breadth-first search",
+    "Undo in an editor"
+   ],
+   "a": "C",
+   "why": "BFS visits nodes level by level using FIFO order."
+  },
+  {
+   "id": "DS05-08",
+   "topic": "DS05",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A hospital's emergency room must treat the most serious case first, regardless of arrival time. Which structure fits?",
+   "o": [
+    "Circular queue",
+    "Queue",
+    "Priority queue",
+    "Stack"
+   ],
+   "a": "C",
+   "why": "Removal is by priority (severity), not arrival."
+  },
+  {
+   "id": "DS06-01",
+   "topic": "DS06",
+   "d": 1,
+   "skill": "understand",
+   "q": "What is the time to access the k-th element of a singly linked list?",
+   "o": [
+    "O(n)",
+    "O(k²)",
+    "O(1)",
+    "O(log n)"
+   ],
+   "a": "A",
+   "why": "You must follow k links from the head."
+  },
+  {
+   "id": "DS06-02",
+   "topic": "DS06",
+   "d": 1,
+   "skill": "understand",
+   "q": "In a circular linked list, the last node points to:",
+   "o": [
+    "NULL",
+    "Itself",
+    "The middle node",
+    "The first node"
+   ],
+   "a": "D",
+   "why": "That closes the circle."
+  },
+  {
+   "id": "DS06-03",
+   "topic": "DS06",
+   "d": 2,
+   "skill": "apply",
+   "q": "Inserting 6 into the sorted list 2 → 5 → 8 → 11 gives:",
+   "o": [
+    "6 → 2 → 5 → 8 → 11",
+    "2 → 5 → 6 → 8 → 11",
+    "2 → 5 → 8 → 11 → 6",
+    "2 → 6 → 5 → 8 → 11"
+   ],
+   "a": "B",
+   "why": "Walk until the next value (8) is larger, then insert."
+  },
+  {
+   "id": "DS06-04",
+   "topic": "DS06",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why is deleting a known node easier in a doubly linked list than in a singly linked list?",
+   "o": [
+    "Doubly lists use arrays",
+    "Nodes are smaller",
+    "Each node knows its previous node, so no search for it is needed",
+    "Doubly lists are sorted"
+   ],
+   "a": "C",
+   "why": "The prev pointer lets you relink in O(1)."
+  },
+  {
+   "id": "DS06-05",
+   "topic": "DS06",
+   "d": 2,
+   "skill": "apply",
+   "q": "To insert a new node `n` after node `p` in a singly list, which order is correct?",
+   "o": [
+    "n.next = p.next; p.next = n",
+    "n.next = p; p.next = n",
+    "p.next = n.next; n.next = p",
+    "p.next = n; n.next = p.next"
+   ],
+   "a": "A",
+   "why": "Save the rest of the list in n.next before relinking p."
+  },
+  {
+   "id": "DS06-06",
+   "topic": "DS06",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which is a disadvantage of linked lists compared with arrays?",
+   "o": [
+    "Hard to insert at the front",
+    "Fixed size",
+    "No random access and extra memory for pointers",
+    "Cannot store integers"
+   ],
+   "a": "C",
+   "why": "Each node carries a pointer and positions must be walked to."
+  },
+  {
+   "id": "DS06-07",
+   "topic": "DS06",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Floyd's algorithm moves a slow pointer one step and a fast pointer two steps. What does it mean if they meet?",
+   "o": [
+    "The list is sorted",
+    "The list has a cycle",
+    "The list is empty",
+    "The list has an even length"
+   ],
+   "a": "B",
+   "why": "In a cycle, the fast pointer eventually laps the slow one."
+  },
+  {
+   "id": "DS06-08",
+   "topic": "DS06",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A music app constantly inserts and removes songs in the middle of a playlist while the user is at that position, and rarely jumps by index. Which structure fits best?",
+   "o": [
+    "Hash table",
+    "Sorted array",
+    "Stack",
+    "Doubly linked list"
+   ],
+   "a": "D",
+   "why": "Insert/delete at a known position is O(1), and moving back and forth is easy."
+  },
+  {
+   "id": "DS07-01",
+   "topic": "DS07",
+   "d": 1,
+   "skill": "understand",
+   "q": "What does binary search require?",
+   "o": [
+    "A linked list",
+    "Sorted data with random access",
+    "Unique keys only",
+    "A hash function"
+   ],
+   "a": "B",
+   "why": "It relies on order and direct access to the middle."
+  },
+  {
+   "id": "DS07-02",
+   "topic": "DS07",
+   "d": 1,
+   "skill": "apply",
+   "q": "About how many comparisons does binary search need at most for 1,024 sorted items?",
+   "o": [
+    "1,024",
+    "11",
+    "32",
+    "512"
+   ],
+   "a": "B",
+   "why": "log₂ 1024 = 10, so about 10–11 comparisons."
+  },
+  {
+   "id": "DS07-03",
+   "topic": "DS07",
+   "d": 2,
+   "skill": "apply",
+   "q": "Binary search for 23 in [4, 9, 15, 23, 30, 41, 50] (index 0–6). Which index is checked first?",
+   "o": [
+    "2",
+    "3",
+    "6",
+    "0"
+   ],
+   "a": "B",
+   "why": "mid = (0 + 6) / 2 = 3, which holds 23: found at once."
+  },
+  {
+   "id": "DS07-04",
+   "topic": "DS07",
+   "d": 2,
+   "skill": "apply",
+   "q": "Same array, searching for 41. Which indices are checked, in order?",
+   "o": [
+    "3, 5",
+    "6, 5",
+    "3, 4, 5",
+    "0, 1, 2, 3, 4, 5"
+   ],
+   "a": "A",
+   "why": "mid 3 (23 < 41) → lo = 4; mid = 5 holds 41."
+  },
+  {
+   "id": "DS07-05",
+   "topic": "DS07",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why is `mid = low + (high - low) / 2` preferred over `(low + high) / 2` in C or Java?",
+   "o": [
+    "It avoids integer overflow when low + high is very large",
+    "It works on unsorted data",
+    "It is faster",
+    "It rounds up"
+   ],
+   "a": "A",
+   "why": "low + high can exceed the int range."
+  },
+  {
+   "id": "DS07-06",
+   "topic": "DS07",
+   "d": 2,
+   "skill": "understand",
+   "q": "What is the worst-case time of linear search on n items?",
+   "o": [
+    "O(n)",
+    "O(log n)",
+    "O(1)",
+    "O(n log n)"
+   ],
+   "a": "A",
+   "why": "It may have to check every item."
+  },
+  {
+   "id": "DS07-07",
+   "topic": "DS07",
+   "d": 3,
+   "skill": "analyze",
+   "q": "`while (lo <= hi) { mid = (lo + hi) / 2; if (a[mid] < x) lo = mid; else if (a[mid] > x) hi = mid - 1; else return mid; }` What is the bug?",
+   "o": [
+    "There is no bug",
+    "hi should be mid + 1",
+    "The condition should be lo < hi",
+    "lo = mid can loop forever; it should be lo = mid + 1"
+   ],
+   "a": "D",
+   "why": "When lo == mid, nothing changes and the loop repeats."
+  },
+  {
+   "id": "DS07-08",
+   "topic": "DS07",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A list of 500 phone numbers is searched only once. Should you sort it first to use binary search?",
+   "o": [
+    "No: sorting (O(n log n)) costs more than one linear search (O(n))",
+    "Yes, binary search is always better",
+    "No, use a stack",
+    "Yes, sorting is free"
+   ],
+   "a": "A",
+   "why": "Sorting pays off only when many searches follow."
+  },
+  {
+   "id": "DS08-01",
+   "topic": "DS08",
+   "d": 1,
+   "skill": "understand",
+   "q": "What is the average time to search a well-designed hash table?",
+   "o": [
+    "O(1)",
+    "O(log n)",
+    "O(n)",
+    "O(n log n)"
+   ],
+   "a": "A",
+   "why": "Keys go almost directly to their slot."
+  },
+  {
+   "id": "DS08-02",
+   "topic": "DS08",
+   "d": 1,
+   "skill": "understand",
+   "q": "In chaining, colliding keys are:",
+   "o": [
+    "Hashed with a second function",
+    "Rejected",
+    "Moved to the next empty slot",
+    "Stored in a list at the same slot"
+   ],
+   "a": "D",
+   "why": "Each slot keeps a chain of entries."
+  },
+  {
+   "id": "DS08-03",
+   "topic": "DS08",
+   "d": 2,
+   "skill": "apply",
+   "q": "Using h(k) = k mod 10 and linear probing, keys 23, 33, 43 are inserted into an empty table. Where does 43 go?",
+   "o": [
+    "3",
+    "5",
+    "6",
+    "4"
+   ],
+   "a": "B",
+   "why": "23 → 3, 33 → 4 (3 taken), 43 → 5."
+  },
+  {
+   "id": "DS08-04",
+   "topic": "DS08",
+   "d": 2,
+   "skill": "apply",
+   "q": "A table has 20 slots and 15 keys. What is the load factor?",
+   "o": [
+    "15",
+    "1.33",
+    "0.75",
+    "0.25"
+   ],
+   "a": "C",
+   "why": "α = 15 / 20 = 0.75."
+  },
+  {
+   "id": "DS08-05",
+   "topic": "DS08",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Which problem is typical of linear probing?",
+   "o": [
+    "Keys being sorted",
+    "The load factor going above 1",
+    "Lists growing at one slot",
+    "Primary clustering: long runs of occupied slots"
+   ],
+   "a": "D",
+   "why": "Consecutive probes make filled runs grow and merge."
+  },
+  {
+   "id": "DS08-06",
+   "topic": "DS08",
+   "d": 2,
+   "skill": "understand",
+   "q": "With quadratic probing, after a collision at index h, the next slots tried are:",
+   "o": [
+    "h+1, h+4, h+9",
+    "Chosen randomly",
+    "h+2, h+4, h+6",
+    "h+1, h+2, h+3"
+   ],
+   "a": "A",
+   "why": "Offsets are 1², 2², 3², …"
+  },
+  {
+   "id": "DS08-07",
+   "topic": "DS08",
+   "d": 3,
+   "skill": "analyze",
+   "q": "In an open-addressing table, a key is deleted by simply setting its slot to empty. What can go wrong?",
+   "o": [
+    "Searches for keys placed after it in the probe sequence stop early and miss them",
+    "The table becomes sorted",
+    "The load factor becomes negative",
+    "Nothing"
+   ],
+   "a": "A",
+   "why": "A tombstone marker is needed so probing continues past deleted slots."
+  },
+  {
+   "id": "DS08-08",
+   "topic": "DS08",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A dictionary app needs fast lookup by word and also an alphabetical listing. Which is best?",
+   "o": [
+    "Linked list",
+    "Hash table only",
+    "A balanced search tree (or a hash table plus sorting when listing)",
+    "Unsorted array"
+   ],
+   "a": "C",
+   "why": "Hash tables are fast but unordered; balanced BSTs give O(log n) lookup and in-order listing."
+  },
+  {
+   "id": "DS09-01",
+   "topic": "DS09",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which traversal of a BST visits keys in ascending order?",
+   "o": [
+    "In-order",
+    "Level-order",
+    "Post-order",
+    "Pre-order"
+   ],
+   "a": "A",
+   "why": "Left subtree, node, right subtree gives sorted order."
+  },
+  {
+   "id": "DS09-02",
+   "topic": "DS09",
+   "d": 1,
+   "skill": "understand",
+   "q": "A node with no children is called:",
+   "o": [
+    "Leaf",
+    "Root",
+    "Parent",
+    "Edge"
+   ],
+   "a": "A",
+   "why": "Leaves are at the ends of the tree."
+  },
+  {
+   "id": "DS09-03",
+   "topic": "DS09",
+   "d": 2,
+   "skill": "apply",
+   "q": "Insert 40, 20, 60, 10, 30 into an empty BST. What is the pre-order traversal?",
+   "o": [
+    "10 20 30 40 60",
+    "40 20 10 30 60",
+    "40 20 60 10 30",
+    "10 30 20 60 40"
+   ],
+   "a": "B",
+   "why": "Pre-order: node, left, right: 40, (20, 10, 30), 60."
+  },
+  {
+   "id": "DS09-04",
+   "topic": "DS09",
+   "d": 2,
+   "skill": "apply",
+   "q": "For the same tree, what is the post-order traversal?",
+   "o": [
+    "10 20 30 40 60",
+    "40 20 10 30 60",
+    "40 60 20 30 10",
+    "10 30 20 60 40"
+   ],
+   "a": "D",
+   "why": "Left, right, node: 10, 30, 20, 60, 40."
+  },
+  {
+   "id": "DS09-05",
+   "topic": "DS09",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Keys 1, 2, 3, 4, 5, 6 are inserted in this order into an empty BST. What is the height and search cost?",
+   "o": [
+    "Height 2; O(log n)",
+    "Height 0; O(1)",
+    "Height 5; search is O(n)",
+    "Height 3; O(1)"
+   ],
+   "a": "C",
+   "why": "Each key goes to the right: a skewed tree."
+  },
+  {
+   "id": "DS09-06",
+   "topic": "DS09",
+   "d": 2,
+   "skill": "understand",
+   "q": "When deleting a BST node that has two children, it is usually replaced by:",
+   "o": [
+    "Its parent",
+    "Its in-order successor (smallest key in its right subtree)",
+    "Any leaf",
+    "The root"
+   ],
+   "a": "B",
+   "why": "The successor keeps the BST order valid."
+  },
+  {
+   "id": "DS09-07",
+   "topic": "DS09",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Which traversal is used to free all nodes of a tree safely (children before parent)?",
+   "o": [
+    "Level-order",
+    "Post-order",
+    "Pre-order",
+    "In-order"
+   ],
+   "a": "B",
+   "why": "Post-order visits both subtrees before the node itself."
+  },
+  {
+   "id": "DS09-08",
+   "topic": "DS09",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A system inserts keys that arrive mostly in increasing order and needs fast lookups. What should it use?",
+   "o": [
+    "An unsorted array",
+    "A self-balancing tree such as AVL or red-black",
+    "A plain BST",
+    "A sorted linked list"
+   ],
+   "a": "B",
+   "why": "Balancing keeps height O(log n) even for sorted input."
+  },
+  {
+   "id": "DS10-01",
+   "topic": "DS10",
+   "d": 1,
+   "skill": "understand",
+   "q": "In a max-heap, where is the largest element?",
+   "o": [
+    "In the left child of the root",
+    "At the root",
+    "At the last leaf",
+    "Anywhere"
+   ],
+   "a": "B",
+   "why": "Heap order puts the maximum at the root."
+  },
+  {
+   "id": "DS10-02",
+   "topic": "DS10",
+   "d": 1,
+   "skill": "apply",
+   "q": "A heap stored in a 0-based array: what are the indices of the children of index 3?",
+   "o": [
+    "3 and 4",
+    "4 and 5",
+    "7 and 8",
+    "6 and 7"
+   ],
+   "a": "C",
+   "why": "2 × 3 + 1 = 7 and 2 × 3 + 2 = 8."
+  },
+  {
+   "id": "DS10-03",
+   "topic": "DS10",
+   "d": 2,
+   "skill": "apply",
+   "q": "Insert 15 into the max-heap [20, 10, 12, 5, 8]. After sifting up, the array is:",
+   "o": [
+    "[15, 20, 12, 5, 8, 10]",
+    "[20, 15, 12, 5, 8, 10]",
+    "[20, 10, 15, 5, 8, 12]",
+    "[20, 10, 12, 5, 8, 15]"
+   ],
+   "a": "C",
+   "why": "15 goes to index 5; its parent is index 2 (12); swap; then the parent 20 is larger, so stop."
+  },
+  {
+   "id": "DS10-04",
+   "topic": "DS10",
+   "d": 2,
+   "skill": "understand",
+   "q": "What is the maximum allowed difference between the heights of the two subtrees of any AVL node?",
+   "o": [
+    "2",
+    "1",
+    "0",
+    "log n"
+   ],
+   "a": "B",
+   "why": "The balance factor must be −1, 0 or +1."
+  },
+  {
+   "id": "DS10-05",
+   "topic": "DS10",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why do databases use B-trees or B+ trees instead of binary search trees for indexes?",
+   "o": [
+    "They use less CPU per comparison",
+    "Wide nodes keep the tree shallow, so fewer slow disk reads are needed",
+    "They keep data unsorted",
+    "They are simpler to code"
+   ],
+   "a": "B",
+   "why": "Each node fits a disk block with many keys."
+  },
+  {
+   "id": "DS10-06",
+   "topic": "DS10",
+   "d": 2,
+   "skill": "apply",
+   "q": "Inserting 10, 20, 30 into an empty AVL tree causes imbalance at 10. Which rotation fixes it?",
+   "o": [
+    "A left-right rotation",
+    "A right rotation (LL case)",
+    "No rotation is needed",
+    "A left rotation (RR case)"
+   ],
+   "a": "D",
+   "why": "The heavy side is right-right, fixed by a single left rotation; 20 becomes the root."
+  },
+  {
+   "id": "DS10-07",
+   "topic": "DS10",
+   "d": 3,
+   "skill": "analyze",
+   "q": "What is the cost of building a heap from n unsorted items with the bottom-up heapify method?",
+   "o": [
+    "O(n)",
+    "O(n²)",
+    "O(n log n)",
+    "O(log n)"
+   ],
+   "a": "A",
+   "why": "Most nodes are near the bottom and sift down only a little, giving O(n) overall."
+  },
+  {
+   "id": "DS10-08",
+   "topic": "DS10",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A scheduler must repeatedly take the task with the earliest deadline and add new tasks often. Which structure is best?",
+   "o": [
+    "Min-heap keyed by deadline",
+    "AVL tree storing tasks by name",
+    "Linked list",
+    "Sorted array"
+   ],
+   "a": "A",
+   "why": "O(log n) insert and remove-min, O(1) peek."
+  },
+  {
+   "id": "DS11-01",
+   "topic": "DS11",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which data structure does BFS use?",
+   "o": [
+    "Hash table",
+    "Queue",
+    "Heap",
+    "Stack"
+   ],
+   "a": "B",
+   "why": "BFS processes vertices in first-in, first-out order."
+  },
+  {
+   "id": "DS11-02",
+   "topic": "DS11",
+   "d": 1,
+   "skill": "understand",
+   "q": "An adjacency matrix for a graph with V vertices uses how much memory?",
+   "o": [
+    "O(E)",
+    "O(V²)",
+    "O(V)",
+    "O(V + E)"
+   ],
+   "a": "B",
+   "why": "It is a V × V table."
+  },
+  {
+   "id": "DS11-03",
+   "topic": "DS11",
+   "d": 2,
+   "skill": "apply",
+   "q": "Graph: A–B, A–C, B–D, C–D, D–E (undirected), neighbours in alphabetical order. What is the BFS order from A?",
+   "o": [
+    "A B D C E",
+    "A B D E C",
+    "A C B D E",
+    "A B C D E"
+   ],
+   "a": "D",
+   "why": "Level 0: A; level 1: B, C; level 2: D; level 3: E."
+  },
+  {
+   "id": "DS11-04",
+   "topic": "DS11",
+   "d": 2,
+   "skill": "apply",
+   "q": "Same graph, recursive DFS from A with alphabetical neighbours. What order?",
+   "o": [
+    "A C D B E",
+    "A B C E D",
+    "A B C D E",
+    "A B D C E"
+   ],
+   "a": "D",
+   "why": "A → B → D → C (from D) → then E (from D)."
+  },
+  {
+   "id": "DS11-05",
+   "topic": "DS11",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Courses with prerequisites form a directed graph. Which algorithm gives a valid order to take them?",
+   "o": [
+    "Binary search",
+    "Prim's algorithm",
+    "Level-order traversal of a BST",
+    "Topological sort"
+   ],
+   "a": "D",
+   "why": "Topological order puts every prerequisite first (if there is no cycle)."
+  },
+  {
+   "id": "DS11-06",
+   "topic": "DS11",
+   "d": 2,
+   "skill": "understand",
+   "q": "For a sparse graph with 10,000 vertices and 20,000 edges, which representation is better?",
+   "o": [
+    "Adjacency matrix",
+    "Adjacency list",
+    "Both are the same",
+    "Neither can store it"
+   ],
+   "a": "B",
+   "why": "The matrix would need 100 million cells; the list needs about V + E entries."
+  },
+  {
+   "id": "DS11-07",
+   "topic": "DS11",
+   "d": 3,
+   "skill": "analyze",
+   "q": "A road map has distances of different lengths on each road. Why is BFS not suitable for the shortest route?",
+   "o": [
+    "BFS cannot visit all vertices",
+    "BFS minimises the number of edges, not the total weight",
+    "BFS needs a stack",
+    "BFS works only on trees"
+   ],
+   "a": "B",
+   "why": "With different weights, use Dijkstra's algorithm."
+  },
+  {
+   "id": "DS11-08",
+   "topic": "DS11",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Kahn's topological sort finishes but 3 vertices were never removed. What does this mean?",
+   "o": [
+    "The algorithm has a bug",
+    "The graph contains a cycle, so no topological order exists",
+    "The graph is disconnected",
+    "The graph is undirected"
+   ],
+   "a": "B",
+   "why": "Vertices in a cycle never reach in-degree 0."
+  },
+  {
+   "id": "DS12-01",
+   "topic": "DS12",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which garbage collection method cannot reclaim objects that refer to each other in a cycle?",
+   "o": [
+    "Reference counting",
+    "Copying collection",
+    "Mark and sweep",
+    "Generational collection"
+   ],
+   "a": "A",
+   "why": "Each object in the cycle keeps the other's count above zero."
+  },
+  {
+   "id": "DS12-02",
+   "topic": "DS12",
+   "d": 1,
+   "skill": "understand",
+   "q": "What is external fragmentation?",
+   "o": [
+    "Memory used by the stack",
+    "A memory leak",
+    "Free memory split into small pieces that cannot satisfy a large request",
+    "Wasted space inside an allocated block"
+   ],
+   "a": "C",
+   "why": "The total is enough, but no single piece is."
+  },
+  {
+   "id": "DS12-03",
+   "topic": "DS12",
+   "d": 2,
+   "skill": "apply",
+   "q": "Free blocks of 20 KB, 50 KB and 30 KB (in that order). A 25 KB request with **best fit** takes which block?",
+   "o": [
+    "30 KB",
+    "20 KB",
+    "None",
+    "50 KB"
+   ],
+   "a": "A",
+   "why": "Best fit picks the smallest block that is big enough: 30 KB."
+  },
+  {
+   "id": "DS12-04",
+   "topic": "DS12",
+   "d": 2,
+   "skill": "apply",
+   "q": "Same blocks, a 25 KB request with **first fit** takes:",
+   "o": [
+    "None",
+    "30 KB",
+    "20 KB",
+    "50 KB"
+   ],
+   "a": "D",
+   "why": "First fit takes the first block that is large enough: 50 KB."
+  },
+  {
+   "id": "DS12-05",
+   "topic": "DS12",
+   "d": 2,
+   "skill": "analyze",
+   "q": "What does the 'mark' phase of mark-and-sweep mark?",
+   "o": [
+    "Objects reachable from the roots (stack, globals, registers)",
+    "Objects created most recently",
+    "Objects with a count of zero",
+    "The largest objects"
+   ],
+   "a": "A",
+   "why": "Everything not marked is garbage."
+  },
+  {
+   "id": "DS12-06",
+   "topic": "DS12",
+   "d": 2,
+   "skill": "understand",
+   "q": "Why do generational collectors collect the young generation more often?",
+   "o": [
+    "Old objects cannot be collected",
+    "To avoid marking",
+    "Most objects die young, so collecting there frees a lot quickly",
+    "Young objects are larger"
+   ],
+   "a": "C",
+   "why": "This is the generational hypothesis."
+  },
+  {
+   "id": "DS12-07",
+   "topic": "DS12",
+   "d": 3,
+   "skill": "analyze",
+   "q": "A Java program's memory keeps growing because a static list keeps adding objects that are never used again. Why doesn't the garbage collector free them?",
+   "o": [
+    "Java has no garbage collector",
+    "They are still reachable through the static list",
+    "Static lists are on the stack",
+    "The objects are too small"
+   ],
+   "a": "B",
+   "why": "Reachable objects are never collected, even if logically unused."
+  },
+  {
+   "id": "DS12-08",
+   "topic": "DS12",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A real-time control program cannot tolerate unpredictable pauses. Which approach suits it best?",
+   "o": [
+    "Relying on the OS to swap",
+    "Allocating new objects freely in every loop",
+    "A stop-the-world mark-and-sweep collector",
+    "Pre-allocated or manually managed memory (or a real-time/incremental collector)"
+   ],
+   "a": "D",
+   "why": "Avoiding long collection pauses is essential for real-time systems."
+  }
+ ]
+}
