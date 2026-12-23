@@ -1,0 +1,1948 @@
+{
+ "course": "OOP",
+ "notes": {
+  "OOP01": {
+   "oneLine": "**Object-oriented design** models a program as **objects** that combine data and behaviour, built on four ideas: **encapsulation, abstraction, inheritance and polymorphism**.",
+   "points": [
+    "History: Simula (1960s) introduced classes; Smalltalk made 'everything an object'; C++ (1980s), Java and Python made OOP mainstream.",
+    "**Procedural** code organises around functions acting on shared data; **OOP** organises around objects that own their data.",
+    "**Encapsulation**: keep data and the methods that use it together, and hide the details.",
+    "**Abstraction**: show only what matters (what an object does), not how.",
+    "**Inheritance**: a new class reuses and extends an existing one (is-a).",
+    "**Polymorphism**: one interface, many forms: the same call behaves differently for different objects.",
+    "Benefits: reuse, easier maintenance, modelling real things, safer changes."
+   ],
+   "table": {
+    "head": [
+     "Pillar",
+     "Idea",
+     "Example"
+    ],
+    "rows": [
+     [
+      "Encapsulation",
+      "Bundle and hide data",
+      "private balance, public deposit()"
+     ],
+     [
+      "Abstraction",
+      "Expose what, hide how",
+      "car.start() without engine details"
+     ],
+     [
+      "Inheritance",
+      "is-a reuse",
+      "SavingsAccount is an Account"
+     ],
+     [
+      "Polymorphism",
+      "Same call, different behaviour",
+      "shape.area() for Circle and Square"
+     ]
+    ]
+   },
+   "trap": "Encapsulation and abstraction are related but not the same: **encapsulation** is the mechanism (bundling and hiding); **abstraction** is the design idea (showing only essentials).",
+   "remember": "A PIE: Abstraction, Polymorphism, Inheritance, Encapsulation.",
+   "mistakes": [
+    "Thinking a language with classes automatically gives good OOP design.",
+    "Using inheritance just to reuse code when the relation is not 'is-a'."
+   ],
+   "summary": [
+    "Objects = data + behaviour.",
+    "Four pillars.",
+    "OOP vs procedural organisation."
+   ]
+  },
+  "OOP02": {
+   "oneLine": "A **class** is a blueprint that defines data members and member functions; an **object** is an instance of it. **Encapsulation** keeps data private and exposes it through public methods.",
+   "points": [
+    "Defining a class creates a **type**; no memory for data is used until an object is created.",
+    "Each object has its **own copy** of non-static data members; member functions are shared.",
+    "In C++ class members are **private by default**; struct members are **public by default**.",
+    "**Getters/setters** control access and can validate values (e.g. reject negative marks).",
+    "Access members with `.` on objects and `->` on pointers to objects.",
+    "Python: attributes are public by convention; a leading underscore `_x` signals 'internal'; `__x` triggers name mangling."
+   ],
+   "code": {
+    "lang": "cpp",
+    "source": "class Account {\n    double balance = 0;                 // private by default\npublic:\n    void deposit(double amt) { if (amt > 0) balance += amt; }\n    double getBalance() const { return balance; }\n};\nint main() {\n    Account a, b;\n    a.deposit(500); a.deposit(-50);     // invalid deposit ignored\n    b.deposit(200);\n    cout << a.getBalance() << \" \" << b.getBalance();\n    // a.balance = 1e9;  // error: 'balance' is private\n}",
+    "output": "500 200",
+    "title": "Encapsulated data, separate objects"
+   },
+   "table": {
+    "head": [
+     "Term",
+     "Meaning"
+    ],
+    "rows": [
+     [
+      "Class",
+      "Blueprint / type"
+     ],
+     [
+      "Object",
+      "An instance with its own data"
+     ],
+     [
+      "Data member",
+      "Attribute (state)"
+     ],
+     [
+      "Member function",
+      "Method (behaviour)"
+     ],
+     [
+      "Encapsulation",
+      "Private data, public methods"
+     ]
+    ]
+   },
+   "trap": "In C++, `class` and `struct` differ only in **default access**: private for class, public for struct.",
+   "remember": "Class = cookie cutter, object = cookie.",
+   "mistakes": [
+    "Making all data members public 'for convenience'.",
+    "Thinking member functions are copied into every object."
+   ],
+   "summary": [
+    "Class vs object.",
+    "Private data, public interface.",
+    "Each object has its own state."
+   ]
+  },
+  "OOP03": {
+   "oneLine": "A **constructor** sets up a new object; a **destructor** cleans up when it is destroyed. **Access modifiers** (public, private, protected) decide who can use each member.",
+   "points": [
+    "A constructor has the **class name** and **no return type**; it runs automatically on creation.",
+    "Kinds: **default** (no parameters), **parameterised**, **copy constructor** (`ClassName(const ClassName &other)`).",
+    "If you write no constructor, the compiler provides a default one; once you write any constructor, the implicit default one is not generated.",
+    "A **destructor** `~ClassName()` takes no parameters and cannot be overloaded; use it to free resources (heap memory, files).",
+    "Objects are destroyed in **reverse order of construction**.",
+    "**public**: everyone; **private**: only the class (and friends); **protected**: the class and its derived classes.",
+    "**Shallow copy** copies pointer values (two objects share memory); a **deep copy** allocates new memory."
+   ],
+   "code": {
+    "lang": "cpp",
+    "source": "class Demo {\n    string name;\npublic:\n    Demo(string n) : name(n) { cout << \"make \" << name << endl; }\n    ~Demo()                  { cout << \"free \" << name << endl; }\n};\nint main() {\n    Demo a(\"A\");\n    Demo b(\"B\");\n}   // end of scope",
+    "output": "make A\nmake B\nfree B\nfree A",
+    "title": "Construction and destruction order"
+   },
+   "table": {
+    "head": [
+     "Modifier",
+     "Same class",
+     "Derived class",
+     "Outside code"
+    ],
+    "rows": [
+     [
+      "public",
+      "Yes",
+      "Yes",
+      "Yes"
+     ],
+     [
+      "protected",
+      "Yes",
+      "Yes",
+      "No"
+     ],
+     [
+      "private",
+      "Yes",
+      "No",
+      "No"
+     ]
+    ]
+   },
+   "trap": "Defining only `Student(string name)` means `Student s;` **fails**: no default constructor is generated any more.",
+   "remember": "Constructors: same name, no return type. Destructors: ~name, no parameters, reverse order.",
+   "mistakes": [
+    "Giving a constructor a return type (even void).",
+    "Relying on a shallow copy for a class that owns heap memory (double delete)."
+   ],
+   "summary": [
+    "Default, parameterised and copy constructors.",
+    "Destructor frees resources, reverse order.",
+    "public / protected / private."
+   ]
+  },
+  "OOP04": {
+   "oneLine": "A **const member function** promises not to change the object; a **static** member belongs to the **class**, shared by all objects, not to any one object.",
+   "points": [
+    "`int get() const;` can be called on const objects and cannot modify data members (except `mutable` ones).",
+    "A **const object** can call only const member functions.",
+    "A **static data member** has one copy for the whole class (e.g. a counter of objects). In C++ it is defined once outside the class (or `inline static` in C++17).",
+    "A **static member function** has **no `this` pointer**, so it can use only static members. Call it as `ClassName::f()`.",
+    "**Non-static** members: one copy per object, accessed through an object.",
+    "`this` is a pointer to the current object, available in non-static member functions."
+   ],
+   "code": {
+    "lang": "cpp",
+    "source": "class Student {\n    static int count;          // shared by all objects\n    string name;\npublic:\n    Student(string n) : name(n) { count++; }\n    string getName() const { return name; }\n    static int total() { return count; }   // no 'this'\n};\nint Student::count = 0;\nint main() {\n    Student a(\"Hira\"), b(\"Zara\");\n    const Student c(\"Amna\");\n    cout << Student::total() << \" \" << c.getName();\n}",
+    "output": "3 Amna",
+    "title": "static counter and const getter"
+   },
+   "table": {
+    "head": [
+     "",
+     "Non-static member",
+     "Static member"
+    ],
+    "rows": [
+     [
+      "Copies",
+      "One per object",
+      "One per class"
+     ],
+     [
+      "Accessed by",
+      "object.member",
+      "Class::member"
+     ],
+     [
+      "this pointer",
+      "Yes",
+      "No"
+     ],
+     [
+      "Can use",
+      "All members",
+      "Only static members"
+     ]
+    ]
+   },
+   "trap": "A static member function **cannot** read a non-static data member: there is no object (`this`) to read it from.",
+   "remember": "const after the parameters = 'won't change me'. static = 'belongs to the class'.",
+   "mistakes": [
+    "Calling a non-const method on a const object.",
+    "Forgetting to define a static data member outside the class (linker error)."
+   ],
+   "summary": [
+    "const member functions and const objects.",
+    "Static data: one shared copy.",
+    "Static functions: no this."
+   ]
+  },
+  "OOP05": {
+   "oneLine": "**Function overloading** lets several functions share one name with different **parameter lists**; **operator overloading** gives operators like `+` or `==` a meaning for your own classes.",
+   "points": [
+    "Overloads must differ in the **number or types** of parameters. A different **return type alone is not enough**.",
+    "The compiler chooses the overload at **compile time** (static polymorphism).",
+    "Ambiguous calls (two equally good matches) are compile errors.",
+    "Operators are overloaded with functions named `operator+`, `operator==`, `operator<<` etc., as members or non-members.",
+    "`<<` for output is usually a **non-member (friend)** function because the left operand is `ostream`.",
+    "Cannot be overloaded in C++: `::`, `.`, `.*`, `?:` and `sizeof`. You cannot create new operators or change precedence."
+   ],
+   "code": {
+    "lang": "cpp",
+    "source": "struct Money {\n    int rs;\n    Money operator+(const Money &o) const { return {rs + o.rs}; }\n    bool operator==(const Money &o) const { return rs == o.rs; }\n};\nint area(int s)          { return s * s; }\nint area(int l, int w)   { return l * w; }\nint main() {\n    Money a{100}, b{250};\n    Money c = a + b;\n    cout << c.rs << \" \" << (c == Money{350}) << \" \" << area(4) << \" \" << area(2, 5);\n}",
+    "output": "350 1 16 10",
+    "title": "Operator and function overloading"
+   },
+   "table": {
+    "head": [
+     "Overloadable?",
+     "Operators"
+    ],
+    "rows": [
+     [
+      "Yes",
+      "+ - * / == < << >> [] () ++ -- ="
+     ],
+     [
+      "No",
+      ":: . .* ?: sizeof"
+     ]
+    ]
+   },
+   "trap": "`int f(int)` and `double f(int)` **cannot** coexist: overloads must differ in parameters, not only return type.",
+   "remember": "Same name + different parameters = overloading (decided at compile time).",
+   "mistakes": [
+    "Expecting overloading to work on return type.",
+    "Making `operator<<` a member function of your class (the left side would have to be your object)."
+   ],
+   "summary": [
+    "Function overloading by parameter list.",
+    "Operator overloading for user types.",
+    "Some operators cannot be overloaded."
+   ]
+  },
+  "OOP06": {
+   "oneLine": "Good design starts by finding **classes** (usually nouns in the problem) and their **relationships**: association, **aggregation** (weak has-a), **composition** (strong has-a) and inheritance (is-a).",
+   "points": [
+    "**Noun analysis**: nouns → candidate classes or attributes; verbs → methods or relationships.",
+    "**Association**: objects know about each other (Teacher teaches Course).",
+    "**Aggregation**: a whole has parts that can **exist on their own** (Department has Teachers). UML: hollow diamond.",
+    "**Composition**: a whole **owns** its parts; the parts die with it (House has Rooms). UML: filled diamond.",
+    "**Inheritance (generalisation)**: is-a. UML: hollow triangle arrow to the parent.",
+    "Rule of thumb: **favour composition over inheritance** when the relation is has-a."
+   ],
+   "code": {
+    "lang": "cpp",
+    "source": "class Engine { public: void start() {} };\nclass Car {\n    Engine engine;              // composition: created and destroyed with Car\n    Driver *driver = nullptr;   // aggregation: Driver lives independently\npublic:\n    void drive() { engine.start(); }\n};",
+    "title": "Composition vs aggregation in code"
+   },
+   "table": {
+    "head": [
+     "Relation",
+     "Meaning",
+     "Lifetime",
+     "UML"
+    ],
+    "rows": [
+     [
+      "Association",
+      "uses / knows",
+      "Independent",
+      "Plain line"
+     ],
+     [
+      "Aggregation",
+      "has-a (shared)",
+      "Part can live alone",
+      "Hollow diamond"
+     ],
+     [
+      "Composition",
+      "owns-a",
+      "Part dies with whole",
+      "Filled diamond"
+     ],
+     [
+      "Inheritance",
+      "is-a",
+      "One object",
+      "Hollow triangle"
+     ]
+    ]
+   },
+   "trap": "The deciding question for aggregation vs composition: **if the whole is destroyed, does the part still make sense?** Yes → aggregation; no → composition.",
+   "remember": "Filled diamond = full ownership (composition).",
+   "mistakes": [
+    "Using inheritance for has-a relations (Car extends Engine).",
+    "Turning every noun into a class, even simple attributes like 'name'."
+   ],
+   "summary": [
+    "Find classes from nouns, methods from verbs.",
+    "Association, aggregation, composition, inheritance.",
+    "Prefer composition for has-a."
+   ]
+  },
+  "OOP07": {
+   "oneLine": "**Inheritance** lets a **derived** class reuse and extend a **base** class (is-a). C++ also allows **multiple inheritance**, which can cause the **diamond problem**.",
+   "points": [
+    "Syntax: `class Student : public Person { … };`. The derived class gets the base's members (private ones exist but cannot be accessed directly).",
+    "Types: single, multilevel (A → B → C), hierarchical (one base, many children), multiple (two bases), hybrid.",
+    "Inheritance mode: `public` keeps public/protected as they are; `protected` makes them protected; `private` makes them private.",
+    "**Construction order**: base constructor first, then derived. **Destruction**: derived first, then base.",
+    "A derived class can **override** a base method by redefining it; call the base version with `Base::method()`.",
+    "**Diamond problem**: D inherits from B and C, both from A → D gets two copies of A. Fix with **virtual inheritance** (`class B : virtual public A`).",
+    "Java and C# allow only single class inheritance (multiple interfaces instead)."
+   ],
+   "code": {
+    "lang": "cpp",
+    "source": "class Person {\npublic:  Person()  { cout << \"Person \"; }\n         ~Person() { cout << \"~Person \"; }\n};\nclass Student : public Person {\npublic:  Student()  { cout << \"Student \"; }\n         ~Student() { cout << \"~Student \"; }\n};\nint main() { Student s; }",
+    "output": "Person Student ~Student ~Person",
+    "title": "Base first in, last out"
+   },
+   "table": {
+    "head": [
+     "Base member",
+     "public inheritance",
+     "protected inh.",
+     "private inh."
+    ],
+    "rows": [
+     [
+      "public",
+      "public",
+      "protected",
+      "private"
+     ],
+     [
+      "protected",
+      "protected",
+      "protected",
+      "private"
+     ],
+     [
+      "private",
+      "not accessible",
+      "not accessible",
+      "not accessible"
+     ]
+    ]
+   },
+   "trap": "A derived class **cannot** access the base's **private** members directly, even with public inheritance; use protected members or public methods.",
+   "remember": "Build from the bottom (base) up; tear down from the top (derived).",
+   "mistakes": [
+    "Expecting the derived constructor to run first.",
+    "Forgetting virtual inheritance in a diamond."
+   ],
+   "summary": [
+    "Types of inheritance and modes.",
+    "Constructor/destructor order.",
+    "Diamond problem and virtual inheritance."
+   ]
+  },
+  "OOP08": {
+   "oneLine": "**Run-time polymorphism** lets a base-class pointer or reference call the **derived** version of a method through **virtual functions**. An **abstract class** has at least one **pure virtual** function and cannot be instantiated; an **interface** has only pure virtual functions.",
+   "points": [
+    "Mark a method `virtual` in the base class; derived classes **override** it (use `override` to let the compiler check).",
+    "The call is resolved at **run time** by the object's real type (dynamic binding), via a **vtable**.",
+    "Without `virtual`, a base pointer calls the **base** version (static binding).",
+    "**Pure virtual**: `virtual double area() = 0;`. A class with one is **abstract**; derived classes must implement it or stay abstract.",
+    "Give a polymorphic base class a **virtual destructor**, or deleting a derived object through a base pointer will not run the derived destructor.",
+    "Java/C#: `interface` and `abstract class` keywords; Python: `abc.ABC` with `@abstractmethod`."
+   ],
+   "code": {
+    "lang": "cpp",
+    "source": "class Shape {\npublic:\n    virtual double area() const = 0;      // pure virtual: Shape is abstract\n    virtual ~Shape() = default;\n};\nclass Circle : public Shape { double r; public: Circle(double r) : r(r) {}\n    double area() const override { return 3.14 * r * r; } };\nclass Square : public Shape { double s; public: Square(double s) : s(s) {}\n    double area() const override { return s * s; } };\nint main() {\n    Shape *list[] = { new Circle(1), new Square(2) };\n    for (Shape *s : list) { cout << s->area() << \" \"; delete s; }\n}",
+    "output": "3.14 4",
+    "title": "One call, two behaviours"
+   },
+   "table": {
+    "head": [
+     "",
+     "Overloading",
+     "Overriding"
+    ],
+    "rows": [
+     [
+      "Where",
+      "Same class (or scope)",
+      "Base and derived classes"
+     ],
+     [
+      "Signature",
+      "Different parameters",
+      "Same signature"
+     ],
+     [
+      "Decided",
+      "Compile time",
+      "Run time (virtual)"
+     ],
+     [
+      "Polymorphism type",
+      "Static",
+      "Dynamic"
+     ]
+    ]
+   },
+   "trap": "`Shape s;` does not compile if Shape is abstract, but `Shape *p;` and `Shape &r` are fine: you cannot create an abstract object, only point to derived ones.",
+   "remember": "virtual + base pointer/reference = derived behaviour at run time.",
+   "mistakes": [
+    "Forgetting `virtual`, so the base method runs.",
+    "No virtual destructor in a base class used polymorphically."
+   ],
+   "summary": [
+    "Virtual functions and dynamic binding.",
+    "Pure virtual → abstract class; all pure → interface.",
+    "Virtual destructors."
+   ]
+  },
+  "OOP09": {
+   "oneLine": "**Generic programming** writes code once for many types using **templates**; the **STL** provides ready-made generic **containers**, **iterators** and **algorithms**.",
+   "points": [
+    "**Function template**: `template <typename T> T maxOf(T a, T b)`; the compiler generates a version for each type used (**instantiation**, at compile time).",
+    "**Class template**: `template <typename T> class Stack { … };` used as `Stack<int>`.",
+    "STL containers: **sequence** (`vector`, `deque`, `list`), **associative** (`set`, `map`, sorted, usually red-black trees, O(log n)), **unordered** (`unordered_map`, hash tables, average O(1)).",
+    "Adapters: `stack`, `queue`, `priority_queue`.",
+    "**Iterators** connect containers to **algorithms** such as `sort`, `find`, `count`, `reverse`.",
+    "`vector` gives O(1) random access and amortised O(1) `push_back`; inserting in the middle is O(n)."
+   ],
+   "code": {
+    "lang": "cpp",
+    "source": "template <typename T>\nT maxOf(T a, T b) { return a > b ? a : b; }\n\nint main() {\n    vector<int> v = {5, 2, 9, 1};\n    sort(v.begin(), v.end());\n    map<string, int> marks = {{\"Zara\", 74}, {\"Hira\", 88}};\n    cout << maxOf(3, 7) << \" \" << maxOf(2.5, 1.5) << \" \" << v[0] << \" \" << marks.begin()->first;\n}",
+    "output": "7 2.5 1 Hira",
+    "title": "A template and some STL"
+   },
+   "table": {
+    "head": [
+     "Container",
+     "Structure",
+     "Find",
+     "Notes"
+    ],
+    "rows": [
+     [
+      "vector",
+      "Dynamic array",
+      "O(n)",
+      "O(1) index access"
+     ],
+     [
+      "list",
+      "Doubly linked list",
+      "O(n)",
+      "O(1) insert at an iterator"
+     ],
+     [
+      "set / map",
+      "Balanced BST",
+      "O(log n)",
+      "Sorted keys"
+     ],
+     [
+      "unordered_map",
+      "Hash table",
+      "O(1) average",
+      "No order"
+     ]
+    ]
+   },
+   "trap": "`std::map` keeps keys **sorted**; `std::unordered_map` does **not**. Iterating a map gives keys in order.",
+   "remember": "Templates are expanded at compile time; STL = containers + iterators + algorithms.",
+   "mistakes": [
+    "Using `list` when you need fast index access.",
+    "Thinking templates add run-time cost (they are resolved when compiling)."
+   ],
+   "summary": [
+    "Function and class templates.",
+    "STL containers and their costs.",
+    "Iterators and algorithms."
+   ]
+  },
+  "OOP10": {
+   "oneLine": "**Serialization** turns an object into a sequence of bytes or text (to save in a file or send over a network); **deserialization** rebuilds the object. **Object streams** do this for you in some languages.",
+   "points": [
+    "C++ has no built-in object serialization: overload `<<`/`>>` for text, or write fields in binary with `write`/`read`.",
+    "Java: classes implement `Serializable`; `ObjectOutputStream.writeObject` and `ObjectInputStream.readObject`. Fields marked **transient** are skipped.",
+    "Python: `pickle` (Python-only, binary) and `json` (text, works across languages, only basic types).",
+    "Raw binary dumps of objects with **pointers** are wrong: addresses mean nothing in another run.",
+    "Formats: text (JSON, XML, CSV: readable, portable) vs binary (compact, fast, less portable).",
+    "Security: never deserialize untrusted data with `pickle` or Java native serialization: it can run code."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "import json\nclass Student:\n    def __init__(self, name, cgpa): self.name, self.cgpa = name, cgpa\n\ns = Student(\"Hira\", 3.71)\ntext = json.dumps(s.__dict__)          # serialize\nback = Student(**json.loads(text))     # deserialize\nprint(text, back.cgpa)",
+    "output": "{\"name\": \"Hira\", \"cgpa\": 3.71} 3.71",
+    "title": "JSON round trip"
+   },
+   "table": {
+    "head": [
+     "Format",
+     "Readable",
+     "Cross-language",
+     "Typical use"
+    ],
+    "rows": [
+     [
+      "JSON",
+      "Yes",
+      "Yes",
+      "Web APIs, config"
+     ],
+     [
+      "XML",
+      "Yes",
+      "Yes",
+      "Documents, older systems"
+     ],
+     [
+      "Binary (custom)",
+      "No",
+      "If documented",
+      "Speed and size"
+     ],
+     [
+      "pickle / Java native",
+      "No",
+      "No",
+      "Same-language storage"
+     ]
+    ]
+   },
+   "trap": "In Java, a field marked **transient** is **not** saved; after deserialization it has its default value (0, null, false).",
+   "remember": "Serialize = object → bytes/text; deserialize = back to object.",
+   "mistakes": [
+    "Writing a pointer's value to a file and expecting it to work later.",
+    "Unpickling files from unknown sources."
+   ],
+   "summary": [
+    "Why serialize: save and send objects.",
+    "Text vs binary formats.",
+    "transient fields and security risks."
+   ]
+  },
+  "OOP11": {
+   "oneLine": "**Exception handling** separates error handling from normal code: code that may fail goes in **try**, problems are signalled with **throw**, and handled in **catch**.",
+   "points": [
+    "C++: `try { … } catch (const std::exception &e) { … }`. Python: `try / except / else / finally`. Java: `try / catch / finally`, checked and unchecked exceptions.",
+    "When an exception is thrown, the stack **unwinds**: local objects are destroyed (destructors run) until a matching handler is found.",
+    "Handlers are tried **in order**; put **specific** exceptions before **general** ones.",
+    "`catch (...)` in C++ catches anything. **Uncaught** exceptions end the program (`std::terminate`).",
+    "`finally` (Java/Python) always runs: good for closing files. In C++ use destructors (**RAII**).",
+    "Throw by value, catch by **reference**. Do not use exceptions for normal control flow."
+   ],
+   "code": {
+    "lang": "cpp",
+    "source": "double divide(int a, int b) {\n    if (b == 0) throw runtime_error(\"division by zero\");\n    return (double)a / b;\n}\nint main() {\n    try {\n        cout << divide(10, 4) << \" \";\n        cout << divide(1, 0) << \" \";     // throws: the next line never runs\n        cout << \"unreached\";\n    } catch (const runtime_error &e) {\n        cout << \"Error: \" << e.what();\n    }\n}",
+    "output": "2.5 Error: division by zero",
+    "title": "throw, try and catch"
+   },
+   "table": {
+    "head": [
+     "Keyword",
+     "Role"
+    ],
+    "rows": [
+     [
+      "try",
+      "Code that might fail"
+     ],
+     [
+      "throw",
+      "Signal an error"
+     ],
+     [
+      "catch / except",
+      "Handle a matching error"
+     ],
+     [
+      "finally",
+      "Always runs (Java/Python)"
+     ],
+     [
+      "RAII (C++)",
+      "Destructors clean up during unwinding"
+     ]
+    ]
+   },
+   "trap": "Catching a **base** class first (`catch (exception&)`) before a derived one (`catch (runtime_error&)`) means the derived handler is never reached.",
+   "remember": "Specific first, general last. Throw by value, catch by reference.",
+   "mistakes": [
+    "Empty catch blocks that hide errors.",
+    "Catching by value, which slices derived exception objects."
+   ],
+   "summary": [
+    "try / throw / catch (/ finally).",
+    "Stack unwinding and RAII.",
+    "Handler order matters."
+   ]
+  }
+ },
+ "questions": [
+  {
+   "id": "OOP01-01",
+   "topic": "OOP01",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which OOP idea means bundling data with the methods that operate on it and hiding details?",
+   "o": [
+    "Recursion",
+    "Encapsulation",
+    "Polymorphism",
+    "Inheritance"
+   ],
+   "a": "B",
+   "why": "Encapsulation keeps data and methods together behind a public interface."
+  },
+  {
+   "id": "OOP01-02",
+   "topic": "OOP01",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which early language introduced the class concept?",
+   "o": [
+    "Simula",
+    "COBOL",
+    "SQL",
+    "FORTRAN"
+   ],
+   "a": "A",
+   "why": "Simula (1960s) is credited with classes and objects."
+  },
+  {
+   "id": "OOP01-03",
+   "topic": "OOP01",
+   "d": 2,
+   "skill": "apply",
+   "q": "A `Shape` reference calls `area()` and gets a circle's area for a Circle object and a square's area for a Square object. This is:",
+   "o": [
+    "Composition",
+    "Encapsulation",
+    "Polymorphism",
+    "Abstraction only"
+   ],
+   "a": "C",
+   "why": "The same call behaves differently depending on the object."
+  },
+  {
+   "id": "OOP01-04",
+   "topic": "OOP01",
+   "d": 2,
+   "skill": "understand",
+   "q": "How does procedural programming mainly differ from OOP?",
+   "o": [
+    "Procedural organises code around functions acting on data; OOP around objects that own data and behaviour",
+    "They are the same",
+    "OOP has no functions",
+    "Procedural cannot use loops"
+   ],
+   "a": "A",
+   "why": "That is the central difference in organisation."
+  },
+  {
+   "id": "OOP01-05",
+   "topic": "OOP01",
+   "d": 2,
+   "skill": "analyze",
+   "q": "A driver uses a car's steering, pedals and gears without knowing how the engine works. Which OOP idea does this illustrate best?",
+   "o": [
+    "Overloading",
+    "Templates",
+    "Inheritance",
+    "Abstraction"
+   ],
+   "a": "D",
+   "why": "Only the essential interface is exposed."
+  },
+  {
+   "id": "OOP01-06",
+   "topic": "OOP01",
+   "d": 2,
+   "skill": "apply",
+   "q": "`class Teacher : public Person` reflects which relation?",
+   "o": [
+    "uses-a",
+    "is-a",
+    "part-of",
+    "has-a"
+   ],
+   "a": "B",
+   "why": "Inheritance models an is-a relation."
+  },
+  {
+   "id": "OOP01-07",
+   "topic": "OOP01",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A team wants to reuse a `Logger` inside many classes. Which is the better design?",
+   "o": [
+    "Give each class a Logger member (composition)",
+    "Copy Logger's code into each class",
+    "Make every class inherit from Logger",
+    "Make Logger a global variable only"
+   ],
+   "a": "A",
+   "why": "A class has a logger; it is not a kind of logger. Composition fits."
+  },
+  {
+   "id": "OOP01-08",
+   "topic": "OOP01",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Which is NOT a usual benefit of OOP?",
+   "o": [
+    "Modelling real-world entities",
+    "Easier maintenance",
+    "Code reuse",
+    "Guaranteed faster execution than procedural code"
+   ],
+   "a": "D",
+   "why": "OOP improves structure, not necessarily speed."
+  },
+  {
+   "id": "OOP02-01",
+   "topic": "OOP02",
+   "d": 1,
+   "skill": "understand",
+   "q": "What is an object?",
+   "o": [
+    "A function",
+    "A header file",
+    "A blueprint for a class",
+    "An instance of a class"
+   ],
+   "a": "D",
+   "why": "The class defines the type; an object is a concrete instance."
+  },
+  {
+   "id": "OOP02-02",
+   "topic": "OOP02",
+   "d": 1,
+   "skill": "understand",
+   "q": "What is the default access level of members in a C++ class?",
+   "o": [
+    "private",
+    "friend",
+    "protected",
+    "public"
+   ],
+   "a": "A",
+   "why": "Class members are private unless stated otherwise."
+  },
+  {
+   "id": "OOP02-03",
+   "topic": "OOP02",
+   "d": 2,
+   "skill": "apply",
+   "q": "Two `Account` objects a and b are created and `a.deposit(100)` is called. What is b's balance (initially 0)?",
+   "o": [
+    "Undefined",
+    "200",
+    "100",
+    "0"
+   ],
+   "a": "D",
+   "why": "Each object has its own copy of data members."
+  },
+  {
+   "id": "OOP02-04",
+   "topic": "OOP02",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why provide `setMarks(int m)` that rejects values above 100 instead of a public `marks` field?",
+   "o": [
+    "It saves memory",
+    "It runs faster",
+    "C++ requires setters",
+    "It protects the object's data from invalid values (encapsulation)"
+   ],
+   "a": "D",
+   "why": "Methods can validate and keep the object in a valid state."
+  },
+  {
+   "id": "OOP02-05",
+   "topic": "OOP02",
+   "d": 2,
+   "skill": "apply",
+   "q": "`Account *p = new Account();` How do you call deposit?",
+   "o": [
+    "p->deposit(10);",
+    "*p->deposit(10);",
+    "Account::deposit(10);",
+    "p.deposit(10);"
+   ],
+   "a": "A",
+   "why": "Use -> with pointers to objects."
+  },
+  {
+   "id": "OOP02-06",
+   "topic": "OOP02",
+   "d": 2,
+   "skill": "understand",
+   "q": "What is the only difference between `class` and `struct` in C++?",
+   "o": [
+    "Default member access (private vs public)",
+    "class is stored on the heap",
+    "struct cannot have functions",
+    "struct cannot be inherited"
+   ],
+   "a": "A",
+   "why": "Otherwise they are equivalent."
+  },
+  {
+   "id": "OOP02-07",
+   "topic": "OOP02",
+   "d": 3,
+   "skill": "analyze",
+   "q": "`class Box { int w; }; int main() { Box b; b.w = 5; }` Why does it not compile?",
+   "o": [
+    "Box needs a constructor",
+    "w is private by default, so main cannot access it",
+    "b must be a pointer",
+    "w must be static"
+   ],
+   "a": "B",
+   "why": "Class members default to private."
+  },
+  {
+   "id": "OOP02-08",
+   "topic": "OOP02",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "In Python, a developer wants to signal that `_rate` is internal to a class. What is the accepted approach?",
+   "o": [
+    "Declare it `private`",
+    "Use a global variable",
+    "Prefix it with an underscore and expose a method or property if needed",
+    "Put it in a separate file"
+   ],
+   "a": "C",
+   "why": "Python relies on the underscore convention; properties offer controlled access."
+  },
+  {
+   "id": "OOP03-01",
+   "topic": "OOP03",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which statement about constructors is true?",
+   "o": [
+    "They must return void",
+    "They cannot take parameters",
+    "They have the class name and no return type",
+    "They must be called manually"
+   ],
+   "a": "C",
+   "why": "Constructors are called automatically and have no return type."
+  },
+  {
+   "id": "OOP03-02",
+   "topic": "OOP03",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which access level lets derived classes use a member but hides it from outside code?",
+   "o": [
+    "static",
+    "private",
+    "protected",
+    "public"
+   ],
+   "a": "C",
+   "why": "protected = visible to the class and its subclasses."
+  },
+  {
+   "id": "OOP03-03",
+   "topic": "OOP03",
+   "d": 2,
+   "skill": "apply",
+   "q": "Objects X, Y, Z are created in that order in one block. In what order are their destructors called at the end of the block?",
+   "o": [
+    "X, Y, Z",
+    "Random",
+    "Z, Y, X",
+    "Only Z"
+   ],
+   "a": "C",
+   "why": "Destruction happens in reverse order of construction."
+  },
+  {
+   "id": "OOP03-04",
+   "topic": "OOP03",
+   "d": 2,
+   "skill": "analyze",
+   "q": "A class has only `Point(int x, int y)`. What happens with `Point p;`?",
+   "o": [
+    "p is (0, 0)",
+    "A warning only",
+    "Compile error: no default constructor",
+    "p is uninitialised but compiles"
+   ],
+   "a": "C",
+   "why": "Writing any constructor stops the compiler from generating the default one."
+  },
+  {
+   "id": "OOP03-05",
+   "topic": "OOP03",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which signature is a copy constructor for class Car?",
+   "o": [
+    "void Car(Car &other)",
+    "Car(Car other)",
+    "~Car(Car &other)",
+    "Car(const Car &other)"
+   ],
+   "a": "D",
+   "why": "A copy constructor takes a reference to the same class (usually const)."
+  },
+  {
+   "id": "OOP03-06",
+   "topic": "OOP03",
+   "d": 2,
+   "skill": "understand",
+   "q": "How many destructors can a class have?",
+   "o": [
+    "None",
+    "Two: one for copies",
+    "As many as needed (overloaded)",
+    "Exactly one"
+   ],
+   "a": "D",
+   "why": "A destructor takes no parameters, so it cannot be overloaded."
+  },
+  {
+   "id": "OOP03-07",
+   "topic": "OOP03",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Class `Buffer` holds `int *data = new int[100]` and uses the compiler's copy constructor. `Buffer b2 = b1;` then both are destroyed, each calling `delete[] data`. What goes wrong?",
+   "o": [
+    "The compiler refuses to copy",
+    "A memory leak only",
+    "Nothing",
+    "Both objects share the same memory (shallow copy), so it is deleted twice"
+   ],
+   "a": "D",
+   "why": "A shallow copy copies the pointer; a deep copy constructor is needed."
+  },
+  {
+   "id": "OOP03-08",
+   "topic": "OOP03",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A class opens a file in its constructor. Where is the best place to close it?",
+   "o": [
+    "In a separate global function",
+    "In main, manually",
+    "In the destructor, so it closes automatically when the object is destroyed",
+    "Never; the OS will do it"
+   ],
+   "a": "C",
+   "why": "Tying release to the destructor (RAII) guarantees cleanup."
+  },
+  {
+   "id": "OOP04-01",
+   "topic": "OOP04",
+   "d": 1,
+   "skill": "understand",
+   "q": "How many copies of a static data member exist for a class with 50 objects?",
+   "o": [
+    "50",
+    "51",
+    "None until used",
+    "One"
+   ],
+   "a": "D",
+   "why": "A static data member is shared by the whole class."
+  },
+  {
+   "id": "OOP04-02",
+   "topic": "OOP04",
+   "d": 1,
+   "skill": "understand",
+   "q": "What does `const` after a member function's parameter list mean?",
+   "o": [
+    "The function returns a constant",
+    "The function will not modify the object's data members",
+    "The function cannot be called",
+    "The function is static"
+   ],
+   "a": "B",
+   "why": "It promises not to change the object."
+  },
+  {
+   "id": "OOP04-03",
+   "topic": "OOP04",
+   "d": 2,
+   "skill": "apply",
+   "q": "Three Student objects are created and the constructor does `count++` on a static count starting at 0. What is `Student::total()`?",
+   "o": [
+    "1",
+    "Undefined",
+    "0",
+    "3"
+   ],
+   "a": "D",
+   "why": "One shared counter incremented three times."
+  },
+  {
+   "id": "OOP04-04",
+   "topic": "OOP04",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why can't a static member function use `this`?",
+   "o": [
+    "It would be too slow",
+    "this is private",
+    "It is not called on any particular object",
+    "this only works in constructors"
+   ],
+   "a": "C",
+   "why": "Static functions belong to the class, not to an instance."
+  },
+  {
+   "id": "OOP04-05",
+   "topic": "OOP04",
+   "d": 2,
+   "skill": "apply",
+   "q": "`const Box b(2,3);` Box has `int area() const` and `void resize(int)`. Which call compiles?",
+   "o": [
+    "b.area()",
+    "Both",
+    "b.resize(4)",
+    "Neither"
+   ],
+   "a": "A",
+   "why": "A const object can call only const member functions."
+  },
+  {
+   "id": "OOP04-06",
+   "topic": "OOP04",
+   "d": 2,
+   "skill": "understand",
+   "q": "How is a public static member function usually called?",
+   "o": [
+    "object->function only",
+    "It cannot be called from outside",
+    "function(this)",
+    "ClassName::function()"
+   ],
+   "a": "D",
+   "why": "It belongs to the class, so the scope operator is used."
+  },
+  {
+   "id": "OOP04-07",
+   "topic": "OOP04",
+   "d": 3,
+   "skill": "analyze",
+   "q": "`class A { int x; public: static void show() { cout << x; } };` What is the problem?",
+   "o": [
+    "Nothing",
+    "show must return int",
+    "x must be public",
+    "A static function cannot use the non-static member x"
+   ],
+   "a": "D",
+   "why": "Without an object there is no x to print."
+  },
+  {
+   "id": "OOP04-08",
+   "topic": "OOP04",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A class needs a value shared by every object (e.g. a tax rate that applies to all items). Which is best?",
+   "o": [
+    "A static data member of the class",
+    "A local variable in main",
+    "A non-static member set in every constructor",
+    "A global variable"
+   ],
+   "a": "A",
+   "why": "A static member keeps one shared value inside the class's scope."
+  },
+  {
+   "id": "OOP05-01",
+   "topic": "OOP05",
+   "d": 1,
+   "skill": "understand",
+   "q": "Function overloads must differ in:",
+   "o": [
+    "Their names",
+    "Only their return types",
+    "Their parameter lists (number or types)",
+    "Their access modifiers"
+   ],
+   "a": "C",
+   "why": "The parameter list is what distinguishes overloads."
+  },
+  {
+   "id": "OOP05-02",
+   "topic": "OOP05",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which operator cannot be overloaded in C++?",
+   "o": [
+    "[]",
+    "==",
+    "::",
+    "+"
+   ],
+   "a": "C",
+   "why": "The scope resolution operator cannot be overloaded."
+  },
+  {
+   "id": "OOP05-03",
+   "topic": "OOP05",
+   "d": 2,
+   "skill": "apply",
+   "q": "`void show(int); void show(double); show(5.5);` Which version runs?",
+   "o": [
+    "show(int)",
+    "Compile error",
+    "show(double)",
+    "Both"
+   ],
+   "a": "C",
+   "why": "5.5 is a double, an exact match."
+  },
+  {
+   "id": "OOP05-04",
+   "topic": "OOP05",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why is overloading called compile-time (static) polymorphism?",
+   "o": [
+    "The compiler picks the function from the argument types before the program runs",
+    "It uses virtual functions",
+    "It happens while linking",
+    "It needs inheritance"
+   ],
+   "a": "A",
+   "why": "No run-time lookup is needed."
+  },
+  {
+   "id": "OOP05-05",
+   "topic": "OOP05",
+   "d": 2,
+   "skill": "apply",
+   "q": "`Point p1{1,2}, p2{3,4}; Point p3 = p1 + p2;` compiles only if Point defines:",
+   "o": [
+    "operator<<",
+    "operator+",
+    "operator=",
+    "A destructor"
+   ],
+   "a": "B",
+   "why": "+ between two Points needs an operator+ overload."
+  },
+  {
+   "id": "OOP05-06",
+   "topic": "OOP05",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why is `operator<<` for printing a class usually a friend non-member function?",
+   "o": [
+    "Members cannot return references",
+    "Friends are faster",
+    "Its left operand is an ostream (cout), not the class object",
+    "C++ forbids member operators"
+   ],
+   "a": "C",
+   "why": "A member operator's left operand must be the class itself."
+  },
+  {
+   "id": "OOP05-07",
+   "topic": "OOP05",
+   "d": 3,
+   "skill": "analyze",
+   "q": "`void f(long); void f(double); f(5);` What happens?",
+   "o": [
+    "f(long) is called",
+    "Run-time error",
+    "f(double) is called",
+    "Compile error: the call is ambiguous"
+   ],
+   "a": "D",
+   "why": "5 is an int; converting to long or double are equally ranked conversions, so the call is ambiguous."
+  },
+  {
+   "id": "OOP05-08",
+   "topic": "OOP05",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A `Matrix` class should support `m1 == m2`. Which design is correct?",
+   "o": [
+    "Use a macro",
+    "Overload `bool operator==(const Matrix &o) const` comparing sizes and elements",
+    "Add a public field `equal`",
+    "Overload `=` instead"
+   ],
+   "a": "B",
+   "why": "== should return bool and not modify either matrix."
+  },
+  {
+   "id": "OOP06-01",
+   "topic": "OOP06",
+   "d": 1,
+   "skill": "understand",
+   "q": "In UML, a filled (black) diamond shows:",
+   "o": [
+    "Inheritance",
+    "Aggregation",
+    "Dependency",
+    "Composition"
+   ],
+   "a": "D",
+   "why": "Filled diamond = composition; hollow = aggregation."
+  },
+  {
+   "id": "OOP06-02",
+   "topic": "OOP06",
+   "d": 1,
+   "skill": "apply",
+   "q": "A university and its departments: if the university closes, its departments no longer exist. This is:",
+   "o": [
+    "Composition",
+    "Aggregation",
+    "Inheritance",
+    "No relationship"
+   ],
+   "a": "A",
+   "why": "The parts cannot exist without the whole: composition."
+  },
+  {
+   "id": "OOP06-03",
+   "topic": "OOP06",
+   "d": 2,
+   "skill": "apply",
+   "q": "A team has players; players can move to other teams and exist without the team. This is:",
+   "o": [
+    "Inheritance",
+    "Composition",
+    "Aggregation",
+    "Polymorphism"
+   ],
+   "a": "C",
+   "why": "Parts live independently: aggregation."
+  },
+  {
+   "id": "OOP06-04",
+   "topic": "OOP06",
+   "d": 2,
+   "skill": "understand",
+   "q": "In noun–verb analysis of requirements, verbs usually suggest:",
+   "o": [
+    "Attributes",
+    "Classes",
+    "Methods or relationships",
+    "Packages"
+   ],
+   "a": "C",
+   "why": "Nouns → classes/attributes; verbs → behaviour."
+  },
+  {
+   "id": "OOP06-05",
+   "topic": "OOP06",
+   "d": 2,
+   "skill": "analyze",
+   "q": "`class Car : public Engine` is criticised in a design review. Why?",
+   "o": [
+    "Cars cannot inherit",
+    "A car has an engine; it is not a kind of engine, so composition fits",
+    "Public inheritance is illegal",
+    "Engine must be abstract"
+   ],
+   "a": "B",
+   "why": "The relation is has-a, not is-a."
+  },
+  {
+   "id": "OOP06-06",
+   "topic": "OOP06",
+   "d": 2,
+   "skill": "apply",
+   "q": "In code, a class holds another object directly as a member (not a pointer) and creates it in its constructor. This usually models:",
+   "o": [
+    "Composition",
+    "Association",
+    "Aggregation",
+    "Generalisation"
+   ],
+   "a": "A",
+   "why": "The member's lifetime is tied to the owner."
+  },
+  {
+   "id": "OOP06-07",
+   "topic": "OOP06",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Requirement: 'A library lends books to members. Each loan records the due date.' Which is the best set of classes?",
+   "o": [
+    "Member, DueDate, Records",
+    "Book only",
+    "Library, Lends, Due",
+    "Library, Book, Member, Loan"
+   ],
+   "a": "D",
+   "why": "Nouns with their own identity and data become classes; Loan holds the due date and links Book and Member."
+  },
+  {
+   "id": "OOP06-08",
+   "topic": "OOP06",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "An Order contains OrderLines that make no sense without the order; it also refers to a Customer who exists separately. Which modelling is right?",
+   "o": [
+    "Order–OrderLine composition; Order–Customer association",
+    "Both aggregation",
+    "Both composition",
+    "Inheritance from Customer"
+   ],
+   "a": "A",
+   "why": "Lines die with the order; customers live on independently."
+  },
+  {
+   "id": "OOP07-01",
+   "topic": "OOP07",
+   "d": 1,
+   "skill": "understand",
+   "q": "When a derived object is created, which constructor runs first?",
+   "o": [
+    "The base class constructor",
+    "Both at the same time",
+    "The derived class constructor",
+    "Whichever is declared first in the file"
+   ],
+   "a": "A",
+   "why": "The base part must exist before the derived part is built."
+  },
+  {
+   "id": "OOP07-02",
+   "topic": "OOP07",
+   "d": 1,
+   "skill": "understand",
+   "q": "A → B → C (C inherits from B, B from A) is called:",
+   "o": [
+    "Multilevel inheritance",
+    "Hierarchical inheritance",
+    "Hybrid only",
+    "Multiple inheritance"
+   ],
+   "a": "A",
+   "why": "A chain of single inheritance is multilevel."
+  },
+  {
+   "id": "OOP07-03",
+   "topic": "OOP07",
+   "d": 2,
+   "skill": "apply",
+   "q": "With `class D : public B`, a protected member of B becomes ___ in D.",
+   "o": [
+    "public",
+    "protected",
+    "private",
+    "inaccessible"
+   ],
+   "a": "B",
+   "why": "Public inheritance keeps protected members protected."
+  },
+  {
+   "id": "OOP07-04",
+   "topic": "OOP07",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why does `class S : public P { void f() { cout << secret; } };` fail when `secret` is private in P?",
+   "o": [
+    "Private base members are not accessible in derived classes",
+    "f must be virtual",
+    "Public inheritance is wrong",
+    "S needs a constructor"
+   ],
+   "a": "A",
+   "why": "Private stays private to P; use protected or a getter."
+  },
+  {
+   "id": "OOP07-05",
+   "topic": "OOP07",
+   "d": 2,
+   "skill": "apply",
+   "q": "Classes B and C both inherit from A; D inherits from B and C without virtual inheritance. How many A sub-objects does a D object contain?",
+   "o": [
+    "0",
+    "1",
+    "3",
+    "2"
+   ],
+   "a": "D",
+   "why": "Each path brings its own A: the diamond problem."
+  },
+  {
+   "id": "OOP07-06",
+   "topic": "OOP07",
+   "d": 2,
+   "skill": "understand",
+   "q": "What solves the diamond problem in C++?",
+   "o": [
+    "Templates",
+    "Static members",
+    "Function overloading",
+    "Virtual inheritance"
+   ],
+   "a": "D",
+   "why": "virtual public A makes B and C share one A."
+  },
+  {
+   "id": "OOP07-07",
+   "topic": "OOP07",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Derived class `Manager` redefines `pay()` from `Employee` and wants to add a bonus to the base calculation. Which call gets the base result inside Manager::pay()?",
+   "o": [
+    "this->pay()",
+    "super.pay()",
+    "Employee::pay()",
+    "base->pay()"
+   ],
+   "a": "C",
+   "why": "In C++ the base version is called with the scope operator; this->pay() would recurse."
+  },
+  {
+   "id": "OOP07-08",
+   "topic": "OOP07",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Java does not allow a class to extend two classes. What does it offer instead for sharing a contract among unrelated classes?",
+   "o": [
+    "Interfaces, which a class can implement many of",
+    "Templates",
+    "Friend classes",
+    "Global functions"
+   ],
+   "a": "A",
+   "why": "Multiple interfaces avoid the diamond state problem."
+  },
+  {
+   "id": "OOP08-01",
+   "topic": "OOP08",
+   "d": 1,
+   "skill": "understand",
+   "q": "A class with at least one pure virtual function is:",
+   "o": [
+    "Abstract",
+    "Static",
+    "Final",
+    "A template"
+   ],
+   "a": "A",
+   "why": "It cannot be instantiated."
+  },
+  {
+   "id": "OOP08-02",
+   "topic": "OOP08",
+   "d": 1,
+   "skill": "understand",
+   "q": "How is a pure virtual function declared in C++?",
+   "o": [
+    "abstract void f();",
+    "virtual void f() {}",
+    "virtual void f() = 0;",
+    "pure void f();"
+   ],
+   "a": "C",
+   "why": "= 0 marks it pure virtual."
+  },
+  {
+   "id": "OOP08-03",
+   "topic": "OOP08",
+   "d": 2,
+   "skill": "apply",
+   "q": "Base has `void speak()` (not virtual); Dog overrides it. `Base *p = new Dog; p->speak();` calls:",
+   "o": [
+    "Dog::speak",
+    "Both",
+    "Neither",
+    "Base::speak"
+   ],
+   "a": "D",
+   "why": "Without virtual, binding is static: the pointer type decides."
+  },
+  {
+   "id": "OOP08-04",
+   "topic": "OOP08",
+   "d": 2,
+   "skill": "apply",
+   "q": "Same as before, but `speak()` is declared `virtual` in Base. `p->speak();` calls:",
+   "o": [
+    "Dog::speak",
+    "Both",
+    "Base::speak",
+    "A compile error"
+   ],
+   "a": "A",
+   "why": "Virtual functions use the object's real type at run time."
+  },
+  {
+   "id": "OOP08-05",
+   "topic": "OOP08",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why should a base class used through pointers have a virtual destructor?",
+   "o": [
+    "To make the class abstract",
+    "To speed up deletion",
+    "So `delete basePtr` runs the derived destructor too, avoiding leaks",
+    "C++ requires it for all classes"
+   ],
+   "a": "C",
+   "why": "Otherwise only the base destructor runs for a derived object."
+  },
+  {
+   "id": "OOP08-06",
+   "topic": "OOP08",
+   "d": 2,
+   "skill": "understand",
+   "q": "Overriding differs from overloading because overriding:",
+   "o": [
+    "Changes the parameter list",
+    "Happens only in one class",
+    "Is resolved by the linker",
+    "Keeps the same signature in a derived class and is resolved at run time when virtual"
+   ],
+   "a": "D",
+   "why": "Overriding replaces a base behaviour with the same signature."
+  },
+  {
+   "id": "OOP08-07",
+   "topic": "OOP08",
+   "d": 3,
+   "skill": "analyze",
+   "q": "`class Animal { public: virtual void sound() = 0; }; class Cat : public Animal {}; Cat c;` What happens?",
+   "o": [
+    "Prints nothing",
+    "Compile error: Cat is still abstract because it does not implement sound()",
+    "Compiles; Cat inherits a default sound",
+    "Run-time error"
+   ],
+   "a": "B",
+   "why": "A derived class must implement every pure virtual function to become concrete."
+  },
+  {
+   "id": "OOP08-08",
+   "topic": "OOP08",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A payroll system must add new employee kinds later without changing the code that pays everyone. Which design fits?",
+   "o": [
+    "An abstract Employee with a virtual pay() overridden by each kind, used through base pointers",
+    "Global functions for each kind",
+    "A big switch on an employee type code",
+    "Separate unrelated classes with different method names"
+   ],
+   "a": "A",
+   "why": "New kinds just add a class; the paying loop stays the same (open–closed principle)."
+  },
+  {
+   "id": "OOP09-01",
+   "topic": "OOP09",
+   "d": 1,
+   "skill": "understand",
+   "q": "When are C++ templates instantiated?",
+   "o": [
+    "At compile time",
+    "When the program is installed",
+    "At run time",
+    "At link time only"
+   ],
+   "a": "A",
+   "why": "The compiler generates code for each type used."
+  },
+  {
+   "id": "OOP09-02",
+   "topic": "OOP09",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which STL container stores unique keys in sorted order?",
+   "o": [
+    "set",
+    "vector",
+    "unordered_set",
+    "stack"
+   ],
+   "a": "A",
+   "why": "std::set is an ordered associative container."
+  },
+  {
+   "id": "OOP09-03",
+   "topic": "OOP09",
+   "d": 2,
+   "skill": "apply",
+   "q": "Which container gives average O(1) lookup by key?",
+   "o": [
+    "unordered_map",
+    "vector",
+    "map",
+    "list"
+   ],
+   "a": "A",
+   "why": "unordered_map is a hash table."
+  },
+  {
+   "id": "OOP09-04",
+   "topic": "OOP09",
+   "d": 2,
+   "skill": "apply",
+   "q": "`template <typename T> T add(T a, T b) { return a + b; }` What is `add<string>(\"ab\", \"cd\")`?",
+   "o": [
+    "\"abcd\"",
+    "\"ab\"",
+    "4",
+    "Error"
+   ],
+   "a": "A",
+   "why": "For strings, + concatenates."
+  },
+  {
+   "id": "OOP09-05",
+   "topic": "OOP09",
+   "d": 2,
+   "skill": "understand",
+   "q": "What connects STL algorithms like `sort` to containers?",
+   "o": [
+    "Virtual functions",
+    "Macros",
+    "Iterators",
+    "Pointers to functions only"
+   ],
+   "a": "C",
+   "why": "Algorithms work on iterator ranges."
+  },
+  {
+   "id": "OOP09-06",
+   "topic": "OOP09",
+   "d": 2,
+   "skill": "analyze",
+   "q": "You need fast random access by index and mostly add elements at the end. Which container?",
+   "o": [
+    "map",
+    "vector",
+    "set",
+    "list"
+   ],
+   "a": "B",
+   "why": "vector: O(1) index access and amortised O(1) push_back."
+  },
+  {
+   "id": "OOP09-07",
+   "topic": "OOP09",
+   "d": 3,
+   "skill": "analyze",
+   "q": "`map<string,int> m; m[\"b\"]=2; m[\"a\"]=1; m[\"c\"]=3;` In what order does a range-for print the keys?",
+   "o": [
+    "c b a",
+    "b a c",
+    "Random",
+    "a b c"
+   ],
+   "a": "D",
+   "why": "std::map keeps keys sorted."
+  },
+  {
+   "id": "OOP09-08",
+   "topic": "OOP09",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A word counter reads millions of words and only needs fast counting, not sorted output. Which is best?",
+   "o": [
+    "map<string,int>",
+    "unordered_map<string,int>",
+    "list<string>",
+    "vector<pair<string,int>> searched linearly"
+   ],
+   "a": "B",
+   "why": "Average O(1) updates; order is not needed."
+  },
+  {
+   "id": "OOP10-01",
+   "topic": "OOP10",
+   "d": 1,
+   "skill": "understand",
+   "q": "What is serialization?",
+   "o": [
+    "Compiling a class",
+    "Converting an object into bytes or text so it can be stored or sent",
+    "Sorting objects",
+    "Running objects in parallel"
+   ],
+   "a": "B",
+   "why": "Deserialization reverses it."
+  },
+  {
+   "id": "OOP10-02",
+   "topic": "OOP10",
+   "d": 1,
+   "skill": "understand",
+   "q": "In Java, what does the `transient` keyword do to a field?",
+   "o": [
+    "Excludes it from serialization",
+    "Makes it static",
+    "Makes it constant",
+    "Encrypts it"
+   ],
+   "a": "A",
+   "why": "Transient fields are skipped and come back with default values."
+  },
+  {
+   "id": "OOP10-03",
+   "topic": "OOP10",
+   "d": 2,
+   "skill": "apply",
+   "q": "A Python service must send objects to a JavaScript front end. Which format fits best?",
+   "o": [
+    "pickle",
+    "A C++ binary write",
+    "JSON",
+    "A raw memory dump"
+   ],
+   "a": "C",
+   "why": "JSON is text and understood by both languages."
+  },
+  {
+   "id": "OOP10-04",
+   "topic": "OOP10",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why is writing a C++ object that contains a `char*` pointer directly with `file.write((char*)&obj, sizeof obj)` a problem?",
+   "o": [
+    "It is too slow",
+    "It saves the address, not the text it points to; the address is meaningless when read back",
+    "Files cannot store pointers",
+    "sizeof is wrong for classes"
+   ],
+   "a": "B",
+   "why": "Pointed-to data must be written separately (deep serialization)."
+  },
+  {
+   "id": "OOP10-05",
+   "topic": "OOP10",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which Java interface marks a class as serializable?",
+   "o": [
+    "Cloneable",
+    "Comparable",
+    "Serializable",
+    "Runnable"
+   ],
+   "a": "C",
+   "why": "java.io.Serializable is a marker interface."
+  },
+  {
+   "id": "OOP10-06",
+   "topic": "OOP10",
+   "d": 2,
+   "skill": "apply",
+   "q": "A Java class has `transient int cache = 42;`. After serializing and deserializing an object, cache is:",
+   "o": [
+    "42",
+    "0",
+    "Unchanged in the file",
+    "An exception"
+   ],
+   "a": "B",
+   "why": "Transient fields are not saved, so they get the default int value 0."
+  },
+  {
+   "id": "OOP10-07",
+   "topic": "OOP10",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Users upload save files that the server loads with Python `pickle.load`. What is the main risk?",
+   "o": [
+    "Larger files",
+    "A crafted file can execute code on the server",
+    "Loss of decimal precision",
+    "Slower loading"
+   ],
+   "a": "B",
+   "why": "Unpickling untrusted data can run arbitrary code; use a safe format like JSON."
+  },
+  {
+   "id": "OOP10-08",
+   "topic": "OOP10",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Which is an advantage of binary serialization over JSON?",
+   "o": [
+    "No version issues",
+    "Always portable between languages",
+    "Easier for humans to read",
+    "More compact and faster to read and write"
+   ],
+   "a": "D",
+   "why": "Binary avoids text conversion overhead."
+  },
+  {
+   "id": "OOP11-01",
+   "topic": "OOP11",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which block contains code that might throw an exception?",
+   "o": [
+    "try",
+    "throw",
+    "finally",
+    "catch"
+   ],
+   "a": "A",
+   "why": "Risky code goes in try; handlers follow in catch."
+  },
+  {
+   "id": "OOP11-02",
+   "topic": "OOP11",
+   "d": 1,
+   "skill": "understand",
+   "q": "In Python, which block always runs whether or not an exception occurred?",
+   "o": [
+    "raise",
+    "else",
+    "finally",
+    "except"
+   ],
+   "a": "C",
+   "why": "finally runs in every case, useful for cleanup."
+  },
+  {
+   "id": "OOP11-03",
+   "topic": "OOP11",
+   "d": 2,
+   "skill": "apply",
+   "q": "`try { cout << \"A\"; throw 5; cout << \"B\"; } catch (int x) { cout << \"C\" << x; }` prints:",
+   "o": [
+    "ABC5",
+    "AB",
+    "C5",
+    "AC5"
+   ],
+   "a": "D",
+   "why": "After throw, the rest of the try block is skipped."
+  },
+  {
+   "id": "OOP11-04",
+   "topic": "OOP11",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Handlers are ordered `catch (exception &e)` then `catch (out_of_range &e)`. What is the problem?",
+   "o": [
+    "The second handler is never reached, because out_of_range is derived from exception",
+    "It does not compile in any compiler",
+    "out_of_range is not an exception",
+    "exception cannot be caught by reference"
+   ],
+   "a": "A",
+   "why": "The first matching handler wins; put specific types first."
+  },
+  {
+   "id": "OOP11-05",
+   "topic": "OOP11",
+   "d": 2,
+   "skill": "understand",
+   "q": "During stack unwinding in C++, what happens to local objects in the exited functions?",
+   "o": [
+    "They are copied to the heap",
+    "Nothing happens",
+    "They leak",
+    "Their destructors run"
+   ],
+   "a": "D",
+   "why": "Unwinding destroys automatic objects, which is what makes RAII work."
+  },
+  {
+   "id": "OOP11-06",
+   "topic": "OOP11",
+   "d": 2,
+   "skill": "apply",
+   "q": "In Python, `int('abc')` raises which exception?",
+   "o": [
+    "KeyError",
+    "IndexError",
+    "TypeError",
+    "ValueError"
+   ],
+   "a": "D",
+   "why": "The type is right (str) but the value cannot be converted."
+  },
+  {
+   "id": "OOP11-07",
+   "topic": "OOP11",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Why catch exceptions by reference (`catch (const MyError &e)`) instead of by value?",
+   "o": [
+    "It makes exceptions faster to throw",
+    "It turns them into warnings",
+    "It avoids copying and slicing, so derived exception details are kept",
+    "It is required by the standard"
+   ],
+   "a": "C",
+   "why": "By-value catch copies only the base part of a derived exception."
+  },
+  {
+   "id": "OOP11-08",
+   "topic": "OOP11",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A function reads a file and must always close it, even if parsing fails. Best approach in C++?",
+   "o": [
+    "Never close files",
+    "Close it in every catch block by hand",
+    "Use catch(...) and ignore errors",
+    "Use an ifstream object, whose destructor closes the file automatically (RAII)"
+   ],
+   "a": "D",
+   "why": "Destructors run during unwinding, so the file always closes."
+  }
+ ]
+}
