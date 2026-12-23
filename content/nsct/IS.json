@@ -124,8 +124,8 @@
    "code": {
     "lang": "python",
     "source": "import hashlib\nfor msg in [\"Pay 500\", \"Pay 600\"]:\n    print(msg, hashlib.sha256(msg.encode()).hexdigest()[:16])",
-    "output": "Pay 500 2d1e7a77e6b2f0c5\nPay 600 9a3f2b8b3a41c6e1",
-    "title": "A one-character change, a different digest (first 16 hex digits shown; values illustrative)"
+    "output": "Pay 500 05f028b5d205dda8\nPay 600 225c21ca81ff07ed",
+    "title": "A one-character change, a different digest (first 16 hex digits shown)"
    },
    "table": {
     "head": [
