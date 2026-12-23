@@ -1,0 +1,2115 @@
+{
+ "course": "SE",
+ "notes": {
+  "SE01": {
+   "oneLine": "**Software engineering** applies systematic, disciplined methods to build software that is reliable, maintainable and delivered on time and budget. Software is **developed, not manufactured**, and it **does not wear out**, but it does **deteriorate** as it is changed.",
+   "points": [
+    "Software = programs + data + documentation.",
+    "Software is engineered, not manufactured: almost all cost is in development and maintenance, not copying.",
+    "Hardware follows a **bathtub curve** of failures; software ideally does not wear out, but each change can add defects, so its failure rate creeps up (the 'actual curve' with spikes).",
+    "Application types: system software, application software, embedded, web/mobile, AI, scientific, product-line software.",
+    "Good software qualities: **maintainability, dependability (reliability, safety, security), efficiency, usability**.",
+    "The **software crisis** (late, over budget, buggy projects) led to software engineering as a discipline.",
+    "Ethics: professional codes (ACM/IEEE) ask engineers to act in the public interest, keep confidentiality and be competent."
+   ],
+   "table": {
+    "head": [
+     "",
+     "Hardware",
+     "Software"
+    ],
+    "rows": [
+     [
+      "Produced by",
+      "Manufacturing",
+      "Development (engineering)"
+     ],
+     [
+      "Wears out?",
+      "Yes (bathtub curve)",
+      "No, but deteriorates through changes"
+     ],
+     [
+      "Cost focus",
+      "Materials and production",
+      "Design, coding, maintenance"
+     ],
+     [
+      "Spare parts",
+      "Yes",
+      "No: fixes change the design"
+     ]
+    ]
+   },
+   "trap": "Software **does not wear out**, but it **deteriorates**: changes introduce new defects before the old ones are fixed.",
+   "remember": "Engineered, not manufactured. Maintained, not repaired with spare parts.",
+   "mistakes": [
+    "Thinking coding is most of the cost (maintenance often costs more over the life).",
+    "Saying software has a bathtub failure curve like hardware."
+   ],
+   "summary": [
+    "Definition and nature of software.",
+    "Wear-out vs deterioration.",
+    "Quality attributes and the software crisis."
+   ]
+  },
+  "SE02": {
+   "oneLine": "A **software process model** is a structured set of activities: **communication, planning, modelling, construction, deployment**. Classic models include **waterfall**, **V-model**, **incremental**, **prototyping**, **spiral** and the **unified process**.",
+   "points": [
+    "**Waterfall**: linear phases (requirements → design → implementation → testing → deployment → maintenance). Simple, well documented; changes are costly; suits stable, well-understood requirements.",
+    "**V-model**: each development phase has a matching test phase (requirements ↔ acceptance testing, design ↔ system/integration testing, units ↔ unit testing).",
+    "**Incremental**: deliver the system in increments, each adding features; early partial delivery.",
+    "**Prototyping**: build a quick model to clarify unclear requirements; throwaway or evolutionary.",
+    "**Spiral** (Boehm): iterative loops of planning, **risk analysis**, engineering and evaluation; good for large, high-risk projects.",
+    "**Unified Process (RUP)**: phases **inception, elaboration, construction, transition**; iterative, use-case driven, architecture-centric.",
+    "Choosing a model depends on requirement stability, risk, size, customer involvement and safety needs."
+   ],
+   "table": {
+    "head": [
+     "Model",
+     "Best when",
+     "Main weakness"
+    ],
+    "rows": [
+     [
+      "Waterfall",
+      "Requirements are clear and stable",
+      "Late feedback, costly changes"
+     ],
+     [
+      "V-model",
+      "Safety-critical, strong testing focus",
+      "Rigid like waterfall"
+     ],
+     [
+      "Incremental",
+      "Early partial delivery wanted",
+      "Needs good architecture up front"
+     ],
+     [
+      "Prototyping",
+      "Requirements are unclear",
+      "Prototype may become a poor product"
+     ],
+     [
+      "Spiral",
+      "Large, high-risk projects",
+      "Complex, needs risk expertise"
+     ],
+     [
+      "Unified Process",
+      "Iterative, use-case-driven OO projects",
+      "Heavyweight for small teams"
+     ]
+    ]
+   },
+   "trap": "The **spiral model's** distinguishing feature is **explicit risk analysis** in every loop.",
+   "remember": "RUP phases: Inception, Elaboration, Construction, Transition (I-E-C-T).",
+   "mistakes": [
+    "Choosing waterfall when the customer does not know what they want.",
+    "Thinking a throwaway prototype should be shipped."
+   ],
+   "summary": [
+    "Generic framework activities.",
+    "Waterfall, V, incremental, prototyping, spiral, UP.",
+    "Picking a model for the situation."
+   ]
+  },
+  "SE03": {
+   "oneLine": "**Agile** development delivers working software in short iterations, welcomes changing requirements and values people and collaboration. **Scrum**, **XP** and **Kanban** are common agile approaches.",
+   "points": [
+    "**Agile Manifesto** (2001) values: **individuals and interactions** over processes and tools; **working software** over comprehensive documentation; **customer collaboration** over contract negotiation; **responding to change** over following a plan.",
+    "**Scrum** roles: **Product Owner** (manages the product backlog, priorities), **Scrum Master** (coaches, removes obstacles), **Developers**.",
+    "Scrum events: **Sprint** (time-box, usually 1–4 weeks), **Sprint Planning**, **Daily Scrum** (15 minutes), **Sprint Review** (show the increment), **Sprint Retrospective** (improve the process).",
+    "Artifacts: **Product Backlog**, **Sprint Backlog**, **Increment**; **user stories** ('As a student, I want…, so that…') with **story points**; **velocity** = points done per sprint.",
+    "**XP** practices: pair programming, **test-driven development**, continuous integration, small releases, refactoring, simple design, collective code ownership.",
+    "**Kanban**: visual board, **limit work in progress (WIP)**, continuous flow.",
+    "**DevOps** extends agile to deployment and operations (CI/CD)."
+   ],
+   "table": {
+    "head": [
+     "Scrum event",
+     "Purpose",
+     "Typical length"
+    ],
+    "rows": [
+     [
+      "Sprint planning",
+      "Choose and plan work for the sprint",
+      "Up to 8 h for a 1-month sprint"
+     ],
+     [
+      "Daily Scrum",
+      "Inspect progress, adapt plan",
+      "15 minutes"
+     ],
+     [
+      "Sprint review",
+      "Show the increment to stakeholders",
+      "Up to 4 h"
+     ],
+     [
+      "Sprint retrospective",
+      "Improve how the team works",
+      "Up to 3 h"
+     ]
+    ]
+   },
+   "trap": "The **Sprint Review** inspects the **product** with stakeholders; the **Retrospective** inspects the **team's process**.",
+   "remember": "Product Owner = what; Developers = how; Scrum Master = helps the process.",
+   "mistakes": [
+    "Thinking agile means no documentation or no planning.",
+    "Making the Scrum Master the team's manager who assigns tasks."
+   ],
+   "summary": [
+    "Agile values.",
+    "Scrum roles, events and artifacts.",
+    "XP practices, Kanban, DevOps."
+   ]
+  },
+  "SE04": {
+   "oneLine": "**Requirements engineering** finds out, documents and checks what a system must do. **Functional requirements** describe services; **non-functional requirements** describe qualities and constraints.",
+   "points": [
+    "Activities: **elicitation** (interviews, questionnaires, workshops, observation/ethnography, prototyping), **analysis and negotiation**, **specification** (SRS), **validation**, **management** (change control, traceability).",
+    "**Functional**: 'The system shall let a teacher enter marks for their section.'",
+    "**Non-functional**: performance ('pages load in under 2 s'), security, reliability, usability, availability, portability; also **constraints** (must run on Android 10+).",
+    "**User requirements** (natural language for clients) vs **system requirements** (detailed, for developers).",
+    "Good requirements are **complete, consistent, unambiguous, verifiable (testable), traceable, feasible**. 'User-friendly' is not testable; 'a new user can submit a request within 3 minutes' is.",
+    "**Use cases** (actors and goals), **user stories**, and the **SRS** document (IEEE 830 / ISO/IEC/IEEE 29148).",
+    "**Validation** checks 'are we building the right system?' (reviews, prototypes, test-case generation)."
+   ],
+   "table": {
+    "head": [
+     "Requirement",
+     "Type"
+    ],
+    "rows": [
+     [
+      "Students can download their transcript as PDF",
+      "Functional"
+     ],
+     [
+      "The portal is available 99.5% of the time",
+      "Non-functional (availability)"
+     ],
+     [
+      "Passwords are stored hashed",
+      "Non-functional (security)"
+     ],
+     [
+      "The system shall email a receipt after payment",
+      "Functional"
+     ],
+     [
+      "Must use the university's existing database server",
+      "Constraint"
+     ]
+    ]
+   },
+   "trap": "'The system should be fast and easy to use' is a poor requirement because it is **not verifiable**; give measurable values.",
+   "remember": "Functional = what it does. Non-functional = how well it does it.",
+   "mistakes": [
+    "Writing solutions ('use MySQL') as if they were user needs.",
+    "Skipping validation and finding missing requirements during testing."
+   ],
+   "summary": [
+    "Elicitation, analysis, specification, validation, management.",
+    "Functional vs non-functional.",
+    "Qualities of good requirements; SRS and use cases."
+   ]
+  },
+  "SE05": {
+   "oneLine": "**System models** describe a system from different views using **UML**: **context** (boundaries), **interaction** (use case, sequence), **structural** (class), and **behavioural** (activity, state). **Model-driven engineering (MDE)** treats models as the main artefacts, generating code from them.",
+   "points": [
+    "**Context models** show the system boundary and external systems.",
+    "**Use case diagrams**: actors, use cases, `<<include>>` (always reused step) and `<<extend>>` (optional behaviour).",
+    "**Sequence diagrams**: objects and messages ordered in time (lifelines, activation bars).",
+    "**Class diagrams**: classes, attributes, operations, associations with **multiplicity** (1, 0..1, 1..*, *), generalisation, aggregation, composition.",
+    "**Activity diagrams**: workflow with decisions, forks/joins (parallel), swimlanes. **State machine diagrams**: states, events, transitions (good for event-driven systems).",
+    "**MDE / MDA**: platform-independent model (PIM) → platform-specific model (PSM) → code, using transformations.",
+    "Models help communication, analysis and documentation; they are abstractions, so they leave details out on purpose."
+   ],
+   "table": {
+    "head": [
+     "Diagram",
+     "Shows",
+     "Example question it answers"
+    ],
+    "rows": [
+     [
+      "Use case",
+      "Actors and their goals",
+      "Who uses the system for what?"
+     ],
+     [
+      "Sequence",
+      "Messages over time",
+      "What happens, in order, when a student logs in?"
+     ],
+     [
+      "Class",
+      "Static structure",
+      "What classes exist and how are they related?"
+     ],
+     [
+      "Activity",
+      "Workflow / process",
+      "How is a leave request approved?"
+     ],
+     [
+      "State machine",
+      "States and transitions",
+      "What states can a marks sheet be in?"
+     ]
+    ]
+   },
+   "trap": "`<<include>>` is **mandatory** shared behaviour (the base use case always uses it); `<<extend>>` is **optional** behaviour added under a condition.",
+   "remember": "Sequence = time order; state = life of one object; activity = workflow.",
+   "mistakes": [
+    "Drawing every class detail in early analysis models.",
+    "Reversing the arrow direction of <<extend>> (it points to the base use case)."
+   ],
+   "summary": [
+    "Context, interaction, structural, behavioural models.",
+    "Key UML diagrams.",
+    "Model-driven engineering."
+   ]
+  },
+  "SE06": {
+   "oneLine": "**Architectural design** decides the overall structure of a system: its main components and how they interact. **Architectural patterns** like **layered**, **client–server**, **MVC**, **pipe-and-filter**, **repository** and **microservices** are proven solutions.",
+   "points": [
+    "Architecture affects non-functional qualities: performance, security, safety, availability, maintainability. Trade-offs are normal.",
+    "**Layered**: each layer uses only the one below (presentation → business → data). Easy to change layers; can add overhead.",
+    "**Client–server**: clients request services from servers over a network.",
+    "**MVC**: **Model** (data and rules), **View** (display), **Controller** (handles input). Common in web frameworks.",
+    "**Pipe and filter**: data flows through processing stages (compilers, data pipelines).",
+    "**Repository**: components share a central data store (IDEs, management information systems).",
+    "**Microservices**: small independent services, each with its own data, deployed separately; scalable but complex to operate. Opposite: **monolith**.",
+    "Views (Kruchten 4+1): logical, process, development, physical (+ scenarios)."
+   ],
+   "table": {
+    "head": [
+     "Pattern",
+     "Strength",
+     "Weakness"
+    ],
+    "rows": [
+     [
+      "Layered",
+      "Separation of concerns, replaceable layers",
+      "Performance overhead"
+     ],
+     [
+      "Client–server",
+      "Central data and services",
+      "Server is a bottleneck/single point of failure"
+     ],
+     [
+      "MVC",
+      "Separate UI from logic",
+      "More code for simple apps"
+     ],
+     [
+      "Pipe and filter",
+      "Reusable stages",
+      "Poor for interactive systems"
+     ],
+     [
+      "Microservices",
+      "Independent scaling and deployment",
+      "Network, data consistency, operations complexity"
+     ]
+    ]
+   },
+   "trap": "In **MVC**, the **Model** holds data and business rules, not the screen layout; the **View** shows it.",
+   "remember": "Architecture = big components + how they talk + why (the qualities it serves).",
+   "mistakes": [
+    "Choosing microservices for a tiny team and app just because it is popular.",
+    "Letting the presentation layer talk directly to the database in a layered design."
+   ],
+   "summary": [
+    "Architecture decides quality trade-offs.",
+    "Layered, client–server, MVC, pipe-and-filter, repository, microservices.",
+    "4+1 views."
+   ]
+  },
+  "SE07": {
+   "oneLine": "**Detailed design** turns the architecture into classes and interfaces using **UML** and good principles: **high cohesion, low coupling** and **SOLID**. **Design patterns** are reusable solutions to common design problems.",
+   "points": [
+    "**Cohesion**: how closely a module's parts belong together (aim **high**). **Coupling**: how much modules depend on each other (aim **low**).",
+    "**SOLID**: **S**ingle responsibility, **O**pen–closed (open to extension, closed to modification), **L**iskov substitution, **I**nterface segregation, **D**ependency inversion (depend on abstractions).",
+    "Gang of Four pattern groups: **creational** (Singleton, Factory Method, Abstract Factory, Builder, Prototype), **structural** (Adapter, Decorator, Facade, Composite, Proxy, Bridge), **behavioural** (Observer, Strategy, Command, Iterator, State, Template Method).",
+    "**Singleton**: one instance with global access. **Factory**: create objects without naming concrete classes. **Adapter**: make incompatible interfaces work together. **Observer**: notify subscribers when state changes. **Strategy**: swap algorithms at run time. **Facade**: simple interface to a complex subsystem. **Decorator**: add behaviour by wrapping.",
+    "Design also covers interfaces, data structures and UI design."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "class Observer:\n    def update(self, msg): raise NotImplementedError\n\nclass Student(Observer):\n    def __init__(self, name): self.name = name\n    def update(self, msg): print(self.name, \"got:\", msg)\n\nclass Noticeboard:\n    def __init__(self): self.subs = []\n    def subscribe(self, s): self.subs.append(s)\n    def post(self, msg):\n        for s in self.subs: s.update(msg)\n\nb = Noticeboard(); b.subscribe(Student(\"Hira\")); b.subscribe(Student(\"Zara\"))\nb.post(\"Quiz on Monday\")",
+    "output": "Hira got: Quiz on Monday\nZara got: Quiz on Monday",
+    "title": "The Observer pattern"
+   },
+   "table": {
+    "head": [
+     "Pattern",
+     "Group",
+     "Problem it solves"
+    ],
+    "rows": [
+     [
+      "Singleton",
+      "Creational",
+      "Exactly one shared instance"
+     ],
+     [
+      "Factory Method",
+      "Creational",
+      "Create objects without naming concrete classes"
+     ],
+     [
+      "Adapter",
+      "Structural",
+      "Use a class with an incompatible interface"
+     ],
+     [
+      "Facade",
+      "Structural",
+      "Simplify a complex subsystem"
+     ],
+     [
+      "Observer",
+      "Behavioural",
+      "Notify many objects of changes"
+     ],
+     [
+      "Strategy",
+      "Behavioural",
+      "Swap algorithms at run time"
+     ]
+    ]
+   },
+   "trap": "Aim for **high cohesion** and **low coupling**; mixing them up ('high coupling') is a common exam trap.",
+   "remember": "SOLID. Creational makes, structural composes, behavioural communicates.",
+   "mistakes": [
+    "Using Singleton as a disguised global variable everywhere.",
+    "Applying patterns where a simple solution works."
+   ],
+   "summary": [
+    "Cohesion and coupling.",
+    "SOLID principles.",
+    "Common GoF patterns."
+   ]
+  },
+  "SE08": {
+   "oneLine": "**Software testing** runs a program to find defects; **quality assurance (QA)** covers all activities that build quality in (reviews, standards, process). Testing can show the presence of bugs, **never their absence**.",
+   "points": [
+    "**Verification**: 'are we building the product **right**?' (meets the spec; reviews, inspections). **Validation**: 'are we building the **right product**?' (meets user needs).",
+    "Levels: **unit** → **integration** (top-down with stubs, bottom-up with drivers, big bang) → **system** → **acceptance** (alpha at the developer's site, beta at users' sites).",
+    "**Black-box** (from the specification): **equivalence partitioning**, **boundary value analysis**, decision tables, state transition testing.",
+    "**White-box** (from the code): **statement**, **branch**, path coverage; **cyclomatic complexity** V(G) = E − N + 2 = decisions + 1 (number of independent paths).",
+    "**Regression testing** re-runs tests after changes. Non-functional tests: performance, load, stress, security, usability.",
+    "Terms: **error** (human mistake) → **fault/defect/bug** (in the code) → **failure** (wrong behaviour seen).",
+    "**Static** techniques (reviews, inspections, static analysis) find defects without running the code."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "Rule: marks must be from 0 to 100.\nEquivalence classes:  invalid < 0 | valid 0..100 | invalid > 100\nBoundary values:      -1, 0, 1, 99, 100, 101\n\nCode: if (a > b) {...} else {...}; while (x < 10) {...}\nDecisions = 2  ->  cyclomatic complexity = 2 + 1 = 3 independent paths",
+    "title": "Black-box and white-box examples"
+   },
+   "table": {
+    "head": [
+     "Level",
+     "Tests",
+     "Done by"
+    ],
+    "rows": [
+     [
+      "Unit",
+      "Single functions or classes",
+      "Developers"
+     ],
+     [
+      "Integration",
+      "Interfaces between modules",
+      "Developers / testers"
+     ],
+     [
+      "System",
+      "Whole system against requirements",
+      "Test team"
+     ],
+     [
+      "Acceptance",
+      "Fitness for the user's needs",
+      "Customers / users"
+     ]
+    ]
+   },
+   "trap": "**Stubs** replace **lower-level** modules not yet written (top-down integration); **drivers** call the module under test from above (bottom-up).",
+   "remember": "Verification: built right. Validation: right thing built.",
+   "mistakes": [
+    "Testing only valid inputs.",
+    "Thinking 100% statement coverage means no bugs."
+   ],
+   "summary": [
+    "Verification vs validation; error, fault, failure.",
+    "Test levels and integration strategies.",
+    "Black-box, white-box, cyclomatic complexity, regression."
+   ]
+  },
+  "SE09": {
+   "oneLine": "**Software evolution** continues after delivery: systems are changed to fix faults, adapt to new environments and add features. **Lehman's laws** describe how large systems evolve; **legacy systems** may be maintained, re-engineered or replaced.",
+   "points": [
+    "Maintenance types: **corrective** (fix bugs), **adaptive** (new OS, laws, platforms), **perfective** (new features, performance, usability), **preventive** (refactor to avoid future problems).",
+    "Perfective and adaptive work usually take most maintenance effort, not bug fixing.",
+    "**Lehman's laws** (examples): **continuing change** (a system must change or become less useful), **increasing complexity** (unless work is done to reduce it), continuing growth, declining quality.",
+    "**Legacy systems**: old but business-critical. Options: keep maintaining, **re-engineer** (restructure, re-document, translate), **wrap** with new interfaces, or **replace**.",
+    "**Refactoring**: improve internal structure without changing external behaviour (remove duplication, rename, extract methods). Needs good tests.",
+    "**Reverse engineering**: recover design from code. **Re-engineering**: reverse engineering + changes + forward engineering.",
+    "**Technical debt**: shortcuts now that cost more later."
+   ],
+   "table": {
+    "head": [
+     "Maintenance type",
+     "Example"
+    ],
+    "rows": [
+     [
+      "Corrective",
+      "Fix wrong GPA rounding"
+     ],
+     [
+      "Adaptive",
+      "Update for a new Android version or tax law"
+     ],
+     [
+      "Perfective",
+      "Add a dark mode, speed up reports"
+     ],
+     [
+      "Preventive",
+      "Refactor duplicated code before it causes bugs"
+     ]
+    ]
+   },
+   "trap": "Updating software for a **new operating system or law** is **adaptive**, not perfective; adding features users ask for is **perfective**.",
+   "remember": "Change is inevitable (Lehman): plan for evolution.",
+   "mistakes": [
+    "Treating refactoring as adding features.",
+    "Assuming legacy systems should always be rewritten from scratch."
+   ],
+   "summary": [
+    "Four maintenance types.",
+    "Lehman's laws.",
+    "Legacy options, refactoring, re-engineering, technical debt."
+   ]
+  },
+  "SE10": {
+   "oneLine": "**Software project management** plans and controls scope, time, cost, quality, people and **risk**. It uses **estimation** (e.g. COCOMO, function points), **scheduling** (WBS, Gantt charts, **critical path**), **risk management** and team management.",
+   "points": [
+    "**Work breakdown structure (WBS)**: divide the project into manageable tasks.",
+    "**Gantt chart**: tasks as bars over time. **Network diagram (PERT/CPM)**: task dependencies; the **critical path** is the **longest** path, giving the shortest possible project duration; tasks on it have **zero slack**.",
+    "**PERT** estimate = (optimistic + 4 × most likely + pessimistic) / 6.",
+    "**Estimation**: expert judgement, analogy, **function points** (size from inputs, outputs, inquiries, files, interfaces), **COCOMO** (effort = a × KLOC^b), story points in agile.",
+    "**Risk management**: identify → analyse (probability × impact) → plan (avoid, minimise, contingency) → monitor. Risk types: project, product, business.",
+    "**Brooks's law**: adding people to a late project makes it later (training and communication overhead).",
+    "Communication paths in a team of n = n(n − 1)/2."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "Tasks (days): A 3, B (after A) 4, C (after A) 2, D (after B and C) 5\nPaths:  A-B-D = 3 + 4 + 5 = 12   <- critical path\n        A-C-D = 3 + 2 + 5 = 10   (C has 2 days of slack)\nProject duration = 12 days",
+    "title": "Finding the critical path"
+   },
+   "table": {
+    "head": [
+     "Tool",
+     "Shows"
+    ],
+    "rows": [
+     [
+      "WBS",
+      "Hierarchy of work packages"
+     ],
+     [
+      "Gantt chart",
+      "Task timing and progress"
+     ],
+     [
+      "CPM/PERT network",
+      "Dependencies, critical path, slack"
+     ],
+     [
+      "Risk register",
+      "Risks, probability, impact, responses"
+     ],
+     [
+      "COCOMO / function points",
+      "Effort and size estimates"
+     ]
+    ]
+   },
+   "trap": "The **critical path** is the **longest** path through the network, not the shortest; any delay on it delays the whole project.",
+   "remember": "PERT = (O + 4M + P) / 6. Critical path tasks have zero slack.",
+   "mistakes": [
+    "Adding many new developers late in a project to catch up.",
+    "Ignoring risks with low probability but very high impact."
+   ],
+   "summary": [
+    "WBS, Gantt, CPM/PERT.",
+    "Estimation methods.",
+    "Risk management, Brooks's law."
+   ]
+  },
+  "SE11": {
+   "oneLine": "**Software configuration management (SCM)** controls changes to code, documents and other artefacts so teams know exactly what is in each version. It covers **version control**, **change management**, **build** and **release management**.",
+   "points": [
+    "**Configuration items (CIs)**: anything under control: source code, requirements, test plans, build scripts.",
+    "**Baseline**: a reviewed, agreed version that changes only through formal change control.",
+    "**Version control systems**: centralised (SVN) vs **distributed (Git)**. Core ideas: commit, branch, merge, tag, pull request, conflict resolution.",
+    "Branching strategies: feature branches, **trunk-based development**, release branches, Git Flow.",
+    "**Change management**: change request → impact analysis → **change control board (CCB)** decision → implement → verify.",
+    "**Build management** and **continuous integration (CI)**: automatically build and test every change. **CD** (continuous delivery/deployment) automates releases.",
+    "**Release management**: versioning (semantic versioning **MAJOR.MINOR.PATCH**), release notes, rollback plans.",
+    "**Configuration audits** check that the released product matches its documentation."
+   ],
+   "code": {
+    "lang": "bash",
+    "source": "git switch -c feature/attendance-export   # new branch\ngit add export.py\ngit commit -m \"Add attendance export\"\ngit switch main\ngit merge feature/attendance-export      # combine work\ngit tag v1.4.0                           # mark a release",
+    "title": "Everyday Git"
+   },
+   "table": {
+    "head": [
+     "Version change",
+     "Semantic versioning rule",
+     "Example"
+    ],
+    "rows": [
+     [
+      "PATCH",
+      "Backward-compatible bug fixes",
+      "1.4.0 → 1.4.1"
+     ],
+     [
+      "MINOR",
+      "New backward-compatible features",
+      "1.4.1 → 1.5.0"
+     ],
+     [
+      "MAJOR",
+      "Incompatible (breaking) changes",
+      "1.5.0 → 2.0.0"
+     ]
+    ]
+   },
+   "trap": "Under semantic versioning, a **breaking** API change requires a **MAJOR** bump, even if it is small.",
+   "remember": "Baseline = agreed snapshot; change it only through change control.",
+   "mistakes": [
+    "Committing build outputs and secrets into the repository.",
+    "Making changes to a baseline without impact analysis."
+   ],
+   "summary": [
+    "Configuration items and baselines.",
+    "Version control, branching, CI/CD.",
+    "Change control and releases."
+   ]
+  },
+  "SE12": {
+   "oneLine": "**Software process improvement (SPI)** measures and improves how software is built. Frameworks like **CMMI** define **maturity levels**; methods like **PDCA**, **Six Sigma** and **ISO 9001** focus on quality and repeatability.",
+   "points": [
+    "SPI cycle: **measure** the current process → **analyse** problems → **change** the process → measure again.",
+    "**CMMI maturity levels**: 1 **Initial** (ad hoc, heroics), 2 **Managed** (projects planned and tracked), 3 **Defined** (organisation-wide standard process), 4 **Quantitatively Managed** (measured statistically), 5 **Optimizing** (continuous improvement).",
+    "**PDCA** (Deming cycle): **Plan, Do, Check, Act**.",
+    "Metrics: defect density (defects per KLOC), lead time, velocity, test coverage, mean time to repair.",
+    "**ISO 9001**: general quality management standard; **ISO/IEC 15504 (SPICE)** for process assessment; **ISO/IEC 25010** for product quality attributes.",
+    "Agile improvement happens through **retrospectives** and small experiments.",
+    "**Six Sigma** reduces variation and defects (DMAIC: Define, Measure, Analyse, Improve, Control)."
+   ],
+   "table": {
+    "head": [
+     "CMMI level",
+     "Name",
+     "Key trait"
+    ],
+    "rows": [
+     [
+      "1",
+      "Initial",
+      "Unpredictable, depends on individuals"
+     ],
+     [
+      "2",
+      "Managed",
+      "Basic project management per project"
+     ],
+     [
+      "3",
+      "Defined",
+      "Standard process across the organisation"
+     ],
+     [
+      "4",
+      "Quantitatively Managed",
+      "Measured and statistically controlled"
+     ],
+     [
+      "5",
+      "Optimizing",
+      "Continuous, data-driven improvement"
+     ]
+    ]
+   },
+   "trap": "Level **2 (Managed)** is project-level discipline; Level **3 (Defined)** means one **organisation-wide** standard process.",
+   "remember": "CMMI 1–5: Initial, Managed, Defined, Quantitatively managed, Optimizing (I-M-D-Q-O).",
+   "mistakes": [
+    "Thinking a certificate alone makes software good.",
+    "Measuring things nobody uses to make decisions."
+   ],
+   "summary": [
+    "The SPI cycle.",
+    "CMMI maturity levels.",
+    "PDCA, metrics, ISO standards, Six Sigma."
+   ]
+  }
+ },
+ "questions": [
+  {
+   "id": "SE01-01",
+   "topic": "SE01",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which statement about software is true?",
+   "o": [
+    "It never needs maintenance",
+    "It wears out like hardware",
+    "It is mainly manufactured",
+    "It does not wear out, but it can deteriorate as it is changed"
+   ],
+   "a": "D",
+   "why": "Changes introduce new defects over time."
+  },
+  {
+   "id": "SE01-02",
+   "topic": "SE01",
+   "d": 1,
+   "skill": "understand",
+   "q": "Software, as defined in software engineering, includes:",
+   "o": [
+    "Only executable code",
+    "Only the user interface",
+    "Only hardware drivers",
+    "Programs, data and documentation"
+   ],
+   "a": "D",
+   "why": "Documentation and data are part of the product."
+  },
+  {
+   "id": "SE01-03",
+   "topic": "SE01",
+   "d": 2,
+   "skill": "understand",
+   "q": "Over its whole life, which activity usually takes the largest share of a long-lived system's cost?",
+   "o": [
+    "Requirements",
+    "Initial coding",
+    "Maintenance and evolution",
+    "Installation"
+   ],
+   "a": "C",
+   "why": "Systems are changed for years after first release."
+  },
+  {
+   "id": "SE01-04",
+   "topic": "SE01",
+   "d": 2,
+   "skill": "apply",
+   "q": "Software that runs a washing machine's controller is classed as:",
+   "o": [
+    "AI software",
+    "Scientific software",
+    "Embedded software",
+    "Web software"
+   ],
+   "a": "C",
+   "why": "It lives inside a device to control it."
+  },
+  {
+   "id": "SE01-05",
+   "topic": "SE01",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why does software's failure rate tend to rise over years of changes?",
+   "o": [
+    "Code rusts",
+    "Compilers get worse",
+    "Disks wear out",
+    "Each change can introduce new defects and degrade the design"
+   ],
+   "a": "D",
+   "why": "Deterioration comes from change, not wear."
+  },
+  {
+   "id": "SE01-06",
+   "topic": "SE01",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which quality attribute means the software is easy to change?",
+   "o": [
+    "Portability only",
+    "Usability",
+    "Efficiency",
+    "Maintainability"
+   ],
+   "a": "D",
+   "why": "Change is inevitable, so maintainability is key."
+  },
+  {
+   "id": "SE01-07",
+   "topic": "SE01",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Projects in the 1960s were often late, over budget and unreliable. This led to:",
+   "o": [
+    "The idea of software engineering as a discipline (the 'software crisis')",
+    "The end of programming",
+    "Open source licences",
+    "Hardware engineering"
+   ],
+   "a": "A",
+   "why": "Systematic methods were proposed to tackle the crisis."
+  },
+  {
+   "id": "SE01-08",
+   "topic": "SE01",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A manager says 'the code is written, so the project is 90% done'. Why is this risky?",
+   "o": [
+    "Testing, integration, deployment and long-term maintenance remain and are often large",
+    "Testing is optional",
+    "Documentation is never needed",
+    "Coding is always 100% of the work"
+   ],
+   "a": "A",
+   "why": "Much effort follows coding."
+  },
+  {
+   "id": "SE02-01",
+   "topic": "SE02",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which process model is driven by explicit risk analysis in each cycle?",
+   "o": [
+    "V-model",
+    "Spiral model",
+    "Waterfall model",
+    "Code-and-fix"
+   ],
+   "a": "B",
+   "why": "Boehm's spiral puts risk analysis in every loop."
+  },
+  {
+   "id": "SE02-02",
+   "topic": "SE02",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which are the four phases of the Unified Process?",
+   "o": [
+    "Inception, elaboration, construction, transition",
+    "Plan, do, check, act",
+    "Sprint, review, retrospective, release",
+    "Analysis, design, coding, testing"
+   ],
+   "a": "A",
+   "why": "I-E-C-T."
+  },
+  {
+   "id": "SE02-03",
+   "topic": "SE02",
+   "d": 2,
+   "skill": "apply",
+   "q": "A client cannot clearly describe the screens they want for a new app. Which model helps most at first?",
+   "o": [
+    "Big bang",
+    "V-model",
+    "Waterfall",
+    "Prototyping"
+   ],
+   "a": "D",
+   "why": "A prototype makes requirements concrete."
+  },
+  {
+   "id": "SE02-04",
+   "topic": "SE02",
+   "d": 2,
+   "skill": "understand",
+   "q": "In the V-model, which testing level is matched with the requirements phase?",
+   "o": [
+    "Unit testing",
+    "Integration testing",
+    "Acceptance testing",
+    "Code review"
+   ],
+   "a": "C",
+   "why": "Acceptance tests check the system meets the requirements."
+  },
+  {
+   "id": "SE02-05",
+   "topic": "SE02",
+   "d": 2,
+   "skill": "analyze",
+   "q": "A government payroll system has fixed, well-understood rules that rarely change. Which model is reasonable?",
+   "o": [
+    "Throwaway prototyping only",
+    "Spiral with heavy risk loops",
+    "No model",
+    "Waterfall"
+   ],
+   "a": "D",
+   "why": "Stable requirements suit a linear plan."
+  },
+  {
+   "id": "SE02-06",
+   "topic": "SE02",
+   "d": 2,
+   "skill": "understand",
+   "q": "What is a key benefit of the incremental model?",
+   "o": [
+    "No testing is needed",
+    "It has no design phase",
+    "All requirements must be frozen first",
+    "Users get a working part of the system early"
+   ],
+   "a": "D",
+   "why": "Each increment delivers usable features."
+  },
+  {
+   "id": "SE02-07",
+   "topic": "SE02",
+   "d": 3,
+   "skill": "analyze",
+   "q": "A throwaway prototype was built fast with shortcuts. Management now wants to ship it as the product. What is the main risk?",
+   "o": [
+    "Poor structure, quality and security from the shortcuts will be carried into production",
+    "Users will not see it",
+    "It will be too well documented",
+    "Nothing"
+   ],
+   "a": "A",
+   "why": "Throwaway prototypes are meant to be discarded."
+  },
+  {
+   "id": "SE02-08",
+   "topic": "SE02",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A large defence project has new technology and major technical risks. Which model fits best?",
+   "o": [
+    "Spiral model",
+    "Code-and-fix",
+    "Waterfall without reviews",
+    "Pure prototyping"
+   ],
+   "a": "A",
+   "why": "Risk-driven iterations suit high uncertainty."
+  },
+  {
+   "id": "SE03-01",
+   "topic": "SE03",
+   "d": 1,
+   "skill": "understand",
+   "q": "Who is responsible for ordering the product backlog in Scrum?",
+   "o": [
+    "Scrum Master",
+    "Product Owner",
+    "Developers",
+    "Project sponsor"
+   ],
+   "a": "B",
+   "why": "The Product Owner maximises value through priorities."
+  },
+  {
+   "id": "SE03-02",
+   "topic": "SE03",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which value is part of the Agile Manifesto?",
+   "o": [
+    "Comprehensive documentation over working software",
+    "Responding to change over following a plan",
+    "Contract negotiation over collaboration",
+    "Tools over individuals"
+   ],
+   "a": "B",
+   "why": "Agile welcomes change."
+  },
+  {
+   "id": "SE03-03",
+   "topic": "SE03",
+   "d": 2,
+   "skill": "apply",
+   "q": "A team completed 21, 18 and 24 story points in three sprints. What is a reasonable velocity estimate?",
+   "o": [
+    "21",
+    "18",
+    "63",
+    "24"
+   ],
+   "a": "A",
+   "why": "Average = 63 / 3 = 21."
+  },
+  {
+   "id": "SE03-04",
+   "topic": "SE03",
+   "d": 2,
+   "skill": "understand",
+   "q": "How long is the Daily Scrum?",
+   "o": [
+    "1 hour",
+    "As long as needed",
+    "Half a day",
+    "15 minutes"
+   ],
+   "a": "D",
+   "why": "A short daily time-box."
+  },
+  {
+   "id": "SE03-05",
+   "topic": "SE03",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Which XP practice writes a failing test before writing the code that makes it pass?",
+   "o": [
+    "Refactoring",
+    "Test-driven development",
+    "Small releases",
+    "Pair programming"
+   ],
+   "a": "B",
+   "why": "Red, green, refactor."
+  },
+  {
+   "id": "SE03-06",
+   "topic": "SE03",
+   "d": 2,
+   "skill": "understand",
+   "q": "What is the main rule that makes Kanban different from a simple task board?",
+   "o": [
+    "Fixed sprints",
+    "No board at all",
+    "A Product Owner",
+    "Limits on work in progress"
+   ],
+   "a": "D",
+   "why": "WIP limits keep work flowing."
+  },
+  {
+   "id": "SE03-07",
+   "topic": "SE03",
+   "d": 3,
+   "skill": "analyze",
+   "q": "At the end of a sprint, the team discusses that code reviews are too slow and agrees a fix. Which event is this?",
+   "o": [
+    "Sprint review",
+    "Daily Scrum",
+    "Sprint retrospective",
+    "Sprint planning"
+   ],
+   "a": "C",
+   "why": "Retrospectives improve the process."
+  },
+  {
+   "id": "SE03-08",
+   "topic": "SE03",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A customer often changes priorities and wants to see progress every two weeks. Which approach fits best?",
+   "o": [
+    "Big design up front",
+    "Waterfall with a fixed contract",
+    "Scrum with two-week sprints",
+    "V-model"
+   ],
+   "a": "C",
+   "why": "Short iterations and backlog re-prioritisation suit changing needs."
+  },
+  {
+   "id": "SE04-01",
+   "topic": "SE04",
+   "d": 1,
+   "skill": "understand",
+   "q": "'The system shall generate a monthly fee report' is a:",
+   "o": [
+    "Test case",
+    "Non-functional requirement",
+    "Design constraint",
+    "Functional requirement"
+   ],
+   "a": "D",
+   "why": "It describes a service the system provides."
+  },
+  {
+   "id": "SE04-02",
+   "topic": "SE04",
+   "d": 1,
+   "skill": "understand",
+   "q": "'The system must respond to 95% of searches within 1 second' is a:",
+   "o": [
+    "Functional requirement",
+    "Non-functional (performance) requirement",
+    "User story",
+    "Use case"
+   ],
+   "a": "B",
+   "why": "It sets a quality level."
+  },
+  {
+   "id": "SE04-03",
+   "topic": "SE04",
+   "d": 2,
+   "skill": "apply",
+   "q": "Which requirement is verifiable?",
+   "o": [
+    "The system must be fast",
+    "The UI should look modern",
+    "The app should be user-friendly",
+    "A first-time user can register within 2 minutes without help"
+   ],
+   "a": "D",
+   "why": "It has a measurable condition."
+  },
+  {
+   "id": "SE04-04",
+   "topic": "SE04",
+   "d": 2,
+   "skill": "understand",
+   "q": "Watching staff do their daily work to understand real needs is called:",
+   "o": [
+    "Questionnaire",
+    "Interviewing",
+    "Prototyping",
+    "Observation (ethnography)"
+   ],
+   "a": "D",
+   "why": "It reveals tacit, unspoken requirements."
+  },
+  {
+   "id": "SE04-05",
+   "topic": "SE04",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Two stakeholders want conflicting features in the same release. Which activity handles this?",
+   "o": [
+    "Coding standards",
+    "Deployment",
+    "Unit testing",
+    "Requirements analysis and negotiation"
+   ],
+   "a": "D",
+   "why": "Conflicts are resolved and priorities agreed."
+  },
+  {
+   "id": "SE04-06",
+   "topic": "SE04",
+   "d": 2,
+   "skill": "understand",
+   "q": "What does requirements traceability allow?",
+   "o": [
+    "Faster compilation",
+    "Hiding requirements from clients",
+    "Removing all documentation",
+    "Linking each requirement to its design, code and tests, so changes can be tracked"
+   ],
+   "a": "D",
+   "why": "Impact of changes can be analysed."
+  },
+  {
+   "id": "SE04-07",
+   "topic": "SE04",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Requirements validation mainly answers which question?",
+   "o": [
+    "Are we building the right system for the users' real needs?",
+    "Did we meet the deadline?",
+    "Is the server fast?",
+    "Is the code efficient?"
+   ],
+   "a": "A",
+   "why": "Validation checks requirements reflect real needs."
+  },
+  {
+   "id": "SE04-08",
+   "topic": "SE04",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A client says 'the portal must be secure'. What is the best next step?",
+   "o": [
+    "Choose a database",
+    "Ignore it",
+    "Write it as it is",
+    "Refine it into specific, testable requirements (e.g. role checks on the server, lockout after failed logins, hashed passwords)"
+   ],
+   "a": "D",
+   "why": "Vague qualities must be made measurable."
+  },
+  {
+   "id": "SE05-01",
+   "topic": "SE05",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which UML diagram shows the order of messages between objects over time?",
+   "o": [
+    "Sequence diagram",
+    "Class diagram",
+    "Use case diagram",
+    "Deployment diagram"
+   ],
+   "a": "A",
+   "why": "Time runs down the page along lifelines."
+  },
+  {
+   "id": "SE05-02",
+   "topic": "SE05",
+   "d": 1,
+   "skill": "understand",
+   "q": "In a class diagram, '1..*' on an association end means:",
+   "o": [
+    "None",
+    "Zero or one",
+    "One or more",
+    "Exactly one"
+   ],
+   "a": "C",
+   "why": "At least one, no upper limit."
+  },
+  {
+   "id": "SE05-03",
+   "topic": "SE05",
+   "d": 2,
+   "skill": "apply",
+   "q": "A marks sheet goes Draft → Submitted → Approved, or back to Draft if rejected. Which diagram models this best?",
+   "o": [
+    "Component diagram",
+    "Use case diagram",
+    "State machine diagram",
+    "Sequence diagram"
+   ],
+   "a": "C",
+   "why": "It shows one object's states and transitions."
+  },
+  {
+   "id": "SE05-04",
+   "topic": "SE05",
+   "d": 2,
+   "skill": "understand",
+   "q": "Every 'Pay fee' and 'Register course' use case always requires 'Log in'. Which relationship fits?",
+   "o": [
+    "Association",
+    "<<extend>>",
+    "Generalisation",
+    "<<include>>"
+   ],
+   "a": "D",
+   "why": "Mandatory shared behaviour uses include."
+  },
+  {
+   "id": "SE05-05",
+   "topic": "SE05",
+   "d": 2,
+   "skill": "analyze",
+   "q": "'Apply discount' happens only when a voucher is entered during 'Checkout'. Which relationship fits?",
+   "o": [
+    "<<include>>",
+    "Composition",
+    "<<extend>>",
+    "Dependency only"
+   ],
+   "a": "C",
+   "why": "Optional, conditional behaviour extends the base use case."
+  },
+  {
+   "id": "SE05-06",
+   "topic": "SE05",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which diagram uses swimlanes, forks and joins to show a business workflow?",
+   "o": [
+    "Class diagram",
+    "Object diagram",
+    "Activity diagram",
+    "Package diagram"
+   ],
+   "a": "C",
+   "why": "Activity diagrams model processes and parallel flow."
+  },
+  {
+   "id": "SE05-07",
+   "topic": "SE05",
+   "d": 3,
+   "skill": "analyze",
+   "q": "In model-driven architecture, what is a platform-independent model (PIM)?",
+   "o": [
+    "A test plan",
+    "A model of the system's functionality without technology-specific details",
+    "Source code for one platform",
+    "A hardware diagram"
+   ],
+   "a": "B",
+   "why": "It is later transformed into platform-specific models."
+  },
+  {
+   "id": "SE05-08",
+   "topic": "SE05",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A team needs to show managers which external systems (bank, SMS gateway, university ERP) the new portal talks to. Which model is best?",
+   "o": [
+    "State machine of the login screen",
+    "Detailed class diagram",
+    "Sequence diagram for every operation",
+    "Context model / context diagram"
+   ],
+   "a": "D",
+   "why": "It shows the system boundary and external systems."
+  },
+  {
+   "id": "SE06-01",
+   "topic": "SE06",
+   "d": 1,
+   "skill": "understand",
+   "q": "In MVC, which part handles user input and updates the model?",
+   "o": [
+    "Database",
+    "Controller",
+    "View",
+    "Model"
+   ],
+   "a": "B",
+   "why": "The controller mediates between input, model and view."
+  },
+  {
+   "id": "SE06-02",
+   "topic": "SE06",
+   "d": 1,
+   "skill": "understand",
+   "q": "A compiler with lexing, parsing, optimisation and code generation stages fits which pattern?",
+   "o": [
+    "Pipe and filter",
+    "Client–server",
+    "Peer-to-peer",
+    "Repository"
+   ],
+   "a": "A",
+   "why": "Data flows through processing stages."
+  },
+  {
+   "id": "SE06-03",
+   "topic": "SE06",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which architecture splits an application into small services, each deployed independently with its own data?",
+   "o": [
+    "Repository",
+    "Monolith",
+    "Layered",
+    "Microservices"
+   ],
+   "a": "D",
+   "why": "Each service can be scaled and released separately."
+  },
+  {
+   "id": "SE06-04",
+   "topic": "SE06",
+   "d": 2,
+   "skill": "apply",
+   "q": "In a three-layer web app, where should the rule 'a student cannot see another student's marks' be enforced?",
+   "o": [
+    "In the business/data layers on the server (and database)",
+    "Only by hiding buttons",
+    "In the browser's JavaScript",
+    "Only in the HTML"
+   ],
+   "a": "A",
+   "why": "Server-side checks cannot be bypassed by the client."
+  },
+  {
+   "id": "SE06-05",
+   "topic": "SE06",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why does a layered architecture make it easier to switch from MySQL to PostgreSQL?",
+   "o": [
+    "It does not help",
+    "Databases are identical",
+    "Only the data layer depends on the database, so other layers stay the same",
+    "Layers remove the need for SQL"
+   ],
+   "a": "C",
+   "why": "Separation of concerns limits the change."
+  },
+  {
+   "id": "SE06-06",
+   "topic": "SE06",
+   "d": 2,
+   "skill": "understand",
+   "q": "An IDE where the editor, compiler and debugger share one central project store follows:",
+   "o": [
+    "Event bus only",
+    "Pipe and filter",
+    "Repository pattern",
+    "Microservices"
+   ],
+   "a": "C",
+   "why": "Components communicate through shared data."
+  },
+  {
+   "id": "SE06-07",
+   "topic": "SE06",
+   "d": 3,
+   "skill": "analyze",
+   "q": "A 3-person startup with a simple app splits it into 20 microservices. What is the main risk?",
+   "o": [
+    "Operational and distributed-system complexity far beyond the team's needs",
+    "Too little flexibility",
+    "No network calls",
+    "Code becomes too simple"
+   ],
+   "a": "A",
+   "why": "Microservices add deployment, monitoring and consistency costs."
+  },
+  {
+   "id": "SE06-08",
+   "topic": "SE06",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Which architectural decision most improves availability of a web service?",
+   "o": [
+    "Run several server instances behind a load balancer with no single point of failure",
+    "Remove the load balancer",
+    "Put everything on one server",
+    "Store sessions on one machine only"
+   ],
+   "a": "A",
+   "why": "Redundancy keeps the service up if one part fails."
+  },
+  {
+   "id": "SE07-01",
+   "topic": "SE07",
+   "d": 1,
+   "skill": "understand",
+   "q": "Good modular design aims for:",
+   "o": [
+    "High cohesion and low coupling",
+    "Low cohesion and low coupling",
+    "Low cohesion and high coupling",
+    "High cohesion and high coupling"
+   ],
+   "a": "A",
+   "why": "Focused modules with few dependencies."
+  },
+  {
+   "id": "SE07-02",
+   "topic": "SE07",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which design pattern ensures a class has only one instance?",
+   "o": [
+    "Observer",
+    "Adapter",
+    "Singleton",
+    "Decorator"
+   ],
+   "a": "C",
+   "why": "Singleton controls instantiation."
+  },
+  {
+   "id": "SE07-03",
+   "topic": "SE07",
+   "d": 2,
+   "skill": "apply",
+   "q": "A payment module must use a third-party SMS library whose method names do not match the module's interface. Which pattern fits?",
+   "o": [
+    "Singleton",
+    "Adapter",
+    "Template Method",
+    "Observer"
+   ],
+   "a": "B",
+   "why": "Adapter converts one interface into another."
+  },
+  {
+   "id": "SE07-04",
+   "topic": "SE07",
+   "d": 2,
+   "skill": "understand",
+   "q": "'Software entities should be open for extension but closed for modification' is which principle?",
+   "o": [
+    "Single responsibility",
+    "Interface segregation",
+    "Open–closed",
+    "Liskov substitution"
+   ],
+   "a": "C",
+   "why": "Add behaviour by extension, not editing."
+  },
+  {
+   "id": "SE07-05",
+   "topic": "SE07",
+   "d": 2,
+   "skill": "analyze",
+   "q": "A sorting component must let users choose quicksort or mergesort at run time without if-else chains. Which pattern fits?",
+   "o": [
+    "Singleton",
+    "Strategy",
+    "Composite",
+    "Facade"
+   ],
+   "a": "B",
+   "why": "Each algorithm is a strategy object behind one interface."
+  },
+  {
+   "id": "SE07-06",
+   "topic": "SE07",
+   "d": 2,
+   "skill": "understand",
+   "q": "Decorator, Facade and Proxy belong to which pattern group?",
+   "o": [
+    "Creational",
+    "Behavioural",
+    "Architectural",
+    "Structural"
+   ],
+   "a": "D",
+   "why": "They compose classes and objects."
+  },
+  {
+   "id": "SE07-07",
+   "topic": "SE07",
+   "d": 3,
+   "skill": "analyze",
+   "q": "A `ReportManager` class reads the database, formats PDFs, sends emails and logs errors. Which principle does it break?",
+   "o": [
+    "Liskov substitution",
+    "Dependency inversion",
+    "Interface segregation",
+    "Single responsibility"
+   ],
+   "a": "D",
+   "why": "It has many reasons to change."
+  },
+  {
+   "id": "SE07-08",
+   "topic": "SE07",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Several dashboards must update automatically whenever attendance data changes. Which pattern is best?",
+   "o": [
+    "Builder",
+    "Adapter",
+    "Observer",
+    "Prototype"
+   ],
+   "a": "C",
+   "why": "Dashboards subscribe and are notified on change."
+  },
+  {
+   "id": "SE08-01",
+   "topic": "SE08",
+   "d": 1,
+   "skill": "understand",
+   "q": "'Are we building the right product?' describes:",
+   "o": [
+    "Validation",
+    "Debugging",
+    "Verification",
+    "Unit testing"
+   ],
+   "a": "A",
+   "why": "Validation checks the product meets real needs."
+  },
+  {
+   "id": "SE08-02",
+   "topic": "SE08",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which testing technique uses the program's internal code structure?",
+   "o": [
+    "Acceptance testing",
+    "Black-box testing",
+    "White-box testing",
+    "Beta testing"
+   ],
+   "a": "C",
+   "why": "White-box tests are designed from the code."
+  },
+  {
+   "id": "SE08-03",
+   "topic": "SE08",
+   "d": 2,
+   "skill": "apply",
+   "q": "A field accepts ages 18 to 60. Which set of values best tests the boundaries?",
+   "o": [
+    "18 and 60 only",
+    "0, 50, 100",
+    "20, 30, 40",
+    "17, 18, 60, 61"
+   ],
+   "a": "D",
+   "why": "Test just outside and on each boundary."
+  },
+  {
+   "id": "SE08-04",
+   "topic": "SE08",
+   "d": 2,
+   "skill": "apply",
+   "q": "A control-flow graph has 9 edges and 7 nodes. What is its cyclomatic complexity?",
+   "o": [
+    "4",
+    "16",
+    "3",
+    "2"
+   ],
+   "a": "A",
+   "why": "V(G) = E − N + 2 = 9 − 7 + 2 = 4."
+  },
+  {
+   "id": "SE08-05",
+   "topic": "SE08",
+   "d": 2,
+   "skill": "understand",
+   "q": "In top-down integration testing, missing lower-level modules are replaced by:",
+   "o": [
+    "Stubs",
+    "Mocks of the UI",
+    "Drivers",
+    "Real hardware"
+   ],
+   "a": "A",
+   "why": "Stubs stand in for called modules."
+  },
+  {
+   "id": "SE08-06",
+   "topic": "SE08",
+   "d": 2,
+   "skill": "analyze",
+   "q": "After fixing a bug in the fee calculation, the team re-runs the old test suite. This is:",
+   "o": [
+    "Smoke testing only",
+    "Regression testing",
+    "Alpha testing",
+    "Load testing"
+   ],
+   "a": "B",
+   "why": "It checks the fix did not break existing features."
+  },
+  {
+   "id": "SE08-07",
+   "topic": "SE08",
+   "d": 3,
+   "skill": "analyze",
+   "q": "A developer types `<=` instead of `<` (A); the code has an off-by-one (B); a report shows one extra row (C). Name A, B, C.",
+   "o": [
+    "Error, failure, fault",
+    "Failure, error, fault",
+    "Fault, failure, error",
+    "Error, fault, failure"
+   ],
+   "a": "D",
+   "why": "Human mistake → defect in code → observed wrong behaviour."
+  },
+  {
+   "id": "SE08-08",
+   "topic": "SE08",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A university portal is tested by a small group of real students at home before launch. This is:",
+   "o": [
+    "Alpha testing at the developer's site",
+    "Unit testing",
+    "Beta testing",
+    "White-box testing"
+   ],
+   "a": "C",
+   "why": "Beta testing happens at users' own sites."
+  },
+  {
+   "id": "SE09-01",
+   "topic": "SE09",
+   "d": 1,
+   "skill": "understand",
+   "q": "Fixing a bug reported by users is which maintenance type?",
+   "o": [
+    "Preventive",
+    "Adaptive",
+    "Perfective",
+    "Corrective"
+   ],
+   "a": "D",
+   "why": "It corrects faults."
+  },
+  {
+   "id": "SE09-02",
+   "topic": "SE09",
+   "d": 1,
+   "skill": "understand",
+   "q": "Changing code to work with a new version of the operating system is:",
+   "o": [
+    "Adaptive",
+    "Preventive",
+    "Corrective",
+    "Perfective"
+   ],
+   "a": "A",
+   "why": "It adapts to a changed environment."
+  },
+  {
+   "id": "SE09-03",
+   "topic": "SE09",
+   "d": 2,
+   "skill": "understand",
+   "q": "Improving code structure without changing what it does is called:",
+   "o": [
+    "Reverse engineering",
+    "Regression",
+    "Refactoring",
+    "Porting"
+   ],
+   "a": "C",
+   "why": "Behaviour stays the same; design improves."
+  },
+  {
+   "id": "SE09-04",
+   "topic": "SE09",
+   "d": 2,
+   "skill": "apply",
+   "q": "Users ask for exports to Excel in the attendance module. Implementing this is:",
+   "o": [
+    "Perfective",
+    "Adaptive",
+    "Corrective",
+    "Preventive"
+   ],
+   "a": "A",
+   "why": "New features requested by users are perfective."
+  },
+  {
+   "id": "SE09-05",
+   "topic": "SE09",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Lehman's law of increasing complexity says:",
+   "o": [
+    "As a system changes, its structure degrades unless work is done to reduce complexity",
+    "Complexity is fixed at design",
+    "Systems get simpler over time",
+    "Only small systems change"
+   ],
+   "a": "A",
+   "why": "Change erodes structure."
+  },
+  {
+   "id": "SE09-06",
+   "topic": "SE09",
+   "d": 2,
+   "skill": "understand",
+   "q": "Recovering design information from existing source code is called:",
+   "o": [
+    "Prototyping",
+    "Deployment",
+    "Reverse engineering",
+    "Forward engineering"
+   ],
+   "a": "C",
+   "why": "It goes from code back to models."
+  },
+  {
+   "id": "SE09-07",
+   "topic": "SE09",
+   "d": 3,
+   "skill": "analyze",
+   "q": "A team skips writing tests to meet a deadline, and later every change takes twice as long. This is an example of:",
+   "o": [
+    "Technical debt",
+    "Adaptive maintenance",
+    "Lehman's law of continuing growth",
+    "Beta testing"
+   ],
+   "a": "A",
+   "why": "Shortcuts create 'interest' paid in future effort."
+  },
+  {
+   "id": "SE09-08",
+   "topic": "SE09",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A 25-year-old business-critical COBOL system works well, but needs a web front end. Which option is usually lowest risk first?",
+   "o": [
+    "Switch it off",
+    "Rewrite everything at once",
+    "Wrap it with a service interface and build the new front end on top",
+    "Freeze all changes forever"
+   ],
+   "a": "C",
+   "why": "Wrapping preserves the working core while adding new access."
+  },
+  {
+   "id": "SE10-01",
+   "topic": "SE10",
+   "d": 1,
+   "skill": "understand",
+   "q": "The critical path in a project network is the:",
+   "o": [
+    "Path with the most tasks",
+    "Shortest path",
+    "Longest path, which sets the minimum project duration",
+    "Path with the most people"
+   ],
+   "a": "C",
+   "why": "Delays on it delay the project."
+  },
+  {
+   "id": "SE10-02",
+   "topic": "SE10",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which chart shows tasks as horizontal bars against a timeline?",
+   "o": [
+    "Gantt chart",
+    "Pie chart",
+    "Histogram",
+    "Use case diagram"
+   ],
+   "a": "A",
+   "why": "Gantt charts show schedule and progress."
+  },
+  {
+   "id": "SE10-03",
+   "topic": "SE10",
+   "d": 2,
+   "skill": "apply",
+   "q": "A task has optimistic 4 days, most likely 6 days and pessimistic 14 days. What is the PERT estimate?",
+   "o": [
+    "8",
+    "7",
+    "6",
+    "24"
+   ],
+   "a": "B",
+   "why": "(4 + 4 × 6 + 14) / 6 = 42 / 6 = 7."
+  },
+  {
+   "id": "SE10-04",
+   "topic": "SE10",
+   "d": 2,
+   "skill": "apply",
+   "q": "How many communication paths exist in a team of 6 people?",
+   "o": [
+    "6",
+    "36",
+    "12",
+    "15"
+   ],
+   "a": "D",
+   "why": "6 × 5 / 2 = 15."
+  },
+  {
+   "id": "SE10-05",
+   "topic": "SE10",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Tasks: A (4 days), then B (3) and C (6) in parallel, then D (2) after both. What is the project duration?",
+   "o": [
+    "10 days",
+    "12 days",
+    "15 days",
+    "9 days"
+   ],
+   "a": "B",
+   "why": "Longest path A–C–D = 4 + 6 + 2 = 12."
+  },
+  {
+   "id": "SE10-06",
+   "topic": "SE10",
+   "d": 2,
+   "skill": "understand",
+   "q": "Brooks's law says:",
+   "o": [
+    "Adding people to a late software project makes it later",
+    "More testing always finds all bugs",
+    "Estimates are always too high",
+    "Small teams are always slower"
+   ],
+   "a": "A",
+   "why": "New members need training and add communication overhead."
+  },
+  {
+   "id": "SE10-07",
+   "topic": "SE10",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Function point analysis estimates software size from:",
+   "o": [
+    "Hardware speed",
+    "Lines of code only",
+    "Counts of inputs, outputs, inquiries, internal files and external interfaces",
+    "The number of developers"
+   ],
+   "a": "C",
+   "why": "It measures functionality from the user's view."
+  },
+  {
+   "id": "SE10-08",
+   "topic": "SE10",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A key developer may leave mid-project (probability 30%, very high impact). What is a sensible risk response?",
+   "o": [
+    "Hire 10 new people immediately",
+    "Reduce the impact: share knowledge, pair programming, documentation, and a contingency plan",
+    "Cancel the project",
+    "Ignore it, since 30% is low"
+   ],
+   "a": "B",
+   "why": "Minimise and plan for the risk."
+  },
+  {
+   "id": "SE11-01",
+   "topic": "SE11",
+   "d": 1,
+   "skill": "understand",
+   "q": "A formally reviewed and agreed version of a work product that changes only through change control is a:",
+   "o": [
+    "Prototype",
+    "Branch",
+    "Stub",
+    "Baseline"
+   ],
+   "a": "D",
+   "why": "Baselines are controlled reference points."
+  },
+  {
+   "id": "SE11-02",
+   "topic": "SE11",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which is a distributed version control system?",
+   "o": [
+    "Git",
+    "A shared folder",
+    "CVS",
+    "SVN"
+   ],
+   "a": "A",
+   "why": "Every Git clone holds the full history."
+  },
+  {
+   "id": "SE11-03",
+   "topic": "SE11",
+   "d": 2,
+   "skill": "apply",
+   "q": "Version 2.3.1 gets a new feature that does not break existing use. What is the next version?",
+   "o": [
+    "3.0.0",
+    "2.4.0",
+    "2.3.1a",
+    "2.3.2"
+   ],
+   "a": "B",
+   "why": "New compatible features bump MINOR and reset PATCH."
+  },
+  {
+   "id": "SE11-04",
+   "topic": "SE11",
+   "d": 2,
+   "skill": "understand",
+   "q": "Automatically building and testing every commit pushed to the shared repository is:",
+   "o": [
+    "Regression analysis",
+    "Reverse engineering",
+    "Configuration audit",
+    "Continuous integration"
+   ],
+   "a": "D",
+   "why": "CI catches integration problems early."
+  },
+  {
+   "id": "SE11-05",
+   "topic": "SE11",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Who typically approves or rejects significant change requests to a baselined system?",
+   "o": [
+    "End users directly in production",
+    "The change control board after impact analysis",
+    "Any developer alone",
+    "The compiler"
+   ],
+   "a": "B",
+   "why": "Formal change control protects baselines."
+  },
+  {
+   "id": "SE11-06",
+   "topic": "SE11",
+   "d": 2,
+   "skill": "understand",
+   "q": "Two developers edit the same lines of a file on different branches. When merging, Git reports:",
+   "o": [
+    "A build success",
+    "A new baseline",
+    "A merge conflict",
+    "A tag"
+   ],
+   "a": "C",
+   "why": "Humans must decide which change to keep."
+  },
+  {
+   "id": "SE11-07",
+   "topic": "SE11",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Why should passwords and API keys never be committed to a Git repository, even a private one?",
+   "o": [
+    "Git cannot store text",
+    "Commits limit file size",
+    "They make the repository slower",
+    "Anyone with access to the history, now or later, can read them, and removing them from history is hard"
+   ],
+   "a": "D",
+   "why": "Keep secrets in ignored environment files or secret managers."
+  },
+  {
+   "id": "SE11-08",
+   "topic": "SE11",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A release broke checkout for customers. Which SCM practice helps recover fastest?",
+   "o": [
+    "Roll back to the previous tagged release and investigate on a branch",
+    "Delete the repository",
+    "Start coding a new system",
+    "Wait for the next sprint"
+   ],
+   "a": "A",
+   "why": "Tags and release management allow quick rollback."
+  },
+  {
+   "id": "SE12-01",
+   "topic": "SE12",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which CMMI level is characterised by continuous process improvement?",
+   "o": [
+    "Level 1 (Initial)",
+    "Level 2 (Managed)",
+    "Level 3 (Defined)",
+    "Level 5 (Optimizing)"
+   ],
+   "a": "D",
+   "why": "Optimizing organisations improve based on data."
+  },
+  {
+   "id": "SE12-02",
+   "topic": "SE12",
+   "d": 1,
+   "skill": "understand",
+   "q": "What does PDCA stand for?",
+   "o": [
+    "Plan, Do, Check, Act",
+    "Plan, Design, Code, Assess",
+    "Process, Data, Code, Analysis",
+    "Prepare, Deliver, Close, Audit"
+   ],
+   "a": "A",
+   "why": "The Deming improvement cycle."
+  },
+  {
+   "id": "SE12-03",
+   "topic": "SE12",
+   "d": 2,
+   "skill": "apply",
+   "q": "A module of 4,000 lines has 10 defects found. What is its defect density per KLOC?",
+   "o": [
+    "0.4",
+    "2.5",
+    "4",
+    "40"
+   ],
+   "a": "B",
+   "why": "10 defects / 4 KLOC = 2.5."
+  },
+  {
+   "id": "SE12-04",
+   "topic": "SE12",
+   "d": 2,
+   "skill": "understand",
+   "q": "At which CMMI level does an organisation first have one standard process used across all projects?",
+   "o": [
+    "Level 1",
+    "Level 2",
+    "Level 3",
+    "Level 5"
+   ],
+   "a": "C",
+   "why": "Defined = organisation-wide standard process."
+  },
+  {
+   "id": "SE12-05",
+   "topic": "SE12",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Success in a company depends on a few 'hero' developers working late; results are unpredictable. Which CMMI level is this?",
+   "o": [
+    "Level 3 (Defined)",
+    "Level 5",
+    "Level 4",
+    "Level 1 (Initial)"
+   ],
+   "a": "D",
+   "why": "Ad hoc processes depend on individuals."
+  },
+  {
+   "id": "SE12-06",
+   "topic": "SE12",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which ISO standard describes product quality characteristics such as maintainability and usability?",
+   "o": [
+    "ISO/IEC 27001",
+    "ISO 9001",
+    "ISO/IEC 25010",
+    "ISO 14001"
+   ],
+   "a": "C",
+   "why": "25010 defines a product quality model."
+  },
+  {
+   "id": "SE12-07",
+   "topic": "SE12",
+   "d": 3,
+   "skill": "analyze",
+   "q": "In agile teams, where does process improvement mainly happen?",
+   "o": [
+    "In sprint retrospectives, with small experiments in the next sprint",
+    "In the daily stand-up",
+    "In sprint planning only",
+    "Only in yearly audits"
+   ],
+   "a": "A",
+   "why": "Retrospectives adapt the process."
+  },
+  {
+   "id": "SE12-08",
+   "topic": "SE12",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A team wants to know if new code reviews really reduce bugs. What is the best approach?",
+   "o": [
+    "Ask the manager's opinion",
+    "Measure defect rates before and after the change, then decide (PDCA)",
+    "Review every line twice forever",
+    "Stop testing"
+   ],
+   "a": "B",
+   "why": "Improvement should be measured, not assumed."
+  }
+ ]
+}
