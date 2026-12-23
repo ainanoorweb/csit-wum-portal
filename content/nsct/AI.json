@@ -1,0 +1,1785 @@
+{
+ "course": "AI",
+ "notes": {
+  "AI01": {
+   "oneLine": "**Artificial intelligence** builds systems that act rationally: they perceive, reason and act to reach goals. **Knowledge-based systems** (expert systems) solve problems using a **knowledge base** of facts and rules and an **inference engine**.",
+   "points": [
+    "Four views of AI: think like humans, act like humans (**Turing test**), think rationally (logic), **act rationally** (rational agents, the modern view).",
+    "An **agent** perceives through **sensors** and acts through **actuators**. Describe tasks with **PEAS**: Performance, Environment, Actuators, Sensors.",
+    "Environments: fully vs partially observable, deterministic vs stochastic, static vs dynamic, discrete vs continuous, single vs multi-agent.",
+    "Agent types: simple reflex, model-based reflex, goal-based, utility-based, learning agents.",
+    "**Expert system** parts: knowledge base (facts + IF–THEN rules), **inference engine**, explanation facility, user interface, knowledge acquisition. Example: MYCIN (medical diagnosis).",
+    "The **knowledge engineer** gets knowledge from a **domain expert**; this 'knowledge acquisition bottleneck' is the hardest part."
+   ],
+   "table": {
+    "head": [
+     "PEAS",
+     "Self-driving taxi example"
+    ],
+    "rows": [
+     [
+      "Performance",
+      "Safe, fast, legal, comfortable trip"
+     ],
+     [
+      "Environment",
+      "Roads, traffic, pedestrians, weather"
+     ],
+     [
+      "Actuators",
+      "Steering, accelerator, brake, horn"
+     ],
+     [
+      "Sensors",
+      "Cameras, GPS, speedometer, lidar"
+     ]
+    ]
+   },
+   "trap": "The **Turing test** checks whether a machine's behaviour is **indistinguishable from a human's** in conversation; it does not test whether the machine 'thinks'.",
+   "remember": "Expert system = knowledge base + inference engine (+ explanation).",
+   "mistakes": [
+    "Mixing up sensors and actuators in PEAS.",
+    "Calling a chess game 'partially observable' (the board is fully visible)."
+   ],
+   "summary": [
+    "Four views of AI; rational agents.",
+    "PEAS and environment types.",
+    "Expert system architecture."
+   ]
+  },
+  "AI02": {
+   "oneLine": "**Knowledge representation** stores facts so a program can reason with them: **propositional** and **first-order logic**, **rules**, **semantic networks** and **frames**. **Reasoning** derives new facts by **forward** or **backward chaining**.",
+   "points": [
+    "**Propositional logic**: true/false statements joined by ¬, ∧, ∨, →, ↔. P → Q is false **only** when P is true and Q is false.",
+    "**First-order logic** adds objects, predicates and quantifiers: ∀x Student(x) → Person(x); ∃x Enrolled(x, AI).",
+    "Inference rules: **modus ponens** (P, P → Q ⊢ Q), **modus tollens** (¬Q, P → Q ⊢ ¬P), **resolution** (used by Prolog-style provers).",
+    "**Forward chaining**: data-driven: start from facts, fire rules until the goal appears (good for monitoring, many conclusions).",
+    "**Backward chaining**: goal-driven: start from the goal and look for rules and facts that prove it (good for diagnosis, Prolog).",
+    "**Semantic network**: nodes and labelled links (is-a, has-a) with **inheritance**. **Frames**: objects with slots and default values.",
+    "Reasoning under uncertainty: **probability** and **Bayes' rule**, certainty factors, fuzzy logic (degrees of truth)."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "Facts: Rain.            Rules: Rain -> WetGround.   WetGround -> Slippery.\n\nForward chaining:  Rain  => WetGround  => Slippery   (from facts towards conclusions)\nBackward chaining: Goal Slippery? needs WetGround? needs Rain? Rain is a fact => proved",
+    "title": "The same rules, two directions"
+   },
+   "table": {
+    "head": [
+     "P",
+     "Q",
+     "P → Q",
+     "P ∧ Q",
+     "P ∨ Q"
+    ],
+    "rows": [
+     [
+      "T",
+      "T",
+      "T",
+      "T",
+      "T"
+     ],
+     [
+      "T",
+      "F",
+      "F",
+      "F",
+      "T"
+     ],
+     [
+      "F",
+      "T",
+      "T",
+      "F",
+      "T"
+     ],
+     [
+      "F",
+      "F",
+      "T",
+      "F",
+      "F"
+     ]
+    ]
+   },
+   "trap": "From P → Q and Q you **cannot** conclude P (affirming the consequent). Only modus ponens (P) or modus tollens (¬Q) are valid.",
+   "remember": "Forward = facts first (data-driven). Backward = goal first (goal-driven).",
+   "mistakes": [
+    "Thinking P → Q is false when P is false.",
+    "Mixing up ∀ (for all) and ∃ (there exists)."
+   ],
+   "summary": [
+    "Propositional vs first-order logic.",
+    "Modus ponens, modus tollens, resolution.",
+    "Forward vs backward chaining; networks and frames."
+   ]
+  },
+  "AI03": {
+   "oneLine": "**Uninformed (blind) search** explores a state space with no knowledge of how close a state is to the goal: **BFS**, **DFS**, **uniform-cost**, **depth-limited** and **iterative deepening**.",
+   "points": [
+    "A **search problem**: initial state, actions, transition model, **goal test**, path cost. The **frontier** holds states waiting to be expanded.",
+    "Measure algorithms by **completeness**, **optimality**, **time** and **space**, using branching factor **b**, depth of the shallowest goal **d**, and maximum depth **m**.",
+    "**BFS** (queue): complete; optimal if all steps cost the same; time and space **O(b^d)**: memory is the problem.",
+    "**DFS** (stack): space only **O(bm)**; not complete in infinite spaces; not optimal.",
+    "**Uniform-cost search** (priority queue by path cost g(n)): optimal for any positive step costs (like Dijkstra).",
+    "**Depth-limited search**: DFS with a limit l; incomplete if l < d.",
+    "**Iterative deepening (IDS)**: depth-limited search with l = 0, 1, 2, …: complete and optimal like BFS, memory like DFS: the usual choice for large spaces with unknown depth."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "        A\n      /   \\\n     B     C\n    / \\     \\\n   D   E     G   (goal)\n\nBFS expands: A, B, C, D, E, G     (level by level)\nDFS expands: A, B, D, E, C, G     (deep first, left to right)\nIDS: limit 0: A | limit 1: A B C | limit 2: A B D E C G",
+    "title": "Expansion order on a small tree"
+   },
+   "table": {
+    "head": [
+     "Algorithm",
+     "Complete?",
+     "Optimal?",
+     "Time",
+     "Space"
+    ],
+    "rows": [
+     [
+      "BFS",
+      "Yes (finite b)",
+      "Yes (equal costs)",
+      "O(b^d)",
+      "O(b^d)"
+     ],
+     [
+      "DFS",
+      "No (infinite depth)",
+      "No",
+      "O(b^m)",
+      "O(bm)"
+     ],
+     [
+      "Uniform-cost",
+      "Yes",
+      "Yes",
+      "about O(b^(1+C*/ε))",
+      "Same"
+     ],
+     [
+      "Depth-limited",
+      "No if l < d",
+      "No",
+      "O(b^l)",
+      "O(bl)"
+     ],
+     [
+      "Iterative deepening",
+      "Yes",
+      "Yes (equal costs)",
+      "O(b^d)",
+      "O(bd)"
+     ]
+    ]
+   },
+   "trap": "Iterative deepening repeats the upper levels many times, yet its total time is still **O(b^d)**, because most nodes are in the deepest level.",
+   "remember": "BFS: complete, hungry for memory. DFS: thrifty, can get lost. IDS: the best of both.",
+   "mistakes": [
+    "Calling BFS optimal when step costs differ (use uniform-cost search).",
+    "Thinking DFS always finds the shortest path."
+   ],
+   "summary": [
+    "Problem formulation and the frontier.",
+    "BFS, DFS, UCS, DLS, IDS.",
+    "Completeness, optimality, time, space."
+   ]
+  },
+  "AI04": {
+   "oneLine": "**Informed (heuristic) search** uses a **heuristic h(n)**, an estimate of the cost from n to the goal, to choose which node to expand. **Greedy best-first** uses h(n); **A\\*** uses f(n) = g(n) + h(n).",
+   "points": [
+    "**g(n)**: cost from the start to n. **h(n)**: estimated cost from n to the goal.",
+    "**Greedy best-first**: expand the lowest h(n). Fast, but **not optimal** and can get stuck.",
+    "**A\\***: expand the lowest **f(n) = g(n) + h(n)**. Optimal if h is **admissible** (never overestimates) for tree search, or **consistent** (h(n) ≤ cost(n, n') + h(n')) for graph search.",
+    "Examples for the 8-puzzle: **misplaced tiles** (h1) and **Manhattan distance** (h2). Both are admissible; h2 ≥ h1, so h2 **dominates** and expands fewer nodes.",
+    "On maps: straight-line distance is admissible (roads are never shorter than a straight line).",
+    "h(n) = 0 turns A\\* into uniform-cost search.",
+    "Relaxed problems (removing rules) give admissible heuristics."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "Start S, goal G.  Edges: S-A 1, S-B 4, A-B 2, A-G 12, B-G 5\nh: S=7, A=6, B=4, G=0\n\nA* frontier by f = g + h:\n  S: f = 0 + 7 = 7\n  expand S -> A: 1 + 6 = 7,  B: 4 + 4 = 8\n  expand A -> B via A: 3 + 4 = 7 (better than 8), G via A: 13 + 0 = 13\n  expand B -> G via B: 3 + 5 = 8\n  expand G (f = 8)  => path S-A-B-G, cost 8 (optimal)",
+    "title": "A* step by step"
+   },
+   "table": {
+    "head": [
+     "",
+     "Greedy best-first",
+     "A*"
+    ],
+    "rows": [
+     [
+      "Expands lowest",
+      "h(n)",
+      "g(n) + h(n)"
+     ],
+     [
+      "Optimal?",
+      "No",
+      "Yes, with an admissible/consistent h"
+     ],
+     [
+      "Complete?",
+      "Not always",
+      "Yes (finite, positive costs)"
+     ],
+     [
+      "Memory",
+      "Can be large",
+      "Keeps all generated nodes (large)"
+     ]
+    ]
+   },
+   "trap": "An **admissible** heuristic **never overestimates**. A heuristic that sometimes overestimates can make A\\* return a non-optimal path.",
+   "remember": "A* = cost so far + estimate to go.",
+   "mistakes": [
+    "Thinking greedy best-first is optimal.",
+    "Choosing a heuristic that is larger than the true cost to look 'more informed'."
+   ],
+   "summary": [
+    "g, h and f.",
+    "Greedy best-first vs A*.",
+    "Admissible, consistent, dominating heuristics."
+   ]
+  },
+  "AI05": {
+   "oneLine": "**Local search** keeps one (or a few) current states and moves to neighbours to improve an objective. It uses little memory and suits **optimisation** problems where the path does not matter.",
+   "points": [
+    "**Hill climbing**: move to the best neighbour while it improves. Problems: **local maxima**, **plateaus** (flat areas) and **ridges**.",
+    "Fixes: **random restarts**, **sideways moves** (limited), **stochastic** hill climbing.",
+    "**Simulated annealing**: sometimes accepts **worse** moves with probability e^(ΔE/T); the **temperature T** decreases over time, so it explores early and settles later.",
+    "**Local beam search**: keeps k states and picks the k best successors.",
+    "**Genetic algorithms**: a **population** of individuals; **selection** by **fitness**, **crossover** (combine parents), **mutation** (random change).",
+    "Typical problems: n-queens, scheduling, timetabling, travelling salesperson.",
+    "These methods are usually **not complete or optimal**, but find good solutions fast."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "import random\nrandom.seed(1)\ndef f(x): return -(x - 7) ** 2 + 49      # best at x = 7\nx = 0\nwhile True:\n    best = max([x - 1, x + 1], key=f)\n    if f(best) <= f(x): break                # no better neighbour: stop\n    x = best\nprint(x, f(x))",
+    "output": "7 49",
+    "title": "Hill climbing on a single peak"
+   },
+   "table": {
+    "head": [
+     "Method",
+     "Escapes local maxima?",
+     "Idea"
+    ],
+    "rows": [
+     [
+      "Hill climbing",
+      "No",
+      "Always move uphill"
+     ],
+     [
+      "Random-restart hill climbing",
+      "Yes (by restarting)",
+      "Many runs from random starts"
+     ],
+     [
+      "Simulated annealing",
+      "Yes",
+      "Accept some downhill moves, cooling over time"
+     ],
+     [
+      "Genetic algorithm",
+      "Often",
+      "Selection, crossover, mutation"
+     ]
+    ]
+   },
+   "trap": "In simulated annealing, a **high temperature** means **more** bad moves are accepted; as T → 0 it behaves like hill climbing.",
+   "remember": "GA: select the fit, cross them over, mutate a little.",
+   "mistakes": [
+    "Thinking hill climbing always finds the global maximum.",
+    "Confusing crossover (combining parents) with mutation (random change)."
+   ],
+   "summary": [
+    "Hill climbing and its traps.",
+    "Simulated annealing and beam search.",
+    "Genetic algorithms."
+   ]
+  },
+  "AI06": {
+   "oneLine": "**Adversarial search** plans moves in games against an opponent. **Minimax** assumes both players play optimally; **alpha–beta pruning** skips branches that cannot change the decision.",
+   "points": [
+    "Two-player, zero-sum, turn-taking, fully observable games (chess, tic-tac-toe).",
+    "**MAX** picks the child with the highest value; **MIN** picks the lowest. Values come from **terminal states** (utility) or an **evaluation function** at a depth limit.",
+    "Minimax time **O(b^m)**, space O(bm) (depth-first).",
+    "**Alpha (α)**: best value MAX can guarantee so far; **beta (β)**: best value MIN can guarantee so far. **Prune** when **α ≥ β**.",
+    "Alpha–beta gives the **same result** as minimax. With **perfect move ordering**, time drops to about **O(b^(m/2))**, so it can search about twice as deep.",
+    "Games with chance (backgammon) use **expectiminimax** with chance nodes.",
+    "Real programs add depth limits, evaluation functions, move ordering and transposition tables."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "               MAX\n          /     |     \\\n        MIN    MIN    MIN\n       /  \\   /  \\   /  \\\n      3   12  2   ?   14  1\n\nLeft MIN  = min(3, 12) = 3      -> alpha at root = 3\nMiddle MIN sees 2 first: 2 <= alpha (3), so MAX will never choose it: prune '?'\nRight MIN = min(14, 1) = 1\nRoot MAX  = max(3, 2, 1) = 3",
+    "title": "Minimax with one alpha–beta cut"
+   },
+   "table": {
+    "head": [
+     "",
+     "Minimax",
+     "Alpha–beta"
+    ],
+    "rows": [
+     [
+      "Result",
+      "Optimal value",
+      "Same value"
+     ],
+     [
+      "Time",
+      "O(b^m)",
+      "O(b^(m/2)) best case, O(b^m) worst"
+     ],
+     [
+      "Depends on move order?",
+      "No",
+      "Yes, strongly"
+     ]
+    ]
+   },
+   "trap": "Alpha–beta pruning **never changes** the minimax decision; it only avoids exploring useless branches.",
+   "remember": "Prune when α ≥ β.",
+   "mistakes": [
+    "Assuming pruning can lose the best move.",
+    "Swapping which player updates α (MAX) and β (MIN)."
+   ],
+   "summary": [
+    "MAX and MIN levels.",
+    "Evaluation at depth limits.",
+    "Alpha–beta pruning and move ordering."
+   ]
+  },
+  "AI07": {
+   "oneLine": "Early AI programs show the ideas the field grew from: **GPS** (General Problem Solver), **ELIZA** (pattern-matching conversation), **STUDENT** (algebra word problems) and **MACSYMA** (symbolic mathematics).",
+   "points": [
+    "**GPS** (Newell, Shaw and Simon, around 1959): a general solver using **means–ends analysis**: find the difference between the current state and the goal, and apply an operator that reduces it.",
+    "**ELIZA** (Weizenbaum, mid-1960s): imitated a therapist using **keyword patterns and templates** ('I feel X' → 'Why do you feel X?'), with no understanding. Many users still felt understood (the **ELIZA effect**).",
+    "**STUDENT** (Bobrow, 1964): read high-school algebra word problems in English, turned them into equations and solved them: early natural language understanding in a narrow domain.",
+    "**MACSYMA** (MIT, late 1960s): a **computer algebra system** for symbolic integration, differentiation and simplification: one of the first large knowledge-based programs.",
+    "Lessons: general methods were weak on real problems; **domain knowledge** was the key to performance, which led to expert systems.",
+    "These systems are mainly **symbolic AI** (rules and symbols), in contrast with today's statistical and neural methods."
+   ],
+   "table": {
+    "head": [
+     "Program",
+     "Main idea",
+     "Domain"
+    ],
+    "rows": [
+     [
+      "GPS",
+      "Means–ends analysis",
+      "General puzzles and proofs"
+     ],
+     [
+      "ELIZA",
+      "Keyword pattern matching",
+      "Conversation (therapist)"
+     ],
+     [
+      "STUDENT",
+      "Translate English to equations",
+      "Algebra word problems"
+     ],
+     [
+      "MACSYMA",
+      "Symbolic manipulation rules",
+      "Mathematics"
+     ]
+    ]
+   },
+   "trap": "ELIZA did **not understand** language; it only matched patterns and reflected the user's words back.",
+   "remember": "GPS = reduce the difference; ELIZA = match and reflect.",
+   "mistakes": [
+    "Calling ELIZA an early neural network.",
+    "Thinking GPS could solve any real-world problem efficiently."
+   ],
+   "summary": [
+    "GPS and means–ends analysis.",
+    "ELIZA and the ELIZA effect.",
+    "STUDENT and MACSYMA as narrow, knowledge-rich systems."
+   ]
+  },
+  "AI08": {
+   "oneLine": "**Machine learning** lets programs improve from data. **Supervised** learning uses labelled examples; **unsupervised** finds structure without labels; **reinforcement** learns from rewards. **Artificial neural networks** learn weighted connections between simple units.",
+   "points": [
+    "Supervised: **classification** (discrete labels) and **regression** (numbers). Examples: decision trees, k-NN, naive Bayes, linear/logistic regression, SVM.",
+    "Unsupervised: **clustering** (k-means), dimensionality reduction (PCA). Reinforcement: agent, actions, rewards, policy (Q-learning).",
+    "Data is split into **training**, **validation** and **test** sets. **Overfitting**: great on training data, poor on new data; **underfitting**: poor on both.",
+    "Metrics: accuracy, **precision** = TP / (TP + FP), **recall** = TP / (TP + FN), F1.",
+    "**Perceptron**: output = step(Σ wᵢxᵢ + b). A single perceptron learns only **linearly separable** functions (AND, OR) but **not XOR**.",
+    "**Multilayer networks** with non-linear activations (sigmoid, ReLU) learn complex functions; trained by **backpropagation** and **gradient descent**.",
+    "Decision trees choose splits by **information gain** (entropy reduction)."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "def perceptron(x1, x2, w1=1, w2=1, b=-1.5):\n    return 1 if w1 * x1 + w2 * x2 + b > 0 else 0\n\nprint([perceptron(a, b) for a, b in [(0, 0), (0, 1), (1, 0), (1, 1)]])   # AND",
+    "output": "[0, 0, 0, 1]",
+    "title": "A perceptron that computes AND"
+   },
+   "table": {
+    "head": [
+     "Type",
+     "Data",
+     "Example task"
+    ],
+    "rows": [
+     [
+      "Supervised",
+      "Inputs with labels",
+      "Spam or not spam"
+     ],
+     [
+      "Unsupervised",
+      "Inputs only",
+      "Group customers by behaviour"
+     ],
+     [
+      "Reinforcement",
+      "Rewards from actions",
+      "Learn to play a game"
+     ]
+    ]
+   },
+   "trap": "A **single-layer** perceptron **cannot** learn **XOR**, because XOR is not linearly separable; a hidden layer is needed.",
+   "remember": "Precision: of those predicted positive, how many were right? Recall: of the real positives, how many were found?",
+   "mistakes": [
+    "Evaluating a model on its training data.",
+    "Using accuracy alone on very imbalanced data."
+   ],
+   "summary": [
+    "Supervised, unsupervised, reinforcement.",
+    "Overfitting and metrics.",
+    "Perceptrons, MLPs, backpropagation."
+   ]
+  },
+  "AI09": {
+   "oneLine": "**Natural language processing (NLP)** lets computers work with human language: splitting text, finding structure and meaning, and generating language. Modern NLP uses **embeddings** and **transformer** models.",
+   "points": [
+    "Pipeline: **tokenisation** → normalisation (lower-casing) → **stop-word removal** → **stemming** (crude: 'studies' → 'studi') or **lemmatisation** (dictionary form: 'studies' → 'study').",
+    "**Part-of-speech tagging** (noun, verb…), **named entity recognition** (people, places, organisations), **parsing** (sentence structure).",
+    "Levels: morphology → syntax → semantics → pragmatics → discourse.",
+    "**Ambiguity** is the core difficulty: lexical ('bank'), syntactic ('I saw the man with the telescope'), and reference ('it', 'she').",
+    "Representations: **bag of words**, **TF-IDF** (weights rare but frequent-in-document words), **n-grams**, **word embeddings** (word2vec, GloVe: similar words get close vectors).",
+    "**Transformers** use **self-attention**; large language models (BERT, GPT-style) are pretrained on huge text and fine-tuned.",
+    "Applications: machine translation, sentiment analysis, chatbots, summarisation, question answering, spam filtering."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "from collections import Counter\ntext = \"The cat sat on the mat. The mat was red.\"\ntokens = [w.strip('.').lower() for w in text.split()]\nstop = {\"the\", \"on\", \"was\"}\nwords = [t for t in tokens if t not in stop]\nprint(words)\nprint(Counter(words).most_common(1))",
+    "output": "['cat', 'sat', 'mat', 'mat', 'red']\n[('mat', 2)]",
+    "title": "Tokenise, remove stop words, count"
+   },
+   "table": {
+    "head": [
+     "Step",
+     "Input",
+     "Output"
+    ],
+    "rows": [
+     [
+      "Tokenisation",
+      "\"I love NLP!\"",
+      "[I, love, NLP, !]"
+     ],
+     [
+      "Stemming",
+      "running, runs",
+      "run, run"
+     ],
+     [
+      "Lemmatisation",
+      "better",
+      "good"
+     ],
+     [
+      "POS tagging",
+      "Ali reads",
+      "Ali/NOUN reads/VERB"
+     ],
+     [
+      "NER",
+      "Ali lives in Multan",
+      "Ali = PERSON, Multan = PLACE"
+     ]
+    ]
+   },
+   "trap": "**Stemming** chops suffixes and may give non-words ('studi'); **lemmatisation** returns a real dictionary word using vocabulary and grammar.",
+   "remember": "Syntax = structure; semantics = meaning; pragmatics = meaning in context.",
+   "mistakes": [
+    "Treating stemming and lemmatisation as the same.",
+    "Thinking bag of words keeps word order."
+   ],
+   "summary": [
+    "Text preprocessing.",
+    "Levels of analysis and ambiguity.",
+    "From bag of words to embeddings and transformers."
+   ]
+  },
+  "AI10": {
+   "oneLine": "Recent AI is driven by **deep learning**, **large language models**, **generative AI** and **reinforcement learning**, mostly built with **Python** libraries; it also raises questions of **ethics, bias and safety**.",
+   "points": [
+    "**Deep learning**: many-layer neural networks. **CNNs** for images (convolution, pooling), **RNNs/LSTMs** for sequences (largely replaced by **transformers**).",
+    "**Generative AI**: models that create text, images, audio or code (transformer language models, diffusion models, GANs).",
+    "**Transfer learning**: start from a pretrained model and **fine-tune** on a smaller task-specific dataset.",
+    "**Reinforcement learning** with deep networks has mastered games (e.g. Go) and is used in robotics.",
+    "Python tools: **NumPy** (arrays), **pandas** (tables), **scikit-learn** (classic ML), **TensorFlow/Keras** and **PyTorch** (deep learning), **matplotlib** (plots).",
+    "Issues: **bias** in data leads to unfair results; **explainability**; privacy; **hallucination** (confident but false output) in language models; energy use.",
+    "Edge AI runs models on phones and devices; **MLOps** manages models in production."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "from sklearn.tree import DecisionTreeClassifier\nX = [[30, 1], [85, 0], [60, 1], [90, 1], [40, 0], [75, 1]]   # [marks, attended_review]\ny = [0, 1, 1, 1, 0, 1]                                      # passed?\nmodel = DecisionTreeClassifier(random_state=0).fit(X, y)\nprint(model.predict([[70, 1], [35, 0]]))",
+    "output": "[1 0]",
+    "title": "A tiny scikit-learn classifier (made-up data)"
+   },
+   "table": {
+    "head": [
+     "Library",
+     "Used for"
+    ],
+    "rows": [
+     [
+      "NumPy",
+      "Fast n-dimensional arrays"
+     ],
+     [
+      "pandas",
+      "Tables (DataFrames), cleaning data"
+     ],
+     [
+      "scikit-learn",
+      "Classic ML: trees, SVM, k-means"
+     ],
+     [
+      "PyTorch / TensorFlow",
+      "Deep learning"
+     ],
+     [
+      "matplotlib",
+      "Charts"
+     ]
+    ]
+   },
+   "trap": "A model trained on biased historical data will **repeat that bias**, even if the code itself is neutral.",
+   "remember": "CNN → images; transformer → language; fine-tune a pretrained model when data is small.",
+   "mistakes": [
+    "Trusting a language model's answer without checking facts.",
+    "Training a deep network from scratch when a pretrained model exists."
+   ],
+   "summary": [
+    "Deep learning architectures.",
+    "Generative AI and transfer learning.",
+    "Python tools and responsible AI."
+   ]
+  }
+ },
+ "questions": [
+  {
+   "id": "AI01-01",
+   "topic": "AI01",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which component of an expert system applies rules to facts to reach conclusions?",
+   "o": [
+    "Database index",
+    "Knowledge acquisition module",
+    "User interface",
+    "Inference engine"
+   ],
+   "a": "D",
+   "why": "The inference engine reasons over the knowledge base."
+  },
+  {
+   "id": "AI01-02",
+   "topic": "AI01",
+   "d": 1,
+   "skill": "understand",
+   "q": "The Turing test checks whether:",
+   "o": [
+    "A machine can solve equations",
+    "A machine has emotions",
+    "A program has no bugs",
+    "A machine's conversation can't be told apart from a human's"
+   ],
+   "a": "D",
+   "why": "It is a behavioural test of intelligence."
+  },
+  {
+   "id": "AI01-03",
+   "topic": "AI01",
+   "d": 2,
+   "skill": "apply",
+   "q": "For a vacuum-cleaning robot, which item is an actuator?",
+   "o": [
+    "Wheels and suction motor",
+    "Clean floor percentage",
+    "The room",
+    "Dirt sensor"
+   ],
+   "a": "A",
+   "why": "Actuators carry out actions."
+  },
+  {
+   "id": "AI01-04",
+   "topic": "AI01",
+   "d": 2,
+   "skill": "understand",
+   "q": "Poker is best described as which kind of environment?",
+   "o": [
+    "Continuous and fully observable",
+    "Partially observable and stochastic",
+    "Single-agent and static",
+    "Fully observable and deterministic"
+   ],
+   "a": "B",
+   "why": "Opponents' cards are hidden and the deal is random."
+  },
+  {
+   "id": "AI01-05",
+   "topic": "AI01",
+   "d": 2,
+   "skill": "analyze",
+   "q": "An agent chooses actions that maximise expected happiness of the user, not just reaching a goal. Which agent type is it?",
+   "o": [
+    "Simple reflex agent",
+    "Table-driven agent",
+    "Model-based reflex agent",
+    "Utility-based agent"
+   ],
+   "a": "D",
+   "why": "A utility function ranks how good each outcome is."
+  },
+  {
+   "id": "AI01-06",
+   "topic": "AI01",
+   "d": 2,
+   "skill": "understand",
+   "q": "MYCIN is a well-known example of:",
+   "o": [
+    "A search engine",
+    "A neural network for images",
+    "A chess program",
+    "A rule-based expert system for diagnosing infections"
+   ],
+   "a": "D",
+   "why": "MYCIN used IF–THEN rules with certainty factors."
+  },
+  {
+   "id": "AI01-07",
+   "topic": "AI01",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Building an expert system is often slow mainly because:",
+   "o": [
+    "Getting and encoding knowledge from human experts is hard (the knowledge acquisition bottleneck)",
+    "Computers are too slow",
+    "Rules cannot be written in code",
+    "Inference engines do not exist"
+   ],
+   "a": "A",
+   "why": "Experts find it hard to state their knowledge explicitly."
+  },
+  {
+   "id": "AI01-08",
+   "topic": "AI01",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A thermostat turns heating on whenever the temperature is below 20°C, with no memory. Which agent type is this?",
+   "o": [
+    "Utility-based",
+    "Learning agent",
+    "Goal-based",
+    "Simple reflex agent"
+   ],
+   "a": "D",
+   "why": "It acts on the current percept with a condition–action rule."
+  },
+  {
+   "id": "AI02-01",
+   "topic": "AI02",
+   "d": 1,
+   "skill": "understand",
+   "q": "When is P → Q false?",
+   "o": [
+    "When P is false",
+    "Only when P is true and Q is false",
+    "When Q is true",
+    "When both are false"
+   ],
+   "a": "B",
+   "why": "An implication fails only when a true premise leads to a false conclusion."
+  },
+  {
+   "id": "AI02-02",
+   "topic": "AI02",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which reasoning starts from the goal and works backwards to known facts?",
+   "o": [
+    "Hill climbing",
+    "Forward chaining",
+    "Backward chaining",
+    "Breadth-first search"
+   ],
+   "a": "C",
+   "why": "Backward chaining is goal-driven."
+  },
+  {
+   "id": "AI02-03",
+   "topic": "AI02",
+   "d": 2,
+   "skill": "apply",
+   "q": "Given 'If it rains, the match is cancelled' and 'The match was not cancelled', what follows?",
+   "o": [
+    "The match was cancelled",
+    "It rained",
+    "Nothing can be concluded",
+    "It did not rain"
+   ],
+   "a": "D",
+   "why": "Modus tollens: ¬Q and P → Q give ¬P."
+  },
+  {
+   "id": "AI02-04",
+   "topic": "AI02",
+   "d": 2,
+   "skill": "apply",
+   "q": "How is 'Every student in the class passed' written in first-order logic?",
+   "o": [
+    "∃x Student(x) → Passed(x)",
+    "∀x Student(x) → Passed(x)",
+    "∃x Student(x) ∧ Passed(x)",
+    "∀x Student(x) ∧ Passed(x)"
+   ],
+   "a": "B",
+   "why": "Universal statements use ∀ with →; ∀ with ∧ would claim everything is a student."
+  },
+  {
+   "id": "AI02-05",
+   "topic": "AI02",
+   "d": 2,
+   "skill": "analyze",
+   "q": "A monitoring system must raise every alarm that follows from incoming sensor readings. Which reasoning style fits best?",
+   "o": [
+    "Forward chaining",
+    "Backward chaining",
+    "Minimax",
+    "Depth-limited search"
+   ],
+   "a": "A",
+   "why": "Data-driven reasoning derives all conclusions from new facts."
+  },
+  {
+   "id": "AI02-06",
+   "topic": "AI02",
+   "d": 2,
+   "skill": "understand",
+   "q": "In a semantic network, 'Sparrow is-a Bird' and 'Bird can Fly' let the system infer that a sparrow can fly by:",
+   "o": [
+    "Inheritance along is-a links",
+    "Resolution",
+    "Backtracking",
+    "Clustering"
+   ],
+   "a": "A",
+   "why": "Properties flow down is-a links."
+  },
+  {
+   "id": "AI02-07",
+   "topic": "AI02",
+   "d": 3,
+   "skill": "analyze",
+   "q": "'If a student studies, they pass. Amna passed.' A student concludes 'Amna studied'. What is wrong?",
+   "o": [
+    "It affirms the consequent, which is not a valid inference",
+    "It is modus tollens",
+    "It uses fuzzy logic",
+    "Nothing, it is modus ponens"
+   ],
+   "a": "A",
+   "why": "Amna might have passed for other reasons."
+  },
+  {
+   "id": "AI02-08",
+   "topic": "AI02",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Which representation best handles 'the room is fairly warm' with a degree of truth like 0.7?",
+   "o": [
+    "First-order logic",
+    "Propositional logic",
+    "Frames with fixed values",
+    "Fuzzy logic"
+   ],
+   "a": "D",
+   "why": "Fuzzy logic allows partial truth values between 0 and 1."
+  },
+  {
+   "id": "AI03-01",
+   "topic": "AI03",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which uninformed search uses a FIFO queue for its frontier?",
+   "o": [
+    "Breadth-first search",
+    "Greedy best-first",
+    "Hill climbing",
+    "Depth-first search"
+   ],
+   "a": "A",
+   "why": "BFS expands the shallowest nodes first."
+  },
+  {
+   "id": "AI03-02",
+   "topic": "AI03",
+   "d": 1,
+   "skill": "understand",
+   "q": "What is the main weakness of BFS?",
+   "o": [
+    "It needs memory exponential in the depth",
+    "It never finds a goal",
+    "It is not complete",
+    "It requires heuristics"
+   ],
+   "a": "A",
+   "why": "It stores the whole frontier, O(b^d)."
+  },
+  {
+   "id": "AI03-03",
+   "topic": "AI03",
+   "d": 2,
+   "skill": "apply",
+   "q": "With branching factor 3, how many nodes are at depth 4 of a full search tree?",
+   "o": [
+    "81",
+    "243",
+    "12",
+    "64"
+   ],
+   "a": "A",
+   "why": "3⁴ = 81."
+  },
+  {
+   "id": "AI03-04",
+   "topic": "AI03",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which search is optimal when step costs differ but are all positive?",
+   "o": [
+    "BFS",
+    "Uniform-cost search",
+    "DFS",
+    "Depth-limited search"
+   ],
+   "a": "B",
+   "why": "UCS expands the cheapest path first."
+  },
+  {
+   "id": "AI03-05",
+   "topic": "AI03",
+   "d": 2,
+   "skill": "analyze",
+   "q": "The goal is at depth 10 but depth-limited search uses a limit of 6. What happens?",
+   "o": [
+    "It becomes BFS",
+    "It finds a cheaper goal",
+    "It finds the goal faster",
+    "The search fails to find the goal"
+   ],
+   "a": "D",
+   "why": "Depth-limited search is incomplete when l < d."
+  },
+  {
+   "id": "AI03-06",
+   "topic": "AI03",
+   "d": 2,
+   "skill": "apply",
+   "q": "On the tree A→(B, C), B→(D, E), C→(G), which node does DFS expand right after D (left to right)?",
+   "o": [
+    "G",
+    "C",
+    "E",
+    "B"
+   ],
+   "a": "C",
+   "why": "DFS finishes B's subtree (D, E) before moving to C."
+  },
+  {
+   "id": "AI03-07",
+   "topic": "AI03",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Why is iterative deepening often preferred for large problems with unknown solution depth?",
+   "o": [
+    "It needs no goal test",
+    "It uses heuristics",
+    "It is complete and optimal for equal step costs while using only O(bd) memory",
+    "It never revisits nodes"
+   ],
+   "a": "C",
+   "why": "It combines BFS's guarantees with DFS's memory use."
+  },
+  {
+   "id": "AI03-08",
+   "topic": "AI03",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A maze has infinite loops if states are not tracked, and memory is very limited. Which choice is best?",
+   "o": [
+    "BFS without tracking",
+    "Plain DFS without tracking",
+    "Iterative deepening, with checks that avoid repeating states on the current path",
+    "Uniform-cost search with huge memory"
+   ],
+   "a": "C",
+   "why": "IDS bounds depth and memory; path checks stop simple loops."
+  },
+  {
+   "id": "AI04-01",
+   "topic": "AI04",
+   "d": 1,
+   "skill": "understand",
+   "q": "A* chooses the node with the lowest:",
+   "o": [
+    "g(n) only",
+    "h(n) only",
+    "Depth",
+    "g(n) + h(n)"
+   ],
+   "a": "D",
+   "why": "f(n) = g(n) + h(n)."
+  },
+  {
+   "id": "AI04-02",
+   "topic": "AI04",
+   "d": 1,
+   "skill": "understand",
+   "q": "An admissible heuristic:",
+   "o": [
+    "Always overestimates",
+    "Never overestimates the true cost to the goal",
+    "Equals zero everywhere only",
+    "Is always the exact cost"
+   ],
+   "a": "B",
+   "why": "Admissibility guarantees A* tree-search optimality."
+  },
+  {
+   "id": "AI04-03",
+   "topic": "AI04",
+   "d": 2,
+   "skill": "apply",
+   "q": "A node has g = 5 and h = 7. Another has g = 9 and h = 2. Which does A* expand first?",
+   "o": [
+    "The first (f = 12)",
+    "Both together",
+    "The second (f = 11)",
+    "Neither"
+   ],
+   "a": "C",
+   "why": "f values are 12 and 11; the lower is expanded."
+  },
+  {
+   "id": "AI04-04",
+   "topic": "AI04",
+   "d": 2,
+   "skill": "apply",
+   "q": "In the 8-puzzle, a tile is 2 rows and 1 column away from its goal position. What does it add to the Manhattan distance?",
+   "o": [
+    "2.24",
+    "1",
+    "3",
+    "2"
+   ],
+   "a": "C",
+   "why": "|2| + |1| = 3."
+  },
+  {
+   "id": "AI04-05",
+   "topic": "AI04",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why is straight-line distance an admissible heuristic for road route finding?",
+   "o": [
+    "No road route can be shorter than the straight line between two points",
+    "It is always exact",
+    "Roads are straight",
+    "It overestimates safely"
+   ],
+   "a": "A",
+   "why": "It never exceeds the true road distance."
+  },
+  {
+   "id": "AI04-06",
+   "topic": "AI04",
+   "d": 2,
+   "skill": "understand",
+   "q": "If h(n) = 0 for every node, A* behaves like:",
+   "o": [
+    "Uniform-cost search",
+    "Hill climbing",
+    "Greedy best-first",
+    "DFS"
+   ],
+   "a": "A",
+   "why": "Only g(n) remains."
+  },
+  {
+   "id": "AI04-07",
+   "topic": "AI04",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Heuristics h1 and h2 are both admissible and h2(n) ≥ h1(n) for all n. Which should A* use?",
+   "o": [
+    "Neither",
+    "h2, because it dominates h1 and leads to fewer expansions",
+    "Their difference",
+    "h1, because it is smaller"
+   ],
+   "a": "B",
+   "why": "A larger admissible heuristic is more informed."
+  },
+  {
+   "id": "AI04-08",
+   "topic": "AI04",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A route planner sometimes returns slightly longer routes. Its heuristic multiplies straight-line distance by 1.5. What is the cause?",
+   "o": [
+    "A* is never optimal",
+    "The graph has cycles",
+    "Too little memory",
+    "The heuristic overestimates, so it is not admissible"
+   ],
+   "a": "D",
+   "why": "Overestimating can make A* stop at a sub-optimal path."
+  },
+  {
+   "id": "AI05-01",
+   "topic": "AI05",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which problem stops hill climbing at a peak that is not the highest?",
+   "o": [
+    "A local maximum",
+    "A global maximum",
+    "A goal test",
+    "A heuristic"
+   ],
+   "a": "A",
+   "why": "No neighbour is better, but a better state exists elsewhere."
+  },
+  {
+   "id": "AI05-02",
+   "topic": "AI05",
+   "d": 1,
+   "skill": "understand",
+   "q": "In a genetic algorithm, combining parts of two parents to form a child is:",
+   "o": [
+    "Annealing",
+    "Crossover",
+    "Mutation",
+    "Selection"
+   ],
+   "a": "B",
+   "why": "Crossover mixes parent genes."
+  },
+  {
+   "id": "AI05-03",
+   "topic": "AI05",
+   "d": 2,
+   "skill": "apply",
+   "q": "Parents 11001 and 00110 use single-point crossover after the 2nd bit. Which children result?",
+   "o": [
+    "11110 and 00001",
+    "10110 and 01001",
+    "11001 and 00110",
+    "10101 and 01010"
+   ],
+   "a": "A",
+   "why": "Child 1 = 11 + 110 = 11110; child 2 = 00 + 001 = 00001."
+  },
+  {
+   "id": "AI05-04",
+   "topic": "AI05",
+   "d": 2,
+   "skill": "understand",
+   "q": "What does the temperature in simulated annealing control?",
+   "o": [
+    "The crossover point",
+    "How likely worse moves are to be accepted",
+    "The fitness function",
+    "The number of states kept"
+   ],
+   "a": "B",
+   "why": "Higher T → more downhill moves accepted."
+  },
+  {
+   "id": "AI05-05",
+   "topic": "AI05",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Hill climbing reaches a large flat area where all neighbours have the same value. This is a:",
+   "o": [
+    "Plateau",
+    "Goal state",
+    "Ridge solution",
+    "Global maximum"
+   ],
+   "a": "A",
+   "why": "Plateaus give no direction to climb."
+  },
+  {
+   "id": "AI05-06",
+   "topic": "AI05",
+   "d": 2,
+   "skill": "understand",
+   "q": "Why is local search useful for problems like the 8-queens or timetabling?",
+   "o": [
+    "It finds the path to the goal",
+    "It guarantees optimality",
+    "Only the final state matters, and it uses very little memory",
+    "It needs no objective function"
+   ],
+   "a": "C",
+   "why": "The path is irrelevant; a good configuration is the aim."
+  },
+  {
+   "id": "AI05-07",
+   "topic": "AI05",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Simulated annealing's temperature is set very low from the start. How does it behave?",
+   "o": [
+    "Like a genetic algorithm",
+    "Like random search",
+    "Like BFS",
+    "Almost like hill climbing, rarely accepting worse moves"
+   ],
+   "a": "D",
+   "why": "With T near 0, bad moves are almost never taken."
+  },
+  {
+   "id": "AI05-08",
+   "topic": "AI05",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A timetabling run with hill climbing keeps getting stuck with a few clashes left. Which change is most likely to help?",
+   "o": [
+    "Use BFS over all timetables",
+    "Stop after the first move",
+    "Use random restarts or simulated annealing to escape local optima",
+    "Remove the objective function"
+   ],
+   "a": "C",
+   "why": "Both methods help escape local maxima."
+  },
+  {
+   "id": "AI06-01",
+   "topic": "AI06",
+   "d": 1,
+   "skill": "understand",
+   "q": "In minimax, the MAX player chooses the move with the:",
+   "o": [
+    "Lowest value",
+    "Fewest children",
+    "Average value",
+    "Highest value"
+   ],
+   "a": "D",
+   "why": "MAX maximises; MIN minimises."
+  },
+  {
+   "id": "AI06-02",
+   "topic": "AI06",
+   "d": 1,
+   "skill": "understand",
+   "q": "Alpha–beta pruning compared with plain minimax gives:",
+   "o": [
+    "A different, approximate result",
+    "The same result while examining fewer nodes",
+    "A worse move",
+    "Random moves"
+   ],
+   "a": "B",
+   "why": "Pruned branches cannot affect the final decision."
+  },
+  {
+   "id": "AI06-03",
+   "topic": "AI06",
+   "d": 2,
+   "skill": "apply",
+   "q": "A MIN node has children with values 8, 3 and 6. What is its value?",
+   "o": [
+    "17",
+    "3",
+    "8",
+    "6"
+   ],
+   "a": "B",
+   "why": "MIN takes the smallest value."
+  },
+  {
+   "id": "AI06-04",
+   "topic": "AI06",
+   "d": 2,
+   "skill": "apply",
+   "q": "The root is MAX with three MIN children whose leaves are (4, 9), (7, 5) and (2, 8). What is the root's minimax value?",
+   "o": [
+    "4",
+    "5",
+    "2",
+    "9"
+   ],
+   "a": "B",
+   "why": "MIN values are 4, 5, 2; MAX picks 5."
+  },
+  {
+   "id": "AI06-05",
+   "topic": "AI06",
+   "d": 2,
+   "skill": "understand",
+   "q": "When does alpha–beta prune a branch?",
+   "o": [
+    "When the depth is even",
+    "When α < β",
+    "When α ≥ β",
+    "When a leaf is 0"
+   ],
+   "a": "C",
+   "why": "The branch cannot influence the decision."
+  },
+  {
+   "id": "AI06-06",
+   "topic": "AI06",
+   "d": 2,
+   "skill": "analyze",
+   "q": "With perfect move ordering, alpha–beta's time is about O(b^(m/2)). What does this allow?",
+   "o": [
+    "Skipping the evaluation function",
+    "Searching half as deep",
+    "Playing games with chance",
+    "Searching about twice as deep in the same time"
+   ],
+   "a": "D",
+   "why": "b^(m/2) nodes for depth m means doubling the reachable depth."
+  },
+  {
+   "id": "AI06-07",
+   "topic": "AI06",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Why do chess programs use an evaluation function instead of searching to the end of the game?",
+   "o": [
+    "Chess has no end",
+    "The full game tree is far too large to search",
+    "Evaluation functions are always exact",
+    "Minimax needs it by definition"
+   ],
+   "a": "B",
+   "why": "They cut off at a depth and estimate the position."
+  },
+  {
+   "id": "AI06-08",
+   "topic": "AI06",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Which kind of game needs expectiminimax rather than plain minimax?",
+   "o": [
+    "Chess",
+    "Backgammon, which includes dice rolls",
+    "Checkers",
+    "Tic-tac-toe"
+   ],
+   "a": "B",
+   "why": "Chance nodes average over random outcomes."
+  },
+  {
+   "id": "AI07-01",
+   "topic": "AI07",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which problem-solving method is GPS known for?",
+   "o": [
+    "Backpropagation",
+    "Alpha–beta pruning",
+    "Means–ends analysis",
+    "Genetic crossover"
+   ],
+   "a": "C",
+   "why": "GPS reduced differences between the current state and the goal."
+  },
+  {
+   "id": "AI07-02",
+   "topic": "AI07",
+   "d": 1,
+   "skill": "understand",
+   "q": "ELIZA produced replies mainly by:",
+   "o": [
+    "Searching the web",
+    "Matching keywords and filling reply templates",
+    "Training on large data",
+    "Deep understanding of meaning"
+   ],
+   "a": "B",
+   "why": "It reflected the user's own words."
+  },
+  {
+   "id": "AI07-03",
+   "topic": "AI07",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which early program solved algebra word problems written in English?",
+   "o": [
+    "STUDENT",
+    "GPS",
+    "MACSYMA",
+    "ELIZA"
+   ],
+   "a": "A",
+   "why": "STUDENT translated sentences into equations."
+  },
+  {
+   "id": "AI07-04",
+   "topic": "AI07",
+   "d": 2,
+   "skill": "understand",
+   "q": "MACSYMA is best described as:",
+   "o": [
+    "A chess program",
+    "A chatbot",
+    "A computer algebra system for symbolic mathematics",
+    "A neural network"
+   ],
+   "a": "C",
+   "why": "It did symbolic integration, simplification and more."
+  },
+  {
+   "id": "AI07-05",
+   "topic": "AI07",
+   "d": 2,
+   "skill": "analyze",
+   "q": "The 'ELIZA effect' refers to:",
+   "o": [
+    "Faster search with heuristics",
+    "Learning from examples",
+    "People attributing understanding to a program that only manipulates text patterns",
+    "A bug in early compilers"
+   ],
+   "a": "C",
+   "why": "Users felt understood despite no real comprehension."
+  },
+  {
+   "id": "AI07-06",
+   "topic": "AI07",
+   "d": 2,
+   "skill": "analyze",
+   "q": "In means–ends analysis, what does the solver do at each step?",
+   "o": [
+    "Asks the user",
+    "Backtracks to the start",
+    "Tries all moves at random",
+    "Picks an operator that reduces the difference between the current state and the goal"
+   ],
+   "a": "D",
+   "why": "Differences guide operator choice."
+  },
+  {
+   "id": "AI07-07",
+   "topic": "AI07",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "What was the main lesson from general solvers like GPS for later AI?",
+   "o": [
+    "Symbolic AI was abandoned at once",
+    "Language is easy",
+    "Search is never needed",
+    "Strong performance needs domain-specific knowledge, which led to expert systems"
+   ],
+   "a": "D",
+   "why": "General methods were weak on real problems."
+  },
+  {
+   "id": "AI07-08",
+   "topic": "AI07",
+   "d": 3,
+   "skill": "analyze",
+   "q": "ELIZA, STUDENT, GPS and MACSYMA all belong mainly to which tradition?",
+   "o": [
+    "Reinforcement learning",
+    "Symbolic AI, using rules and symbols",
+    "Deep learning",
+    "Statistical machine translation"
+   ],
+   "a": "B",
+   "why": "They manipulated symbols with hand-written rules."
+  },
+  {
+   "id": "AI08-01",
+   "topic": "AI08",
+   "d": 1,
+   "skill": "understand",
+   "q": "Predicting house prices from features is which kind of task?",
+   "o": [
+    "Classification",
+    "Clustering",
+    "Reinforcement",
+    "Regression"
+   ],
+   "a": "D",
+   "why": "The output is a continuous number."
+  },
+  {
+   "id": "AI08-02",
+   "topic": "AI08",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which function can a single-layer perceptron NOT learn?",
+   "o": [
+    "OR",
+    "XOR",
+    "AND",
+    "NOT"
+   ],
+   "a": "B",
+   "why": "XOR is not linearly separable."
+  },
+  {
+   "id": "AI08-03",
+   "topic": "AI08",
+   "d": 2,
+   "skill": "apply",
+   "q": "A model finds 40 true spam emails, marks 10 good emails as spam, and misses 20 spam emails. What is its precision?",
+   "o": [
+    "0.80",
+    "0.50",
+    "0.40",
+    "0.67"
+   ],
+   "a": "A",
+   "why": "Precision = 40 / (40 + 10) = 0.80."
+  },
+  {
+   "id": "AI08-04",
+   "topic": "AI08",
+   "d": 2,
+   "skill": "apply",
+   "q": "Same numbers: what is the recall?",
+   "o": [
+    "0.67",
+    "0.20",
+    "0.50",
+    "0.80"
+   ],
+   "a": "A",
+   "why": "Recall = 40 / (40 + 20) ≈ 0.67."
+  },
+  {
+   "id": "AI08-05",
+   "topic": "AI08",
+   "d": 2,
+   "skill": "analyze",
+   "q": "A model has 99% training accuracy and 62% test accuracy. What is the most likely problem?",
+   "o": [
+    "Too little training time",
+    "Overfitting",
+    "A perfect model",
+    "Underfitting"
+   ],
+   "a": "B",
+   "why": "It memorised the training data and does not generalise."
+  },
+  {
+   "id": "AI08-06",
+   "topic": "AI08",
+   "d": 2,
+   "skill": "understand",
+   "q": "Grouping customers into segments without any labels is:",
+   "o": [
+    "Regression",
+    "Reinforcement learning",
+    "Unsupervised clustering",
+    "Supervised classification"
+   ],
+   "a": "C",
+   "why": "No labels: clustering, e.g. k-means."
+  },
+  {
+   "id": "AI08-07",
+   "topic": "AI08",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Which algorithm adjusts a neural network's weights by passing the error gradient backwards from the output layer?",
+   "o": [
+    "k-means",
+    "Minimax",
+    "Backpropagation",
+    "A*"
+   ],
+   "a": "C",
+   "why": "Backpropagation computes gradients layer by layer for gradient descent."
+  },
+  {
+   "id": "AI08-08",
+   "topic": "AI08",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A disease screening test must miss as few sick patients as possible. Which metric matters most?",
+   "o": [
+    "Specificity only",
+    "Recall",
+    "Precision",
+    "Training accuracy"
+   ],
+   "a": "B",
+   "why": "Recall measures how many actual positives are found."
+  },
+  {
+   "id": "AI09-01",
+   "topic": "AI09",
+   "d": 1,
+   "skill": "understand",
+   "q": "Splitting text into words or symbols is called:",
+   "o": [
+    "Parsing",
+    "Lemmatisation",
+    "Tokenisation",
+    "Embedding"
+   ],
+   "a": "C",
+   "why": "Tokens are the basic units."
+  },
+  {
+   "id": "AI09-02",
+   "topic": "AI09",
+   "d": 1,
+   "skill": "understand",
+   "q": "Finding 'Lahore' as a location and 'Ayesha' as a person is:",
+   "o": [
+    "Stemming",
+    "Stop-word removal",
+    "Named entity recognition",
+    "POS tagging"
+   ],
+   "a": "C",
+   "why": "NER labels names of people, places and organisations."
+  },
+  {
+   "id": "AI09-03",
+   "topic": "AI09",
+   "d": 2,
+   "skill": "apply",
+   "q": "Which output comes from lemmatisation rather than stemming?",
+   "o": [
+    "'studi' from 'studies'",
+    "'run' from 'running' by chopping 'ning'",
+    "'comput' from 'computer'",
+    "'good' from 'better'"
+   ],
+   "a": "D",
+   "why": "Only lemmatisation maps 'better' to its dictionary form 'good'."
+  },
+  {
+   "id": "AI09-04",
+   "topic": "AI09",
+   "d": 2,
+   "skill": "understand",
+   "q": "'I saw the man with the telescope' has two meanings. This is:",
+   "o": [
+    "Lexical ambiguity",
+    "Morphological ambiguity",
+    "Syntactic (structural) ambiguity",
+    "Stemming error"
+   ],
+   "a": "C",
+   "why": "The phrase 'with the telescope' can attach to 'saw' or to 'the man'."
+  },
+  {
+   "id": "AI09-05",
+   "topic": "AI09",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why does TF-IDF give a low weight to 'the'?",
+   "o": [
+    "It is a verb",
+    "It is too short",
+    "It appears in almost every document, so its inverse document frequency is low",
+    "It is never used"
+   ],
+   "a": "C",
+   "why": "Common words carry little distinguishing information."
+  },
+  {
+   "id": "AI09-06",
+   "topic": "AI09",
+   "d": 2,
+   "skill": "understand",
+   "q": "Word embeddings represent words as:",
+   "o": [
+    "Dense vectors where similar words are close together",
+    "Single characters",
+    "Binary flags",
+    "Parse trees"
+   ],
+   "a": "A",
+   "why": "Meaning is captured by vector geometry."
+  },
+  {
+   "id": "AI09-07",
+   "topic": "AI09",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Which mechanism lets transformer models weigh every word in a sentence when processing each word?",
+   "o": [
+    "Self-attention",
+    "Backtracking",
+    "Stop-word removal",
+    "Alpha–beta pruning"
+   ],
+   "a": "A",
+   "why": "Self-attention scores how each token relates to the others."
+  },
+  {
+   "id": "AI09-08",
+   "topic": "AI09",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A shop wants to know whether product reviews are positive or negative. Which NLP task is this?",
+   "o": [
+    "Parsing",
+    "Machine translation",
+    "Sentiment analysis",
+    "Named entity recognition"
+   ],
+   "a": "C",
+   "why": "Sentiment analysis classifies the opinion expressed."
+  },
+  {
+   "id": "AI10-01",
+   "topic": "AI10",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which neural network type is most associated with image recognition?",
+   "o": [
+    "Perceptron with one input",
+    "Convolutional neural network (CNN)",
+    "k-means",
+    "Decision tree"
+   ],
+   "a": "B",
+   "why": "Convolutions capture local image patterns."
+  },
+  {
+   "id": "AI10-02",
+   "topic": "AI10",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which Python library is mainly used for classic machine learning such as decision trees and SVMs?",
+   "o": [
+    "matplotlib",
+    "scikit-learn",
+    "Flask",
+    "requests"
+   ],
+   "a": "B",
+   "why": "scikit-learn provides standard ML algorithms."
+  },
+  {
+   "id": "AI10-03",
+   "topic": "AI10",
+   "d": 2,
+   "skill": "understand",
+   "q": "Adapting a large pretrained model to a small, specific dataset is called:",
+   "o": [
+    "Pruning",
+    "Fine-tuning (transfer learning)",
+    "Tokenisation",
+    "Overfitting"
+   ],
+   "a": "B",
+   "why": "Pretrained knowledge is reused."
+  },
+  {
+   "id": "AI10-04",
+   "topic": "AI10",
+   "d": 2,
+   "skill": "understand",
+   "q": "A language model confidently states a fact that is false. This is called:",
+   "o": [
+    "Overfitting",
+    "Hallucination",
+    "Underfitting",
+    "Pruning"
+   ],
+   "a": "B",
+   "why": "Generated text can sound right while being wrong."
+  },
+  {
+   "id": "AI10-05",
+   "topic": "AI10",
+   "d": 2,
+   "skill": "analyze",
+   "q": "A hiring model trained on past decisions rejects most applicants from one group. What is the most likely cause?",
+   "o": [
+    "Using Python",
+    "Bias in the historical training data",
+    "Too much memory",
+    "A small learning rate"
+   ],
+   "a": "B",
+   "why": "Models learn patterns, including unfair ones, from their data."
+  },
+  {
+   "id": "AI10-06",
+   "topic": "AI10",
+   "d": 2,
+   "skill": "apply",
+   "q": "Which pair is used for deep learning in Python?",
+   "o": [
+    "NumPy and pandas",
+    "Django and Flask",
+    "PyTorch and TensorFlow",
+    "Selenium and pytest"
+   ],
+   "a": "C",
+   "why": "Both build and train neural networks."
+  },
+  {
+   "id": "AI10-07",
+   "topic": "AI10",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Why have transformers largely replaced RNNs for language tasks?",
+   "o": [
+    "They use less data",
+    "They have no parameters",
+    "Self-attention handles long-range context and processes tokens in parallel",
+    "They work only on images"
+   ],
+   "a": "C",
+   "why": "RNNs process tokens one by one and struggle with long dependencies."
+  },
+  {
+   "id": "AI10-08",
+   "topic": "AI10",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A clinic has only 800 labelled X-ray images. What is the most sensible approach?",
+   "o": [
+    "Train a huge model from scratch",
+    "Use k-means only",
+    "Give up on ML",
+    "Fine-tune a CNN pretrained on a large image dataset, with careful validation"
+   ],
+   "a": "D",
+   "why": "Transfer learning works well with small datasets."
+  }
+ ]
+}
