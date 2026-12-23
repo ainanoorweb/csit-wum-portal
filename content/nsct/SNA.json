@@ -1,0 +1,1826 @@
+{
+ "course": "SNA",
+ "notes": {
+  "SNA01": {
+   "oneLine": "A **system administrator** installs, configures, maintains and secures servers and services so users can rely on them. Work starts with **planning and installing servers**: choosing hardware or virtual machines, the OS, partitions, network settings and initial hardening.",
+   "points": [
+    "Duties: installing and updating systems, user accounts, storage, backups, monitoring, security, documentation, troubleshooting, automation, helping users.",
+    "Server OS families: **Linux** distributions (Ubuntu Server, RHEL/Rocky/AlmaLinux, Debian) and **Windows Server**.",
+    "Physical vs **virtual** servers (hypervisors: VMware ESXi, Hyper-V, KVM; Type 1 bare-metal vs Type 2 hosted) vs **cloud instances** and **containers**.",
+    "Installation planning: role of the server, hardware requirements, **RAID**, partitioning (/, /boot, /home, /var, swap), file system, **static IP**, hostname, DNS, time sync (NTP).",
+    "Boot process (Linux): firmware (**BIOS/UEFI**) → boot loader (**GRUB**) → kernel → init system (**systemd**) → services and targets.",
+    "After installation: apply updates, create an admin user, disable direct root login over SSH, configure the firewall, enable logging and backups.",
+    "Good practice: **documentation**, **change management**, configuration management tools (Ansible, Puppet), least privilege."
+   ],
+   "code": {
+    "lang": "bash",
+    "source": "hostnamectl set-hostname web01.lab.local\nsudo apt update && sudo apt upgrade -y        # Debian/Ubuntu\n# sudo dnf upgrade -y                          # RHEL/Rocky\nip addr show                                   # check network interfaces\ntimedatectl set-ntp true                       # keep time in sync\nsystemctl list-units --type=service --state=running",
+    "title": "First steps on a new Linux server"
+   },
+   "table": {
+    "head": [
+     "Stage",
+     "Linux component"
+    ],
+    "rows": [
+     [
+      "Firmware",
+      "BIOS or UEFI"
+     ],
+     [
+      "Boot loader",
+      "GRUB 2"
+     ],
+     [
+      "Kernel",
+      "vmlinuz + initramfs"
+     ],
+     [
+      "Init system",
+      "systemd (PID 1)"
+     ],
+     [
+      "Targets",
+      "multi-user.target, graphical.target"
+     ]
+    ]
+   },
+   "trap": "A **Type 1** hypervisor runs directly on the hardware (ESXi, Hyper-V, KVM); a **Type 2** runs on top of a host OS (VirtualBox, VMware Workstation).",
+   "remember": "Plan, install, update, secure, document.",
+   "mistakes": [
+    "Using DHCP addresses for servers that others must find.",
+    "Making changes without documenting them."
+   ],
+   "summary": [
+    "Sysadmin role and duties.",
+    "Physical, virtual, cloud servers; planning.",
+    "Boot process and post-install steps."
+   ]
+  },
+  "SNA02": {
+   "oneLine": "Administrators create and manage **user accounts** and **groups** so each person has an identity and the right access. On Linux, accounts live in `/etc/passwd`, passwords (hashed) in `/etc/shadow`, groups in `/etc/group`; **permissions** use owner/group/others and **sudo** grants admin rights.",
+   "points": [
+    "Commands: `useradd -m -s /bin/bash ali`, `passwd ali`, `usermod -aG teachers ali`, `userdel -r ali`, `groupadd teachers`, `id ali`.",
+    "`/etc/passwd` fields: name:x:UID:GID:comment:home:shell. UID 0 = **root**; system accounts have low UIDs.",
+    "`/etc/shadow`: password hashes and ageing; readable only by root. `chage` sets expiry policies.",
+    "Permissions: **r=4, w=2, x=1** for owner, group, others; `chmod 750 file`, `chown ali:teachers file`. Directories need x to enter.",
+    "Special bits: **setuid** (run as file owner), **setgid** (inherit group on directories), **sticky bit** (only owners delete files, e.g. /tmp).",
+    "**sudo**: run commands as root, configured in `/etc/sudoers` (edit with `visudo`); logs who did what.",
+    "Windows: local users and groups, domain accounts in **Active Directory**, NTFS permissions, UAC.",
+    "Policies: unique accounts (no sharing), strong passwords, lockout, disable leavers promptly, review group memberships."
+   ],
+   "code": {
+    "lang": "bash",
+    "source": "sudo groupadd teachers\nsudo useradd -m -s /bin/bash -G teachers t01\nsudo passwd t01                     # set the password interactively\nsudo mkdir /srv/marks && sudo chown root:teachers /srv/marks\nsudo chmod 2770 /srv/marks          # setgid + rwx for owner and group, none for others\nls -ld /srv/marks                   # drwxrws--- root teachers /srv/marks",
+    "title": "A shared folder for one group"
+   },
+   "table": {
+    "head": [
+     "Octal",
+     "Symbolic",
+     "Meaning"
+    ],
+    "rows": [
+     [
+      "755",
+      "rwxr-xr-x",
+      "Owner full; others read and enter/execute"
+     ],
+     [
+      "644",
+      "rw-r--r--",
+      "Owner read/write; others read"
+     ],
+     [
+      "700",
+      "rwx------",
+      "Owner only"
+     ],
+     [
+      "640",
+      "rw-r-----",
+      "Owner rw, group read, others none"
+     ],
+     [
+      "1777",
+      "rwxrwxrwt",
+      "Everyone writes; sticky bit (like /tmp)"
+     ]
+    ]
+   },
+   "trap": "`usermod -G group user` **replaces** all supplementary groups; use **`-aG`** to **add** a group.",
+   "remember": "r = 4, w = 2, x = 1; order owner, group, others.",
+   "mistakes": [
+    "chmod 777 to 'fix' permission errors.",
+    "Sharing one admin account instead of personal accounts with sudo."
+   ],
+   "summary": [
+    "Accounts and groups; key files.",
+    "Permissions and special bits.",
+    "sudo, Windows/AD accounts, policies."
+   ]
+  },
+  "SNA03": {
+   "oneLine": "Admins manage **disks, partitions, file systems and mounts**, and protect data with **RAID** and **LVM**. They monitor free space and set **quotas** so storage stays reliable.",
+   "points": [
+    "Partition tables: **MBR** (up to 4 primary partitions, 2 TB disks) vs **GPT** (many partitions, huge disks, used with UEFI).",
+    "Linux file systems: **ext4** (default on many), **XFS** (large files, RHEL default), Btrfs (snapshots); swap. Windows: **NTFS**, ReFS; FAT32/exFAT for removable media.",
+    "Commands: `lsblk`, `fdisk`/`parted`, `mkfs.ext4 /dev/sdb1`, `mount /dev/sdb1 /data`, `df -h` (free space), `du -sh` (usage), `fsck` (check).",
+    "**/etc/fstab** mounts file systems at boot (use UUIDs from `blkid`).",
+    "**LVM**: physical volumes → **volume group** → **logical volumes**; resize and snapshot flexibly.",
+    "**RAID 0** striping (speed, no redundancy), **RAID 1** mirroring, **RAID 5** striping with parity (survives 1 disk), **RAID 6** (2 disks), **RAID 10** mirror + stripe.",
+    "Network storage: **NFS** (Linux), **SMB/CIFS** (Windows, Samba), **iSCSI** (block storage over IP), **NAS** vs **SAN**.",
+    "**Quotas** limit space per user or group; inodes can also run out."
+   ],
+   "code": {
+    "lang": "bash",
+    "source": "lsblk                                    # list disks and partitions\nsudo parted /dev/sdb mklabel gpt mkpart data ext4 0% 100%\nsudo mkfs.ext4 /dev/sdb1\nsudo mkdir /data && sudo mount /dev/sdb1 /data\nsudo blkid /dev/sdb1                     # get the UUID for /etc/fstab\n# /etc/fstab line:  UUID=<uuid>  /data  ext4  defaults  0  2\ndf -h /data",
+    "title": "Adding a data disk on Linux"
+   },
+   "table": {
+    "head": [
+     "RAID",
+     "Min disks",
+     "Usable (n disks of size s)",
+     "Survives"
+    ],
+    "rows": [
+     [
+      "0",
+      "2",
+      "n × s",
+      "No failures"
+     ],
+     [
+      "1",
+      "2",
+      "s (for 2 disks)",
+      "1 disk"
+     ],
+     [
+      "5",
+      "3",
+      "(n − 1) × s",
+      "1 disk"
+     ],
+     [
+      "6",
+      "4",
+      "(n − 2) × s",
+      "2 disks"
+     ],
+     [
+      "10",
+      "4",
+      "n × s / 2",
+      "1 per mirror pair"
+     ]
+    ]
+   },
+   "trap": "**RAID is not a backup**: deleting a file or ransomware affects all mirrored disks at once.",
+   "remember": "df = disk free (file systems); du = disk usage (folders).",
+   "mistakes": [
+    "Using /dev/sdX names in fstab (they can change); prefer UUIDs.",
+    "Treating RAID 0 as safe storage."
+   ],
+   "summary": [
+    "Partitions: MBR vs GPT; file systems.",
+    "Mounting, fstab, LVM.",
+    "RAID levels, network storage, quotas."
+   ]
+  },
+  "SNA04": {
+   "oneLine": "A **process** is a running program; **services (daemons)** are background processes that provide functions such as web or SSH. Admins **monitor, prioritise, start, stop and schedule** them, mostly with **systemd** and tools like `ps`, `top` and `kill`.",
+   "points": [
+    "View processes: `ps aux`, `top`/`htop`, `pgrep`, `pstree`. Each has a **PID**, parent PPID, owner, state (running, sleeping, stopped, **zombie**).",
+    "Signals: `kill PID` sends **SIGTERM (15)** (polite stop); `kill -9` sends **SIGKILL** (cannot be caught); SIGHUP (1) often reloads configuration.",
+    "Priority: `nice -n 10 cmd`, `renice`; nice values −20 (highest) to 19 (lowest).",
+    "Jobs: `cmd &` (background), `jobs`, `fg`, `bg`, Ctrl+Z (suspend), `nohup` (keep running after logout).",
+    "**systemd**: `systemctl start|stop|restart|reload|status|enable|disable nginx`; `enable` = start at boot. Unit files in /etc/systemd/system.",
+    "Logs for a service: `journalctl -u nginx --since today`.",
+    "Scheduling: **cron** (`crontab -e`, five fields: minute hour day-of-month month day-of-week) and systemd timers; `at` for one-off jobs.",
+    "Windows: Task Manager, `services.msc`, Task Scheduler, PowerShell `Get-Process`, `Get-Service`."
+   ],
+   "code": {
+    "lang": "bash",
+    "source": "systemctl status nginx              # is it running? recent log lines\nsudo systemctl restart nginx\nsudo systemctl enable nginx         # start automatically at boot\nps aux --sort=-%cpu | head -5       # top CPU users\nkill 4321                           # SIGTERM first; kill -9 only as a last resort\n\n# crontab: run a backup script at 02:30 every day\n30 2 * * * /usr/local/bin/backup.sh >> /var/log/backup.log 2>&1",
+    "title": "Managing services, processes and cron"
+   },
+   "table": {
+    "head": [
+     "Cron expression",
+     "Runs"
+    ],
+    "rows": [
+     [
+      "0 * * * *",
+      "Every hour, on the hour"
+     ],
+     [
+      "30 2 * * *",
+      "Every day at 02:30"
+     ],
+     [
+      "0 9 * * 1-5",
+      "09:00 on weekdays"
+     ],
+     [
+      "*/15 * * * *",
+      "Every 15 minutes"
+     ],
+     [
+      "0 0 1 * *",
+      "Midnight on the 1st of each month"
+     ]
+    ]
+   },
+   "trap": "`systemctl start` runs a service **now**; `systemctl enable` makes it start **at boot**. You often need both (`enable --now`).",
+   "remember": "Cron order: minute hour day month weekday.",
+   "mistakes": [
+    "Using kill -9 first, which gives the program no chance to clean up.",
+    "Cron jobs failing silently because output is not logged."
+   ],
+   "summary": [
+    "Processes, states, signals, priority.",
+    "systemd services and journalctl.",
+    "Scheduling with cron and timers."
+   ]
+  },
+  "SNA05": {
+   "oneLine": "**Scripting** automates repetitive admin tasks. **Bash** shell scripts are standard on Linux, **PowerShell** on Windows (and cross-platform), and **Python** for larger tools. Good scripts are safe, logged and idempotent.",
+   "points": [
+    "Bash basics: shebang `#!/bin/bash`, variables `name=value` (no spaces), `$name`, quoting (`\"$var\"`), arguments `$1 $2 $@ $#`, exit status `$?` (0 = success).",
+    "Control flow: `if [ -f file ]; then … fi`, `for f in *.log; do … done`, `while read line`, `case`.",
+    "Pipes and redirection: `|`, `>` (overwrite), `>>` (append), `2>&1`, `/dev/null`. Text tools: grep, awk, sed, cut, sort, uniq, wc.",
+    "Safety: `set -euo pipefail`, quote variables, test with dry runs, avoid running as root unnecessarily, never hard-code passwords.",
+    "**PowerShell** works with **objects**, not text: `Get-Service | Where-Object Status -eq 'Stopped'`; cmdlets are Verb-Noun.",
+    "**Python** for complex logic, APIs and parsing (os, subprocess, pathlib, paramiko).",
+    "**Idempotent** scripts can run many times with the same result; configuration tools (Ansible) build on this.",
+    "Schedule scripts with cron or Task Scheduler; log output and send alerts on failure."
+   ],
+   "code": {
+    "lang": "python",
+    "source": "# Python version of a typical admin task: find users who failed login 3+ times\nlog = '''Failed password for ali from 10.0.0.5\nFailed password for sara from 10.0.0.7\nFailed password for ali from 10.0.0.5\nAccepted password for sara from 10.0.0.7\nFailed password for ali from 10.0.0.5'''\nfrom collections import Counter\nfails = Counter(line.split()[3] for line in log.splitlines() if line.startswith('Failed'))\nprint([u for u, n in fails.items() if n >= 3])",
+    "output": "['ali']",
+    "title": "Parsing a log for repeated failures"
+   },
+   "table": {
+    "head": [
+     "Bash",
+     "Meaning"
+    ],
+    "rows": [
+     [
+      "$?",
+      "Exit status of the last command (0 = success)"
+     ],
+     [
+      "$#",
+      "Number of arguments"
+     ],
+     [
+      "$@",
+      "All arguments"
+     ],
+     [
+      "> file",
+      "Overwrite file with output"
+     ],
+     [
+      ">> file",
+      "Append to file"
+     ],
+     [
+      "2>&1",
+      "Send errors where output goes"
+     ],
+     [
+      "cmd1 && cmd2",
+      "Run cmd2 only if cmd1 succeeded"
+     ]
+    ]
+   },
+   "trap": "In Bash, `name = value` (with spaces) is an **error**; assignments must be `name=value`.",
+   "remember": "Quote your variables; check exit codes; log everything.",
+   "mistakes": [
+    "Unquoted variables breaking on file names with spaces.",
+    "Scripts that destroy data if a variable is empty (rm -rf \"$DIR/\"*)."
+   ],
+   "summary": [
+    "Bash variables, control flow, redirection.",
+    "PowerShell objects; Python for bigger tools.",
+    "Safety, idempotence, scheduling."
+   ]
+  },
+  "SNA06": {
+   "oneLine": "Servers provide **network services**: **DNS** (names to addresses), **DHCP** (automatic IP configuration), **web servers** (HTTP/HTTPS) and **mail servers** (SMTP, IMAP, POP3). Admins configure, secure and troubleshoot them.",
+   "points": [
+    "**DNS** (port 53): records **A** (IPv4), **AAAA** (IPv6), **CNAME** (alias), **MX** (mail server), **NS** (name server), **PTR** (reverse), **TXT** (SPF, verification), SOA. Servers: BIND, Windows DNS. Tools: `dig`, `nslookup`, `host`.",
+    "Recursive vs authoritative DNS; **TTL** controls caching time.",
+    "**DHCP** (UDP 67/68): **DORA** = Discover, Offer, Request, Acknowledge. Gives IP, mask, gateway, DNS; uses scopes, **leases**, **reservations** (fixed IP for a MAC).",
+    "**Web servers**: Apache (virtual hosts, .htaccess), **Nginx** (reverse proxy, static files), IIS. Ports 80/443; TLS certificates.",
+    "**Mail**: **SMTP** (port 25, 587 submission) sends; **IMAP** (143/993) keeps mail on the server; **POP3** (110/995) downloads. Postfix, Exchange. Anti-spoofing: **SPF**, **DKIM**, **DMARC**.",
+    "Other: SSH (22), FTP/SFTP, NTP (123), file sharing, proxy servers.",
+    "Troubleshoot from the bottom: link → IP → DNS → service port (`ss -tlnp`) → firewall → logs."
+   ],
+   "code": {
+    "lang": "bash",
+    "source": "dig example.edu.pk A +short          # address record\ndig example.edu.pk MX +short         # mail servers\ndig -x 203.0.113.10 +short           # reverse lookup (PTR)\nss -tlnp | grep -E ':80|:443'        # is the web server listening?\nsudo nginx -t && sudo systemctl reload nginx   # test config, then reload",
+    "title": "Checking DNS and a web server"
+   },
+   "table": {
+    "head": [
+     "Service",
+     "Port(s)",
+     "Purpose"
+    ],
+    "rows": [
+     [
+      "DNS",
+      "53 (UDP/TCP)",
+      "Name resolution"
+     ],
+     [
+      "DHCP",
+      "67/68 UDP",
+      "Automatic IP settings"
+     ],
+     [
+      "HTTP / HTTPS",
+      "80 / 443",
+      "Web"
+     ],
+     [
+      "SMTP",
+      "25, 587",
+      "Sending mail"
+     ],
+     [
+      "IMAP / IMAPS",
+      "143 / 993",
+      "Reading mail on the server"
+     ],
+     [
+      "POP3 / POP3S",
+      "110 / 995",
+      "Downloading mail"
+     ],
+     [
+      "SSH",
+      "22",
+      "Secure remote shell"
+     ]
+    ]
+   },
+   "trap": "An **MX** record must point to a **host name** (with its own A/AAAA record), not directly to an IP address or a CNAME.",
+   "remember": "DHCP = DORA. DNS: A for addresses, MX for mail, PTR for reverse.",
+   "mistakes": [
+    "Forgetting to lower the TTL before changing important DNS records.",
+    "Two DHCP servers giving out overlapping ranges."
+   ],
+   "summary": [
+    "DNS records and tools.",
+    "DHCP process, leases, reservations.",
+    "Web and mail servers, ports, troubleshooting."
+   ]
+  },
+  "SNA07": {
+   "oneLine": "**Directory services** store users, groups, computers and policies centrally so people log in with **one account** across many systems. The main examples are **Microsoft Active Directory** and **LDAP** directories such as OpenLDAP.",
+   "points": [
+    "**LDAP** (port 389, LDAPS 636): protocol for querying directories. Entries have a **distinguished name (DN)**, e.g. `cn=Hira,ou=Students,dc=wum,dc=edu,dc=pk`.",
+    "Directory structure: **dc** (domain component), **ou** (organisational unit), **cn** (common name), uid.",
+    "**Active Directory Domain Services**: **domain controllers** (DCs), **domains**, **trees**, **forests**, **OUs**, **sites**; relies on **DNS**; authentication with **Kerberos** (and NTLM legacy).",
+    "**Group Policy Objects (GPOs)**: settings applied to users/computers by site, domain or OU (password policy, software, drive mappings, security settings).",
+    "Groups: **security** (permissions) vs distribution (email); scopes domain local, global, universal.",
+    "Replication between domain controllers; FSMO roles; keep at least two DCs.",
+    "Linux can join AD (SSSD, realmd) or use OpenLDAP/FreeIPA. **SSO** and federation (SAML, OIDC) extend logins to web apps; Azure AD/Entra ID in the cloud.",
+    "Benefits: central management, consistent policies, quick account disabling for leavers."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "Forest: wum.edu.pk\n└── Domain: wum.edu.pk\n    ├── OU=Staff\n    │   ├── OU=CSIT  → GPO \"Staff workstation settings\"\n    │   └── OU=Admin\n    ├── OU=Students\n    │   └── OU=BSCS-2023 → GPO \"Lab restrictions\"\n    └── OU=Computers\n        └── OU=Labs\n\nDN of a student: cn=Hira,ou=BSCS-2023,ou=Students,dc=wum,dc=edu,dc=pk",
+    "title": "An Active Directory layout"
+   },
+   "table": {
+    "head": [
+     "Term",
+     "Meaning"
+    ],
+    "rows": [
+     [
+      "Domain controller",
+      "Server that stores the directory and authenticates users"
+     ],
+     [
+      "OU",
+      "Container for organising objects and applying GPOs"
+     ],
+     [
+      "Forest",
+      "Top-level collection of domains sharing a schema"
+     ],
+     [
+      "GPO",
+      "Group Policy Object: settings applied to users/computers"
+     ],
+     [
+      "Kerberos",
+      "Ticket-based authentication used by AD"
+     ]
+    ]
+   },
+   "trap": "GPOs are linked to **sites, domains and OUs**, not to ordinary security groups (groups can only **filter** which objects a GPO applies to).",
+   "remember": "AD needs DNS; Kerberos needs synchronised clocks.",
+   "mistakes": [
+    "Running only one domain controller.",
+    "Putting all accounts in the default Users container, so no OU-based policies can apply."
+   ],
+   "summary": [
+    "LDAP and DNs.",
+    "AD structure: DCs, domains, forests, OUs.",
+    "GPOs, Kerberos, SSO, Linux integration."
+   ]
+  },
+  "SNA08": {
+   "oneLine": "**Monitoring and logging** tell admins what systems are doing: resource use, service health and security events. Good monitoring **alerts** before users notice problems; centralised **logs** help troubleshooting and audits.",
+   "points": [
+    "Resource tools: `top`/`htop` (CPU, memory), `free -h`, `vmstat`, `iostat` (disk), `df -h`, `uptime` (load average), `ss`/`netstat` (connections), `sar`.",
+    "**Load average** = average runnable/waiting processes over 1, 5, 15 minutes; compare with the number of CPU cores.",
+    "Logs: `/var/log/` (syslog/messages, auth.log/secure, nginx, kern.log), **systemd journal** (`journalctl`), Windows **Event Viewer** (System, Application, Security).",
+    "**Syslog** severity levels 0–7: emergency, alert, critical, error, warning, notice, info, debug. **rsyslog** forwards logs to a central server.",
+    "**logrotate** compresses and removes old logs so disks do not fill.",
+    "Monitoring systems: **Nagios**, **Zabbix**, **Prometheus + Grafana**, ELK/OpenSearch stack; **SNMP** for network devices; uptime checks.",
+    "Set **thresholds** and **alerts** (e.g. disk > 85%), keep baselines, avoid alert fatigue.",
+    "Security monitoring: failed logins, sudo use, new accounts; SIEM tools correlate events."
+   ],
+   "code": {
+    "lang": "bash",
+    "source": "uptime                                   # load average: 0.52, 0.61, 0.70\nfree -h                                  # memory and swap use\ndf -h | awk '$5+0 > 85 {print \"ALERT:\", $6, $5}'   # file systems over 85%\nsudo journalctl -p err --since \"1 hour ago\"        # recent errors\nsudo grep \"Failed password\" /var/log/auth.log | tail -5",
+    "title": "Quick health checks on Linux"
+   },
+   "table": {
+    "head": [
+     "Level",
+     "Syslog severity"
+    ],
+    "rows": [
+     [
+      "0",
+      "Emergency (system unusable)"
+     ],
+     [
+      "1",
+      "Alert"
+     ],
+     [
+      "2",
+      "Critical"
+     ],
+     [
+      "3",
+      "Error"
+     ],
+     [
+      "4",
+      "Warning"
+     ],
+     [
+      "5",
+      "Notice"
+     ],
+     [
+      "6",
+      "Informational"
+     ],
+     [
+      "7",
+      "Debug"
+     ]
+    ]
+   },
+   "trap": "A load average of 4.0 is **fine on an 8-core server** but means overload on a **2-core** server; always compare with the core count.",
+   "remember": "Monitor, alert, centralise logs, rotate them.",
+   "mistakes": [
+    "Keeping logs only on the server that might be compromised or crash.",
+    "Setting so many alerts that real ones are ignored."
+   ],
+   "summary": [
+    "Resource monitoring tools and load average.",
+    "Log locations, syslog levels, rotation, centralisation.",
+    "Monitoring systems, thresholds, security events."
+   ]
+  },
+  "SNA09": {
+   "oneLine": "Administrators **back up** systems and data and plan **recovery**, so that hardware failure, mistakes, ransomware or disasters do not mean permanent loss. Plans set **RPO/RTO**, follow the **3-2-1 rule** and are **tested** regularly.",
+   "points": [
+    "What to back up: user data, databases, configuration (/etc), applications, system images, virtual machines.",
+    "Types: **full**, **incremental** (since the last backup), **differential** (since the last full); **image/bare-metal** backups vs file-level.",
+    "Tools: `rsync`, `tar`, **snapshots** (LVM, ZFS, VM, cloud), Bacula, Veeam, Windows Server Backup, restic/borg (deduplicated, encrypted).",
+    "**3-2-1 rule**: 3 copies, 2 media types, 1 off-site; add an **offline/immutable** copy against ransomware.",
+    "**RPO** (acceptable data loss) sets backup frequency; **RTO** (acceptable downtime) sets restore method.",
+    "**Disaster recovery (DR)**: hot site (ready now), warm site, cold site; documented runbooks; **business continuity** planning.",
+    "Retention schemes (e.g. **grandfather–father–son**: daily, weekly, monthly). Encrypt backups and protect the keys.",
+    "**Test restores** regularly; verify backup jobs succeeded and alert on failures."
+   ],
+   "code": {
+    "lang": "bash",
+    "source": "# nightly incremental copy of /srv to a backup server (only changes are sent)\nrsync -aAX --delete /srv/ backup01:/backups/web01/srv/\n\n# compressed archive of configuration files with the date in the name\nsudo tar -czf /backups/etc-$(date +%F).tar.gz /etc\n\n# test: restore one file to a scratch folder and compare\ntar -xzf /backups/etc-2026-12-23.tar.gz -C /tmp/restore-test etc/hosts\ndiff /etc/hosts /tmp/restore-test/etc/hosts && echo \"restore OK\"",
+    "title": "Simple Linux backups and a restore test"
+   },
+   "table": {
+    "head": [
+     "DR site",
+     "Readiness",
+     "Cost"
+    ],
+    "rows": [
+     [
+      "Hot site",
+      "Running copy, switch over in minutes",
+      "Highest"
+     ],
+     [
+      "Warm site",
+      "Hardware ready, data restored in hours",
+      "Medium"
+     ],
+     [
+      "Cold site",
+      "Space and power only; days to recover",
+      "Lowest"
+     ]
+    ]
+   },
+   "trap": "`rsync --delete` mirrors deletions too: a mirror is **not** a versioned backup. Keep dated copies or snapshots so deleted files can be recovered.",
+   "remember": "3-2-1, encrypt, test restores.",
+   "mistakes": [
+    "Backing up to a disk inside the same server.",
+    "Never checking whether backup jobs actually succeeded."
+   ],
+   "summary": [
+    "What to back up; backup types and tools.",
+    "3-2-1, RPO/RTO, retention.",
+    "Disaster recovery sites and testing."
+   ]
+  },
+  "SNA10": {
+   "oneLine": "**System hardening** reduces the **attack surface** of servers: remove what is not needed, patch what remains, lock down access and watch for attacks. Benchmarks such as the **CIS Benchmarks** give checklists.",
+   "points": [
+    "Minimise: uninstall unused packages and services, close unused ports (`ss -tlnp`), disable unused accounts.",
+    "**Patch management**: apply security updates promptly (unattended-upgrades, WSUS); test critical patches first.",
+    "**SSH hardening**: key-based login, `PermitRootLogin no`, `PasswordAuthentication no` (once keys work), limit users, change nothing you cannot recover; **fail2ban** blocks repeated failures.",
+    "**Firewall**: default deny inbound; allow only needed ports (ufw, firewalld, iptables/nftables, Windows Defender Firewall).",
+    "**Least privilege**: sudo for admins only, services run as unprivileged users, correct file permissions.",
+    "Mandatory access control: **SELinux** (RHEL) or **AppArmor** (Ubuntu) confine services.",
+    "Encryption: TLS for services, disk encryption for laptops and sensitive servers.",
+    "Logging, auditing (auditd), intrusion detection (AIDE file integrity, Wazuh), vulnerability scanning, regular reviews; disable USB/booting from external media where needed."
+   ],
+   "code": {
+    "lang": "bash",
+    "source": "# firewall: deny inbound by default, allow SSH and HTTPS only\nsudo ufw default deny incoming\nsudo ufw allow 22/tcp\nsudo ufw allow 443/tcp\nsudo ufw enable\n\n# /etc/ssh/sshd_config (after confirming key login works)\n#   PermitRootLogin no\n#   PasswordAuthentication no\nsudo sshd -t && sudo systemctl reload ssh\n\nsudo apt install fail2ban unattended-upgrades",
+    "title": "Basic hardening of an Ubuntu server"
+   },
+   "table": {
+    "head": [
+     "Area",
+     "Hardening step"
+    ],
+    "rows": [
+     [
+      "Software",
+      "Remove unused packages; patch regularly"
+     ],
+     [
+      "Network",
+      "Default-deny firewall; close unused ports"
+     ],
+     [
+      "Access",
+      "SSH keys, no root login, sudo, MFA"
+     ],
+     [
+      "Services",
+      "Run as unprivileged users; SELinux/AppArmor"
+     ],
+     [
+      "Monitoring",
+      "Logs, auditd, fail2ban, file integrity checks"
+     ]
+    ]
+   },
+   "trap": "Before setting `PasswordAuthentication no`, **confirm key login works in a second session**, or you can lock yourself out of a remote server.",
+   "remember": "Less installed, less exposed. Patch, restrict, monitor.",
+   "mistakes": [
+    "Disabling SELinux instead of fixing its policy.",
+    "Opening database ports to the whole internet."
+   ],
+   "summary": [
+    "Attack surface reduction and patching.",
+    "SSH, firewall, least privilege, SELinux/AppArmor.",
+    "Encryption, auditing, intrusion detection, benchmarks."
+   ]
+  }
+ },
+ "questions": [
+  {
+   "id": "SNA01-01",
+   "topic": "SNA01",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which process normally has PID 1 on modern Linux systems?",
+   "o": [
+    "GRUB",
+    "bash",
+    "systemd",
+    "cron"
+   ],
+   "a": "C",
+   "why": "The init system starts everything else."
+  },
+  {
+   "id": "SNA01-02",
+   "topic": "SNA01",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which is a Type 1 (bare-metal) hypervisor?",
+   "o": [
+    "VirtualBox",
+    "VMware ESXi",
+    "VMware Workstation",
+    "Wine"
+   ],
+   "a": "B",
+   "why": "It runs directly on hardware."
+  },
+  {
+   "id": "SNA01-03",
+   "topic": "SNA01",
+   "d": 2,
+   "skill": "understand",
+   "q": "Why should servers usually have static IP addresses?",
+   "o": [
+    "DHCP is insecure",
+    "They are faster",
+    "Static IPs avoid firewalls",
+    "So clients and DNS records can reliably find them"
+   ],
+   "a": "D",
+   "why": "Their address must not change."
+  },
+  {
+   "id": "SNA01-04",
+   "topic": "SNA01",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which program loads the Linux kernel during boot?",
+   "o": [
+    "GRUB (the boot loader)",
+    "cron",
+    "systemd",
+    "sshd"
+   ],
+   "a": "A",
+   "why": "Firmware → GRUB → kernel → systemd."
+  },
+  {
+   "id": "SNA01-05",
+   "topic": "SNA01",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why is time synchronisation (NTP) important on servers?",
+   "o": [
+    "It saves power",
+    "It speeds up disks",
+    "Logs, certificates and authentication (e.g. Kerberos) depend on accurate clocks",
+    "It is needed for printing"
+   ],
+   "a": "C",
+   "why": "Clock drift breaks many things."
+  },
+  {
+   "id": "SNA01-06",
+   "topic": "SNA01",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which command shows the running services on a systemd-based Linux server?",
+   "o": [
+    "systemctl list-units --type=service --state=running",
+    "netstat -services",
+    "ps -root",
+    "ls /services"
+   ],
+   "a": "A",
+   "why": "systemctl manages units."
+  },
+  {
+   "id": "SNA01-07",
+   "topic": "SNA01",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Right after installing a new internet-facing Linux server, which step is most urgent?",
+   "o": [
+    "Installing a desktop theme",
+    "Changing the wallpaper",
+    "Adding games",
+    "Applying security updates and restricting SSH access"
+   ],
+   "a": "D",
+   "why": "Unpatched services are attacked quickly."
+  },
+  {
+   "id": "SNA01-08",
+   "topic": "SNA01",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A team must run 20 small test servers on one powerful machine and reset them often. Which approach fits best?",
+   "o": [
+    "Virtual machines (or containers) with snapshots",
+    "20 physical servers",
+    "Manual reinstall each time",
+    "One OS with all apps mixed"
+   ],
+   "a": "A",
+   "why": "Isolation and quick rollback."
+  },
+  {
+   "id": "SNA02-01",
+   "topic": "SNA02",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which file stores hashed user passwords on Linux?",
+   "o": [
+    "/etc/hosts",
+    "/etc/group",
+    "/etc/passwd",
+    "/etc/shadow"
+   ],
+   "a": "D",
+   "why": "Readable only by root."
+  },
+  {
+   "id": "SNA02-02",
+   "topic": "SNA02",
+   "d": 1,
+   "skill": "understand",
+   "q": "What is the UID of the root user?",
+   "o": [
+    "65535",
+    "0",
+    "1000",
+    "1"
+   ],
+   "a": "B",
+   "why": "UID 0 has full privileges."
+  },
+  {
+   "id": "SNA02-03",
+   "topic": "SNA02",
+   "d": 2,
+   "skill": "apply",
+   "q": "What permissions does chmod 750 give?",
+   "o": [
+    "rwxr-x---",
+    "rw-r--r--",
+    "rwxrwxrwx",
+    "rwx------"
+   ],
+   "a": "A",
+   "why": "7 = rwx, 5 = r-x, 0 = ---."
+  },
+  {
+   "id": "SNA02-04",
+   "topic": "SNA02",
+   "d": 2,
+   "skill": "apply",
+   "q": "Which command adds user ali to the group lab without removing his other groups?",
+   "o": [
+    "groupadd ali lab",
+    "useradd lab ali",
+    "usermod -G lab ali",
+    "usermod -aG lab ali"
+   ],
+   "a": "D",
+   "why": "-a appends."
+  },
+  {
+   "id": "SNA02-05",
+   "topic": "SNA02",
+   "d": 2,
+   "skill": "understand",
+   "q": "What does the sticky bit on /tmp do?",
+   "o": [
+    "Encrypts the folder",
+    "Hides files",
+    "Makes files run as root",
+    "Lets users delete only their own files there"
+   ],
+   "a": "D",
+   "why": "Everyone can write, but not delete others' files."
+  },
+  {
+   "id": "SNA02-06",
+   "topic": "SNA02",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which command should be used to edit the sudoers file safely?",
+   "o": [
+    "nano /etc/sudoers directly",
+    "visudo",
+    "passwd sudo",
+    "chmod sudoers"
+   ],
+   "a": "B",
+   "why": "It checks syntax before saving."
+  },
+  {
+   "id": "SNA02-07",
+   "topic": "SNA02",
+   "d": 3,
+   "skill": "analyze",
+   "q": "A web app fails to write to its upload folder and someone suggests chmod 777. Better fix?",
+   "o": [
+    "Disable the firewall",
+    "Delete the folder",
+    "Give ownership or group write only to the account the app runs as",
+    "Run the app as root"
+   ],
+   "a": "C",
+   "why": "Least privilege, not world-writable."
+  },
+  {
+   "id": "SNA02-08",
+   "topic": "SNA02",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Five admins share the root password. What is the main problem and fix?",
+   "o": [
+    "No problem",
+    "Use a longer root password only",
+    "Rotate it yearly",
+    "No accountability; give each admin a personal account with sudo, which logs who ran what"
+   ],
+   "a": "D",
+   "why": "Individual accountability."
+  },
+  {
+   "id": "SNA03-01",
+   "topic": "SNA03",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which command shows free space on mounted file systems in human-readable form?",
+   "o": [
+    "free -m",
+    "df -h",
+    "du -sh",
+    "ls -l"
+   ],
+   "a": "B",
+   "why": "du shows the space used by folders."
+  },
+  {
+   "id": "SNA03-02",
+   "topic": "SNA03",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which file lists file systems to mount automatically at boot on Linux?",
+   "o": [
+    "/etc/hosts",
+    "/etc/mtab only",
+    "/etc/passwd",
+    "/etc/fstab"
+   ],
+   "a": "D",
+   "why": "File system table."
+  },
+  {
+   "id": "SNA03-03",
+   "topic": "SNA03",
+   "d": 2,
+   "skill": "apply",
+   "q": "Four 2 TB disks are in RAID 5. What is the usable capacity?",
+   "o": [
+    "2 TB",
+    "4 TB",
+    "8 TB",
+    "6 TB"
+   ],
+   "a": "D",
+   "why": "(4 − 1) × 2 TB."
+  },
+  {
+   "id": "SNA03-04",
+   "topic": "SNA03",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which RAID level gives speed but no redundancy?",
+   "o": [
+    "RAID 0",
+    "RAID 5",
+    "RAID 1",
+    "RAID 6"
+   ],
+   "a": "A",
+   "why": "Striping only; one failure loses everything."
+  },
+  {
+   "id": "SNA03-05",
+   "topic": "SNA03",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which partition table supports disks larger than 2 TB and many partitions?",
+   "o": [
+    "GPT",
+    "NTFS",
+    "MBR",
+    "FAT"
+   ],
+   "a": "A",
+   "why": "Used with UEFI."
+  },
+  {
+   "id": "SNA03-06",
+   "topic": "SNA03",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why is LVM useful on servers?",
+   "o": [
+    "Logical volumes can be resized and snapshotted without repartitioning disks",
+    "It encrypts the network",
+    "It replaces backups",
+    "It speeds up CPUs"
+   ],
+   "a": "A",
+   "why": "Flexible storage management."
+  },
+  {
+   "id": "SNA03-07",
+   "topic": "SNA03",
+   "d": 3,
+   "skill": "analyze",
+   "q": "A disk shows free space in df -h, yet no new files can be created. What is a likely cause?",
+   "o": [
+    "The CPU is busy",
+    "RAM is full",
+    "The network is down",
+    "The file system has run out of inodes (too many small files)"
+   ],
+   "a": "D",
+   "why": "Check with df -i."
+  },
+  {
+   "id": "SNA03-08",
+   "topic": "SNA03",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Linux and Windows clients must both access a shared departmental folder on a Linux server. Which service fits?",
+   "o": [
+    "FTP only",
+    "NFS only",
+    "iSCSI per client",
+    "Samba (SMB), possibly with NFS for Linux clients"
+   ],
+   "a": "D",
+   "why": "SMB is native to Windows; Samba provides it on Linux."
+  },
+  {
+   "id": "SNA04-01",
+   "topic": "SNA04",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which signal does `kill PID` send by default?",
+   "o": [
+    "SIGTERM (15)",
+    "SIGKILL (9)",
+    "SIGHUP (1)",
+    "SIGSTOP"
+   ],
+   "a": "A",
+   "why": "A polite request to terminate."
+  },
+  {
+   "id": "SNA04-02",
+   "topic": "SNA04",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which command makes a systemd service start automatically at boot?",
+   "o": [
+    "systemctl status",
+    "systemctl start",
+    "systemctl mask",
+    "systemctl enable"
+   ],
+   "a": "D",
+   "why": "enable creates the boot-time link."
+  },
+  {
+   "id": "SNA04-03",
+   "topic": "SNA04",
+   "d": 2,
+   "skill": "apply",
+   "q": "Which crontab line runs a script at 11:45 pm every Friday?",
+   "o": [
+    "45 11 * * 5",
+    "45 23 5 * *",
+    "23 45 * * 5",
+    "45 23 * * 5"
+   ],
+   "a": "D",
+   "why": "Minute 45, hour 23, weekday 5."
+  },
+  {
+   "id": "SNA04-04",
+   "topic": "SNA04",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which nice value gives a process the lowest scheduling priority?",
+   "o": [
+    "−20",
+    "0",
+    "10",
+    "19"
+   ],
+   "a": "D",
+   "why": "Higher nice = nicer to others."
+  },
+  {
+   "id": "SNA04-05",
+   "topic": "SNA04",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which command shows the logs of the nginx service on a systemd system?",
+   "o": [
+    "top -u nginx",
+    "journalctl -u nginx",
+    "cat nginx",
+    "ps nginx"
+   ],
+   "a": "B",
+   "why": "The systemd journal."
+  },
+  {
+   "id": "SNA04-06",
+   "topic": "SNA04",
+   "d": 2,
+   "skill": "analyze",
+   "q": "What is a zombie process?",
+   "o": [
+    "A stopped service",
+    "A process using 100% CPU",
+    "A virus",
+    "A process that has finished but whose parent has not yet collected its exit status"
+   ],
+   "a": "D",
+   "why": "It holds only a process table entry."
+  },
+  {
+   "id": "SNA04-07",
+   "topic": "SNA04",
+   "d": 3,
+   "skill": "analyze",
+   "q": "A long data import must keep running after the admin logs out of SSH. Which approach works?",
+   "o": [
+    "Ctrl+C",
+    "nohup (or screen/tmux) to detach it from the session",
+    "kill -9",
+    "Running it normally"
+   ],
+   "a": "B",
+   "why": "Otherwise SIGHUP may stop it."
+  },
+  {
+   "id": "SNA04-08",
+   "topic": "SNA04",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A service hangs and does not respond to `systemctl stop`. What is the right order of actions?",
+   "o": [
+    "kill -9 every process",
+    "Reboot the server immediately",
+    "Check logs, send SIGTERM, wait, then SIGKILL only if it still does not stop",
+    "Delete its files"
+   ],
+   "a": "C",
+   "why": "Give it a chance to clean up."
+  },
+  {
+   "id": "SNA05-01",
+   "topic": "SNA05",
+   "d": 1,
+   "skill": "understand",
+   "q": "In Bash, which variable holds the exit status of the last command?",
+   "o": [
+    "$#",
+    "$$",
+    "$0",
+    "$?"
+   ],
+   "a": "D",
+   "why": "0 means success."
+  },
+  {
+   "id": "SNA05-02",
+   "topic": "SNA05",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which redirection appends output to a file instead of overwriting it?",
+   "o": [
+    "|",
+    ">",
+    ">>",
+    "<"
+   ],
+   "a": "C",
+   "why": "> overwrites."
+  },
+  {
+   "id": "SNA05-03",
+   "topic": "SNA05",
+   "d": 2,
+   "skill": "apply",
+   "q": "A script is run as `./backup.sh /home /srv`. What is `$#`?",
+   "o": [
+    "2",
+    "3",
+    "1",
+    "0"
+   ],
+   "a": "A",
+   "why": "Two arguments."
+  },
+  {
+   "id": "SNA05-04",
+   "topic": "SNA05",
+   "d": 2,
+   "skill": "understand",
+   "q": "How does PowerShell differ from Bash in how commands pass data through pipes?",
+   "o": [
+    "It passes .NET objects with properties",
+    "It cannot use pipes",
+    "It uses XML files",
+    "It passes only text"
+   ],
+   "a": "A",
+   "why": "No text parsing needed."
+  },
+  {
+   "id": "SNA05-05",
+   "topic": "SNA05",
+   "d": 2,
+   "skill": "apply",
+   "q": "Which Bash line correctly assigns a variable?",
+   "o": [
+    "$dir=/var/log",
+    "dir=/var/log",
+    "set dir /var/log",
+    "dir = /var/log"
+   ],
+   "a": "B",
+   "why": "No spaces around =."
+  },
+  {
+   "id": "SNA05-06",
+   "topic": "SNA05",
+   "d": 2,
+   "skill": "analyze",
+   "q": "What does `set -e` do at the top of a Bash script?",
+   "o": [
+    "Exports variables",
+    "Enables echo",
+    "Runs as root",
+    "Makes the script stop when a command fails"
+   ],
+   "a": "D",
+   "why": "Prevents running on after errors."
+  },
+  {
+   "id": "SNA05-07",
+   "topic": "SNA05",
+   "d": 3,
+   "skill": "analyze",
+   "q": "`rm -rf \"$TARGET/\"*` runs when TARGET is accidentally empty. What happens?",
+   "o": [
+    "Bash refuses automatically",
+    "Only the current folder is affected",
+    "It tries to delete everything under /",
+    "Nothing"
+   ],
+   "a": "C",
+   "why": "Use set -u and check variables before destructive commands."
+  },
+  {
+   "id": "SNA05-08",
+   "topic": "SNA05",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A script creating 50 user accounts may be run again after a partial failure. What property should it have?",
+   "o": [
+    "It should delete all users first",
+    "It should create duplicates",
+    "Idempotence: skip accounts that already exist so re-runs are safe",
+    "It should need manual edits each time"
+   ],
+   "a": "C",
+   "why": "Same result however many times it runs."
+  },
+  {
+   "id": "SNA06-01",
+   "topic": "SNA06",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which DNS record specifies the mail server for a domain?",
+   "o": [
+    "A",
+    "MX",
+    "CNAME",
+    "PTR"
+   ],
+   "a": "B",
+   "why": "Mail exchanger."
+  },
+  {
+   "id": "SNA06-02",
+   "topic": "SNA06",
+   "d": 1,
+   "skill": "understand",
+   "q": "What is the correct order of the DHCP process?",
+   "o": [
+    "Discover, Offer, Request, Acknowledge",
+    "Offer, Discover, Acknowledge, Request",
+    "Discover, Request, Offer, Acknowledge",
+    "Request, Offer, Discover, Acknowledge"
+   ],
+   "a": "A",
+   "why": "DORA."
+  },
+  {
+   "id": "SNA06-03",
+   "topic": "SNA06",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which protocol keeps email on the server so it syncs across phone and laptop?",
+   "o": [
+    "IMAP",
+    "SNMP",
+    "POP3",
+    "SMTP"
+   ],
+   "a": "A",
+   "why": "POP3 typically downloads and removes."
+  },
+  {
+   "id": "SNA06-04",
+   "topic": "SNA06",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which DNS record type is used for reverse lookups (IP to name)?",
+   "o": [
+    "A",
+    "PTR",
+    "TXT",
+    "MX"
+   ],
+   "a": "B",
+   "why": "Pointer records."
+  },
+  {
+   "id": "SNA06-05",
+   "topic": "SNA06",
+   "d": 2,
+   "skill": "analyze",
+   "q": "A printer must always get the same IP address from DHCP. What should be configured?",
+   "o": [
+    "A longer lease for everyone",
+    "A CNAME record",
+    "A DHCP reservation for its MAC address",
+    "A second DHCP server"
+   ],
+   "a": "C",
+   "why": "Fixed address, still centrally managed."
+  },
+  {
+   "id": "SNA06-06",
+   "topic": "SNA06",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which records help receiving servers detect forged email from your domain?",
+   "o": [
+    "A and AAAA",
+    "SPF, DKIM and DMARC",
+    "NS and SOA",
+    "PTR only"
+   ],
+   "a": "B",
+   "why": "Published as TXT records."
+  },
+  {
+   "id": "SNA06-07",
+   "topic": "SNA06",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Users can reach a website by IP but not by name. What should be checked first?",
+   "o": [
+    "The mail server",
+    "DNS resolution (records and the DNS server clients use)",
+    "The HTML",
+    "The web server's CPU"
+   ],
+   "a": "B",
+   "why": "The name lookup is failing."
+  },
+  {
+   "id": "SNA06-08",
+   "topic": "SNA06",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "An admin plans to move a website to a new IP tomorrow. What should be done today with its DNS record?",
+   "o": [
+    "Add an MX record",
+    "Lower the TTL so the change spreads quickly",
+    "Delete it",
+    "Set TTL to a week"
+   ],
+   "a": "B",
+   "why": "Caches expire sooner."
+  },
+  {
+   "id": "SNA07-01",
+   "topic": "SNA07",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which protocol is used to query and modify directory services?",
+   "o": [
+    "SNMP",
+    "SMTP",
+    "DHCP",
+    "LDAP"
+   ],
+   "a": "D",
+   "why": "Lightweight Directory Access Protocol."
+  },
+  {
+   "id": "SNA07-02",
+   "topic": "SNA07",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which authentication protocol does Active Directory use by default?",
+   "o": [
+    "POP3",
+    "Telnet",
+    "Kerberos",
+    "FTP"
+   ],
+   "a": "C",
+   "why": "Ticket-based."
+  },
+  {
+   "id": "SNA07-03",
+   "topic": "SNA07",
+   "d": 2,
+   "skill": "understand",
+   "q": "In Active Directory, a container used to organise objects and apply Group Policy is a(n):",
+   "o": [
+    "Organisational unit (OU)",
+    "Site",
+    "Schema",
+    "Forest"
+   ],
+   "a": "A",
+   "why": "OUs are GPO targets."
+  },
+  {
+   "id": "SNA07-04",
+   "topic": "SNA07",
+   "d": 2,
+   "skill": "apply",
+   "q": "In the DN cn=Ali,ou=Staff,dc=wum,dc=edu,dc=pk, what is 'Staff'?",
+   "o": [
+    "The domain",
+    "An organisational unit",
+    "The user name",
+    "The forest"
+   ],
+   "a": "B",
+   "why": "ou = organisational unit."
+  },
+  {
+   "id": "SNA07-05",
+   "topic": "SNA07",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why should a domain have at least two domain controllers?",
+   "o": [
+    "If one fails, users can still log in and the directory survives",
+    "AD requires an even number",
+    "To avoid DNS",
+    "To double the passwords"
+   ],
+   "a": "A",
+   "why": "Redundancy and replication."
+  },
+  {
+   "id": "SNA07-06",
+   "topic": "SNA07",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which service must work correctly for Active Directory clients to find domain controllers?",
+   "o": [
+    "SMTP",
+    "FTP",
+    "NTP only",
+    "DNS"
+   ],
+   "a": "D",
+   "why": "SRV records locate DCs."
+  },
+  {
+   "id": "SNA07-07",
+   "topic": "SNA07",
+   "d": 3,
+   "skill": "analyze",
+   "q": "All lab computers must block USB storage. Where is this best applied in AD?",
+   "o": [
+    "In each user's profile manually",
+    "A GPO linked to the Labs computers OU",
+    "On each PC by hand",
+    "In DHCP"
+   ],
+   "a": "B",
+   "why": "Central, consistent policy."
+  },
+  {
+   "id": "SNA07-08",
+   "topic": "SNA07",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Kerberos logins suddenly fail on several PCs whose clocks are 15 minutes off. Why?",
+   "o": [
+    "LDAP is down",
+    "The passwords expired",
+    "DHCP failed",
+    "Kerberos rejects tickets when clocks differ by more than the allowed skew (default 5 minutes)"
+   ],
+   "a": "D",
+   "why": "Time sync matters."
+  },
+  {
+   "id": "SNA08-01",
+   "topic": "SNA08",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which Linux directory traditionally holds log files?",
+   "o": [
+    "/etc/log",
+    "/home/log",
+    "/usr/bin",
+    "/var/log"
+   ],
+   "a": "D",
+   "why": "e.g. /var/log/syslog, auth.log."
+  },
+  {
+   "id": "SNA08-02",
+   "topic": "SNA08",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which syslog severity number is the most severe?",
+   "o": [
+    "0",
+    "5",
+    "3",
+    "7"
+   ],
+   "a": "A",
+   "why": "0 = emergency; 7 = debug."
+  },
+  {
+   "id": "SNA08-03",
+   "topic": "SNA08",
+   "d": 2,
+   "skill": "apply",
+   "q": "A 4-core server shows a load average of 12 for the last 15 minutes. What does this suggest?",
+   "o": [
+    "Normal use",
+    "The server is idle",
+    "The disk is empty",
+    "It is overloaded: about 3 times more runnable work than cores"
+   ],
+   "a": "D",
+   "why": "Compare load with the number of cores."
+  },
+  {
+   "id": "SNA08-04",
+   "topic": "SNA08",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which tool rotates, compresses and deletes old log files on Linux?",
+   "o": [
+    "cron alone",
+    "logrotate",
+    "fsck",
+    "rsync"
+   ],
+   "a": "B",
+   "why": "Prevents logs filling the disk."
+  },
+  {
+   "id": "SNA08-05",
+   "topic": "SNA08",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which protocol is commonly used to monitor routers and switches?",
+   "o": [
+    "SNMP",
+    "DHCP",
+    "POP3",
+    "SMTP"
+   ],
+   "a": "A",
+   "why": "Simple Network Management Protocol."
+  },
+  {
+   "id": "SNA08-06",
+   "topic": "SNA08",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why send logs to a central log server?",
+   "o": [
+    "Logs survive if a server crashes or is compromised, and events can be searched together",
+    "Logs become smaller",
+    "To save CPU",
+    "It is required by DNS"
+   ],
+   "a": "A",
+   "why": "Attackers often delete local logs."
+  },
+  {
+   "id": "SNA08-07",
+   "topic": "SNA08",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Disk usage alerts fire at 100% when the server has already stopped. What should change?",
+   "o": [
+    "Add RAM",
+    "Disable the alert",
+    "Alert at a lower threshold (e.g. 80–85%) and watch growth trends",
+    "Delete logs daily by hand"
+   ],
+   "a": "C",
+   "why": "Warn early enough to act."
+  },
+  {
+   "id": "SNA08-08",
+   "topic": "SNA08",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "The admin team gets 300 alerts a day and starts ignoring them. Best response?",
+   "o": [
+    "Tune thresholds, remove noisy alerts, and keep alerts that need action (alert fatigue)",
+    "Turn monitoring off",
+    "Ignore them",
+    "Add more alerts"
+   ],
+   "a": "A",
+   "why": "Each alert should be actionable."
+  },
+  {
+   "id": "SNA09-01",
+   "topic": "SNA09",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which backup type copies only data changed since the last backup of any kind?",
+   "o": [
+    "Full",
+    "Incremental",
+    "Mirror",
+    "Differential"
+   ],
+   "a": "B",
+   "why": "Differential copies changes since the last full."
+  },
+  {
+   "id": "SNA09-02",
+   "topic": "SNA09",
+   "d": 1,
+   "skill": "understand",
+   "q": "In the 3-2-1 rule, what does the '1' stand for?",
+   "o": [
+    "One backup per year",
+    "One disk",
+    "One copy kept off-site",
+    "One administrator"
+   ],
+   "a": "C",
+   "why": "Protects against site disasters."
+  },
+  {
+   "id": "SNA09-03",
+   "topic": "SNA09",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which disaster recovery site can take over within minutes because systems are already running?",
+   "o": [
+    "Cold site",
+    "Warm site",
+    "Backup tape",
+    "Hot site"
+   ],
+   "a": "D",
+   "why": "Highest cost, fastest recovery."
+  },
+  {
+   "id": "SNA09-04",
+   "topic": "SNA09",
+   "d": 2,
+   "skill": "analyze",
+   "q": "A company can accept losing at most 1 hour of data. What does this define and require?",
+   "o": [
+    "RTO; faster restore",
+    "RPO; backups (or replication) at least hourly",
+    "Retention; longer storage",
+    "Bandwidth; faster links"
+   ],
+   "a": "B",
+   "why": "Recovery point objective."
+  },
+  {
+   "id": "SNA09-05",
+   "topic": "SNA09",
+   "d": 2,
+   "skill": "understand",
+   "q": "Why should backups be encrypted?",
+   "o": [
+    "To make restores faster",
+    "To make them smaller",
+    "So stolen backup media do not expose the data",
+    "Encryption replaces off-site copies"
+   ],
+   "a": "C",
+   "why": "Backups contain everything."
+  },
+  {
+   "id": "SNA09-06",
+   "topic": "SNA09",
+   "d": 2,
+   "skill": "apply",
+   "q": "A nightly `rsync --delete` mirror runs. A user deletes a folder on Monday and notices on Wednesday. Can it be restored from the mirror?",
+   "o": [
+    "Only on Fridays",
+    "No, the deletion was mirrored on Monday night unless older snapshots exist",
+    "Yes, always",
+    "Yes, rsync keeps a trash folder by default"
+   ],
+   "a": "B",
+   "why": "Mirrors are not versioned."
+  },
+  {
+   "id": "SNA09-07",
+   "topic": "SNA09",
+   "d": 3,
+   "skill": "analyze",
+   "q": "What is the grandfather–father–son scheme?",
+   "o": [
+    "A user group policy",
+    "A RAID level",
+    "A rotation keeping daily, weekly and monthly backups for different periods",
+    "A DNS hierarchy"
+   ],
+   "a": "C",
+   "why": "Balances history and storage."
+  },
+  {
+   "id": "SNA09-08",
+   "topic": "SNA09",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Backups have run nightly for a year but nobody has tried a restore. What should the admin do first?",
+   "o": [
+    "Perform and document a test restore to confirm backups are usable",
+    "Delete old backups",
+    "Nothing",
+    "Buy more disks"
+   ],
+   "a": "A",
+   "why": "Untested backups may fail when needed."
+  },
+  {
+   "id": "SNA10-01",
+   "topic": "SNA10",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which SSH setting stops direct root logins?",
+   "o": [
+    "PermitRootLogin no",
+    "Port 2222",
+    "X11Forwarding yes",
+    "UsePAM yes"
+   ],
+   "a": "A",
+   "why": "Admins log in personally, then use sudo."
+  },
+  {
+   "id": "SNA10-02",
+   "topic": "SNA10",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which tool bans IP addresses after repeated failed login attempts?",
+   "o": [
+    "rsync",
+    "cron",
+    "fail2ban",
+    "logrotate"
+   ],
+   "a": "C",
+   "why": "It watches logs and updates the firewall."
+  },
+  {
+   "id": "SNA10-03",
+   "topic": "SNA10",
+   "d": 2,
+   "skill": "understand",
+   "q": "What is the safest default firewall policy for inbound traffic on a server?",
+   "o": [
+    "Allow all",
+    "Allow all except known bad IPs",
+    "No firewall",
+    "Deny all, then allow only needed ports"
+   ],
+   "a": "D",
+   "why": "Default deny."
+  },
+  {
+   "id": "SNA10-04",
+   "topic": "SNA10",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which Linux security module is used by default on Ubuntu to confine applications?",
+   "o": [
+    "SELinux",
+    "BitLocker",
+    "AppArmor",
+    "Kerberos"
+   ],
+   "a": "C",
+   "why": "RHEL uses SELinux."
+  },
+  {
+   "id": "SNA10-05",
+   "topic": "SNA10",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why remove unused software and services from a server?",
+   "o": [
+    "Each one is a possible vulnerability, so removing them reduces the attack surface",
+    "To use the latest kernel",
+    "It is needed for backups",
+    "To speed up DNS"
+   ],
+   "a": "A",
+   "why": "Less code, fewer holes."
+  },
+  {
+   "id": "SNA10-06",
+   "topic": "SNA10",
+   "d": 2,
+   "skill": "apply",
+   "q": "`ss -tlnp` shows MySQL listening on 0.0.0.0:3306 on a web server where only the local app uses it. Best fix?",
+   "o": [
+    "Bind MySQL to 127.0.0.1 (or a private interface) and block 3306 in the firewall",
+    "Disable the web server",
+    "Leave it",
+    "Change the port to 3307"
+   ],
+   "a": "A",
+   "why": "Do not expose databases publicly."
+  },
+  {
+   "id": "SNA10-07",
+   "topic": "SNA10",
+   "d": 3,
+   "skill": "analyze",
+   "q": "An admin is about to disable SSH password logins on a remote cloud server. What should be done first?",
+   "o": [
+    "Disable the firewall",
+    "Reboot",
+    "Delete all keys",
+    "Confirm key-based login works in a separate session"
+   ],
+   "a": "D",
+   "why": "Avoid locking yourself out."
+  },
+  {
+   "id": "SNA10-08",
+   "topic": "SNA10",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "SELinux blocks a newly installed web app from reading its files. What is the right approach?",
+   "o": [
+    "Run the app as root",
+    "Fix the file labels or policy (e.g. restorecon, the right boolean) so SELinux allows only what the app needs",
+    "Disable SELinux permanently",
+    "chmod 777 everything"
+   ],
+   "a": "B",
+   "why": "Keep the protection; correct the policy."
+  }
+ ]
+}
