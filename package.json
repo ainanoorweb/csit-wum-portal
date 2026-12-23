@@ -17,7 +17,8 @@
     "db:seed-compact": "tsx scripts/make-compact-seed.ts",
     "backup": "tsx scripts/backup.ts",
     "restore": "tsx scripts/restore.ts",
-    "admin:create": "tsx scripts/create-admin.ts"
+    "admin:create": "tsx scripts/create-admin.ts",
+    "nsct:load": "tsx scripts/nsct-load.ts"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",

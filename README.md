@@ -18,7 +18,11 @@ Every page works on a phone.
 - Attendance, with "you can miss N more" or "you must attend all the rest".
 - Assignments: upload work (and replace it) until the deadline.
 - GPA planner, results with CGPA, an unofficial transcript PDF, fees, requests and notices.
-- NSCT practice, the final year project page, and an anonymous rating for each teacher.
+- **NSCT prep** (`/student/nsct`): exam countdown and paper pattern, the HEC NSCT 2027 syllabus for
+  their degree (10 core + 3 BSCS or BSIT domain courses, 170 topics), a short note for each topic,
+  adaptive topic and course practice, a timed 2-hour mock (60 MCQs), progress by course and topic, and
+  Part B prompt-writing practice with a self-check list. Answers are checked in the database, never sent early.
+- The final year project page, and an anonymous rating for each teacher.
 
 **Teachers** (`/teacher`)
 - Dashboard (today's classes, sheets to finish, students who need attention).
@@ -26,6 +30,7 @@ Every page works on a phone.
 - Gradebook: live percentage and grade, Excel download and upload, change log, submit for approval.
 - Assessments (with student submissions to download), needs attention, advisees, materials and notices.
 - Final year project groups they supervise; anonymous evaluation results for their own classes.
+- NSCT question bank: check, correct, retire and add questions; NSCT readiness of their students by course (no names).
 
 **HOD / admin** (`/admin`)
 - Overview of every class, approvals (approve and lock a marks sheet, or return it with a note), requests.
@@ -33,6 +38,7 @@ Every page works on a phone.
   and turn them off and on.
 - Import a whole semester from Excel (checked first; everything is saved or nothing is).
 - Final year project groups, evaluation results, email alerts and the audit log.
+- NSCT question bank and readiness for all students.
 
 ## How it stays safe
 
@@ -160,6 +166,21 @@ due within 2 days that they haven't uploaded. The same alert is never sent twice
 Test addresses such as `example.edu` are never emailed.
 
 ---
+
+## NSCT content
+
+Notes, questions and Part B scenarios live in `content/nsct/` (one JSON file per course, plus
+`syllabus.json` and `scenarios.json`). All of it is original practice material written for the HEC
+syllabus topics; there are no official NSCT past papers. To load new or changed content into the live
+project:
+
+```bash
+npm run nsct:load -- --check   # check the files only
+npm run nsct:load              # load (secret key, or the HOD account from NSCT_HOD_EMAIL / NSCT_HOD_PASSWORD)
+```
+
+A question or note a teacher or the HOD has edited in the portal is never overwritten by the loader.
+Exam facts (dates, pattern, Part B marking) are in `lib/nsct/facts.ts`; update them if HEC changes anything.
 
 ## Tests and checks
 

@@ -14,7 +14,7 @@ const NAV = [
   { href: '/student/fees', label: 'Fees' },
   { href: '/student/requests', label: 'Requests' },
   { href: '/student/notices', label: 'Notices' },
-  { href: '/student/nsct', label: 'NSCT practice' },
+  { href: '/student/nsct', label: 'NSCT prep' },
   { href: '/student/project', label: 'Final year project' },
   { href: '/student/evaluation', label: 'Rate teachers' },
 ];

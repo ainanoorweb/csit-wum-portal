@@ -13,6 +13,7 @@ const NAV = [
   { href: '/teacher/notices', label: 'Materials & notices' },
   { href: '/teacher/project', label: 'Projects' },
   { href: '/teacher/evaluation', label: 'Evaluation' },
+  { href: '/teacher/nsct', label: 'NSCT bank' },
 ];
 
 // Every page under /teacher checks the role on the server before rendering.

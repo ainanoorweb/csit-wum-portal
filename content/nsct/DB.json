@@ -1,0 +1,2312 @@
+{
+ "course": "DB",
+ "notes": {
+  "DB01": {
+   "oneLine": "A **database** is an organised, shared collection of related data; a **DBMS** is the software that stores it, controls access to it and keeps it correct.",
+   "points": [
+    "**File-based systems** keep data in separate files owned by separate programs, which causes **redundancy**, **inconsistency**, hard data sharing and program–data dependence.",
+    "The **database approach** stores data once, describes it in a **catalog** (metadata), and lets many users and programs share it safely.",
+    "A DBMS provides **concurrency control**, **recovery**, **security**, **integrity checks** and a **query language** (SQL).",
+    "SQL groups: **DDL** (CREATE, ALTER, DROP), **DML** (SELECT, INSERT, UPDATE, DELETE), **DCL** (GRANT, REVOKE) and **TCL** (COMMIT, ROLLBACK).",
+    "Architectures: **centralised**, **client–server** (2-tier: client talks to DB; 3-tier: client → application server → DB) and **distributed**.",
+    "People: **DBA** (runs the database), **database designers**, **application programmers** and **end users**."
+   ],
+   "code": {
+    "lang": "sql",
+    "source": "-- DDL: define structure\nCREATE TABLE student (roll INT PRIMARY KEY, name VARCHAR(40));\n-- DML: work with data\nINSERT INTO student VALUES (1, 'Hira');\nSELECT name FROM student WHERE roll = 1;\n-- DCL: control access\nGRANT SELECT ON student TO clerk;",
+    "output": "+------+\n| name |\n+------+\n| Hira |\n+------+",
+    "title": "The SQL groups in action"
+   },
+   "table": {
+    "head": [
+     "",
+     "File-based system",
+     "Database approach"
+    ],
+    "rows": [
+     [
+      "Data copies",
+      "Repeated in many files",
+      "Stored once, shared"
+     ],
+     [
+      "Consistency",
+      "Copies drift apart",
+      "Enforced by constraints"
+     ],
+     [
+      "Access",
+      "A new program for each need",
+      "Ad-hoc queries in SQL"
+     ],
+     [
+      "Concurrency and recovery",
+      "Usually none",
+      "Built in"
+     ]
+    ],
+    "caption": "File system vs database"
+   },
+   "trap": "**GRANT** and **REVOKE** are DCL, not DDL. **TRUNCATE** is DDL (it removes all rows without logging each one), while **DELETE** is DML.",
+   "remember": "DDL defines, DML manipulates, DCL controls, TCL commits or rolls back.",
+   "mistakes": [
+    "Calling MySQL itself a database: MySQL is a **DBMS**; the database is the data it manages.",
+    "Thinking a 3-tier system lets the browser talk to the database directly: the application server sits in between."
+   ],
+   "summary": [
+    "Files → redundancy and inconsistency; DBMS → shared, consistent, secure data.",
+    "Catalog stores metadata (data about data).",
+    "SQL = DDL + DML + DCL + TCL."
+   ]
+  },
+  "DB02": {
+   "oneLine": "The **three-schema architecture** separates how users see data (external), what data exists (conceptual) and how it is stored (internal), so each level can change without breaking the others.",
+   "points": [
+    "**External level**: user views, each showing only the part a user group needs.",
+    "**Conceptual level**: the whole database for the organisation: entities, relationships, constraints (no storage details).",
+    "**Internal level**: physical storage: files, indexes, record layout, compression.",
+    "**Mappings** connect the levels: external/conceptual and conceptual/internal.",
+    "**Logical data independence**: change the conceptual schema (e.g. add a column or table) without changing external views or programs.",
+    "**Physical data independence**: change the internal schema (e.g. add an index, move files) without changing the conceptual schema. It is easier to achieve than logical independence."
+   ],
+   "code": {
+    "lang": "sql",
+    "source": "-- conceptual level: the full table\nCREATE TABLE employee (id INT PRIMARY KEY, name VARCHAR(40), salary INT, dept VARCHAR(20));\n-- external level: a view for reception staff (no salary)\nCREATE VIEW staff_directory AS SELECT id, name, dept FROM employee;\n-- internal level change: physical independence, views and programs keep working\nCREATE INDEX idx_emp_dept ON employee(dept);",
+    "title": "One schema, three levels"
+   },
+   "table": {
+    "head": [
+     "Level",
+     "Describes",
+     "Example"
+    ],
+    "rows": [
+     [
+      "External",
+      "What a user group sees",
+      "A view without salaries"
+     ],
+     [
+      "Conceptual",
+      "All data and constraints",
+      "employee(id, name, salary, dept)"
+     ],
+     [
+      "Internal",
+      "How data is stored",
+      "B+ tree index on dept"
+     ]
+    ]
+   },
+   "trap": "Adding an **index** is a change at the **internal** level, so it tests **physical** independence, not logical.",
+   "remember": "Logical = conceptual changes hidden from views. Physical = storage changes hidden from the conceptual schema.",
+   "mistakes": [
+    "Mixing up the two kinds of independence.",
+    "Thinking a view stores its own copy of the data: a normal view is a saved query."
+   ],
+   "summary": [
+    "Three levels: external, conceptual, internal.",
+    "Mappings make data independence possible.",
+    "Physical independence is easier than logical."
+   ]
+  },
+  "DB03": {
+   "oneLine": "The **relational model** stores data in **relations** (tables) of **tuples** (rows) and **attributes** (columns), with each value taken from a **domain**, and uses **keys** to identify rows.",
+   "points": [
+    "**Relation schema**: name plus attributes, e.g. `STUDENT(roll, name, cgpa)`. A **relation instance** is the set of rows at a moment.",
+    "**Degree** = number of attributes; **cardinality** = number of tuples.",
+    "A relation is a **set**: no duplicate tuples, and row and column order do not matter. Values are **atomic**.",
+    "**Superkey**: any set of attributes that uniquely identifies a tuple. **Candidate key**: a minimal superkey.",
+    "**Primary key**: the candidate key chosen to identify rows; the others are **alternate keys**.",
+    "**Foreign key**: attribute(s) referring to the primary key of another (or the same) relation."
+   ],
+   "code": {
+    "lang": "sql",
+    "source": "CREATE TABLE dept (dno INT PRIMARY KEY, dname VARCHAR(30) UNIQUE);\nCREATE TABLE emp (\n  eid   INT PRIMARY KEY,          -- primary key\n  cnic  CHAR(13) UNIQUE NOT NULL, -- alternate (candidate) key\n  name  VARCHAR(40),\n  dno   INT REFERENCES dept(dno)  -- foreign key\n);",
+    "title": "Keys in a schema"
+   },
+   "table": {
+    "head": [
+     "Term",
+     "Meaning"
+    ],
+    "rows": [
+     [
+      "Tuple",
+      "A row"
+     ],
+     [
+      "Attribute",
+      "A column"
+     ],
+     [
+      "Domain",
+      "Allowed values of an attribute"
+     ],
+     [
+      "Degree",
+      "Number of columns"
+     ],
+     [
+      "Cardinality",
+      "Number of rows"
+     ],
+     [
+      "Candidate key",
+      "Minimal set that is unique"
+     ],
+     [
+      "Foreign key",
+      "Points to a key in another table"
+     ]
+    ]
+   },
+   "trap": "Every candidate key is a superkey, but not every superkey is a candidate key: `{roll, name}` is a superkey if `roll` alone is unique, but it is not minimal.",
+   "remember": "Superkey ⊇ candidate key; primary key = the chosen candidate key.",
+   "mistakes": [
+    "Saying degree is the number of rows (it is the number of columns).",
+    "Thinking a foreign key must be unique: many rows can share the same foreign key value."
+   ],
+   "summary": [
+    "Relation = set of tuples over attributes with domains.",
+    "Keys: super ⊇ candidate ⊇ primary; foreign keys link tables."
+   ]
+  },
+  "DB04": {
+   "oneLine": "**Integrity constraints** are rules the DBMS enforces so that data stays valid: domain, key, entity integrity, referential integrity and general checks.",
+   "points": [
+    "**Domain constraint**: each value must come from the attribute's domain (type, range, format).",
+    "**Key constraint**: key values must be unique.",
+    "**Entity integrity**: a primary key cannot be NULL.",
+    "**Referential integrity**: a foreign key value must match an existing primary key value, or be NULL.",
+    "On delete or update of a referenced row, the DBMS can **RESTRICT/NO ACTION**, **CASCADE**, **SET NULL** or **SET DEFAULT**.",
+    "**CHECK** constraints and **assertions/triggers** enforce business rules, e.g. marks between 0 and 100."
+   ],
+   "code": {
+    "lang": "sql",
+    "source": "CREATE TABLE course (code CHAR(6) PRIMARY KEY, credits INT CHECK (credits BETWEEN 1 AND 4));\nCREATE TABLE result (\n  roll  INT NOT NULL,\n  code  CHAR(6) REFERENCES course(code) ON DELETE CASCADE,\n  marks INT CHECK (marks BETWEEN 0 AND 100),\n  PRIMARY KEY (roll, code)\n);\nINSERT INTO result VALUES (7, 'XX999', 50);",
+    "output": "ERROR: insert violates foreign key constraint (code XX999 not in course)",
+    "title": "Constraints reject bad data"
+   },
+   "table": {
+    "head": [
+     "Constraint",
+     "Rule",
+     "Violated by"
+    ],
+    "rows": [
+     [
+      "Domain",
+      "Value fits the type and range",
+      "marks = 140"
+     ],
+     [
+      "Entity integrity",
+      "Primary key is not NULL",
+      "roll = NULL"
+     ],
+     [
+      "Key",
+      "Key values are unique",
+      "Two rows with roll 7"
+     ],
+     [
+      "Referential",
+      "FK matches a PK or is NULL",
+      "code 'XX999' not in course"
+     ]
+    ]
+   },
+   "trap": "A foreign key **may be NULL** (unless declared NOT NULL); only the **primary key** must never be NULL.",
+   "remember": "Entity integrity protects the PK; referential integrity protects the FK.",
+   "mistakes": [
+    "Thinking CASCADE on delete only deletes the parent: it also deletes the matching child rows.",
+    "Confusing a CHECK constraint with a foreign key."
+   ],
+   "summary": [
+    "Domain, key, entity and referential integrity.",
+    "Delete/update actions: restrict, cascade, set null, set default."
+   ]
+  },
+  "DB05": {
+   "oneLine": "**Relational algebra** is a set of operations that take relations and return relations: it is the formal base of SQL queries.",
+   "points": [
+    "**Selection σ** keeps rows that meet a condition (like WHERE).",
+    "**Projection π** keeps chosen columns and removes duplicate rows (like SELECT DISTINCT col).",
+    "**Cartesian product ×** pairs every row of R with every row of S: |R| × |S| rows.",
+    "**Join ⋈** = product followed by selection. **Natural join** matches equal values of same-named attributes and keeps one copy.",
+    "Set operations **∪, ∩, −** need **union-compatible** relations (same number of attributes and compatible domains).",
+    "**Rename ρ** and **division ÷** (\"for all\" queries) complete the set."
+   ],
+   "code": {
+    "lang": "sql",
+    "source": "-- π name ( σ cgpa > 3.5 (STUDENT) )\nSELECT DISTINCT name FROM student WHERE cgpa > 3.5;\n\n-- STUDENT ⋈ ENROLL  (natural join on roll)\nSELECT * FROM student NATURAL JOIN enroll;",
+    "title": "Algebra and its SQL"
+   },
+   "table": {
+    "head": [
+     "Operation",
+     "Symbol",
+     "SQL idea",
+     "Result size"
+    ],
+    "rows": [
+     [
+      "Selection",
+      "σ",
+      "WHERE",
+      "≤ rows of R"
+     ],
+     [
+      "Projection",
+      "π",
+      "SELECT DISTINCT cols",
+      "≤ rows of R"
+     ],
+     [
+      "Product",
+      "×",
+      "FROM R, S",
+      "|R| × |S|"
+     ],
+     [
+      "Union",
+      "∪",
+      "UNION",
+      "≤ |R| + |S|"
+     ],
+     [
+      "Difference",
+      "−",
+      "EXCEPT",
+      "≤ |R|"
+     ]
+    ]
+   },
+   "trap": "Projection in relational algebra **removes duplicates**; plain SQL SELECT does **not** unless you write DISTINCT.",
+   "remember": "σ picks rows, π picks columns, × pairs everything, ⋈ pairs the matching ones.",
+   "mistakes": [
+    "Using σ to choose columns.",
+    "Forgetting that R × S with 10 and 20 rows gives 200 rows, not 30."
+   ],
+   "summary": [
+    "σ, π, ×, ⋈, ∪, ∩, −, ρ, ÷.",
+    "Set operations need union-compatible relations."
+   ]
+  },
+  "DB06": {
+   "oneLine": "**Normalization** splits a badly designed table into smaller ones so each fact is stored once, using **functional dependencies** to find the problems.",
+   "points": [
+    "A **functional dependency** X → Y means: rows that agree on X always agree on Y.",
+    "Redundancy causes **anomalies**: **insert** (cannot add a fact without another), **update** (must change many copies), **delete** (losing one fact deletes another).",
+    "**1NF**: atomic values, no repeating groups.",
+    "**2NF**: 1NF and no **partial dependency** (a non-key attribute depending on part of a composite key).",
+    "**3NF**: 2NF and no **transitive dependency** (key → A → B, where A is not a key).",
+    "**BCNF**: for every non-trivial X → Y, X is a superkey. A good decomposition is **lossless** and ideally **dependency-preserving**."
+   ],
+   "code": {
+    "lang": "sql",
+    "source": "-- before: ENROLL(roll, course, sname, ctitle, grade)\n--   roll -> sname         (partial: depends on part of the key)\n--   course -> ctitle      (partial)\n--   roll, course -> grade (full)\n-- after (2NF and 3NF):\nCREATE TABLE student (roll INT PRIMARY KEY, sname VARCHAR(40));\nCREATE TABLE course  (course CHAR(6) PRIMARY KEY, ctitle VARCHAR(60));\nCREATE TABLE enroll  (roll INT, course CHAR(6), grade CHAR(2), PRIMARY KEY (roll, course));",
+    "title": "Removing partial dependencies"
+   },
+   "table": {
+    "head": [
+     "Form",
+     "Rule",
+     "Fix"
+    ],
+    "rows": [
+     [
+      "1NF",
+      "Atomic values, no repeating groups",
+      "One value per cell; new rows"
+     ],
+     [
+      "2NF",
+      "No partial dependency on a composite key",
+      "Move it to its own table"
+     ],
+     [
+      "3NF",
+      "No transitive dependency",
+      "Move A → B to a new table"
+     ],
+     [
+      "BCNF",
+      "Every determinant is a superkey",
+      "Decompose on the bad FD"
+     ]
+    ],
+    "caption": "Normal forms at a glance"
+   },
+   "trap": "A table in 1NF whose primary key is a **single column** is automatically in **2NF**: a partial dependency needs a composite key.",
+   "remember": "2NF: no partial. 3NF: no transitive. BCNF: every determinant is a key.",
+   "mistakes": [
+    "Mixing partial (part of the key) with transitive (through a non-key).",
+    "Splitting so that a join gives back extra rows (a lossy decomposition)."
+   ],
+   "summary": [
+    "FDs reveal redundancy.",
+    "1NF → 2NF → 3NF → BCNF, each removing one kind of bad dependency.",
+    "Decompose losslessly."
+   ]
+  },
+  "DB07": {
+   "oneLine": "The **ER model** draws a database design as **entities**, their **attributes** and the **relationships** between them, before it becomes tables.",
+   "points": [
+    "**Entity** (rectangle): a thing with its own identity, e.g. Student. A **weak entity** (double rectangle) depends on an owner, e.g. Dependent of Employee.",
+    "**Attributes** (ovals): **key** (underlined), **composite** (name → first, last), **multivalued** (double oval, phone numbers), **derived** (dashed, age from DOB).",
+    "**Relationship** (diamond) with **cardinality**: 1:1, 1:N, M:N, and **participation**: total (double line) or partial.",
+    "Mapping to tables: each strong entity → a table; 1:N → foreign key on the N side; M:N → a new table with both keys; multivalued attribute → its own table.",
+    "A weak entity's key = owner's key + its **partial key** (discriminator).",
+    "**Specialisation/generalisation** (ISA) model subtypes such as Student → UG, PG."
+   ],
+   "code": {
+    "lang": "text",
+    "source": " STUDENT ----< ENROLS >---- COURSE        (M:N)\n   roll (key)    grade        code (key)\n\n maps to:\n student(roll, name)\n course(code, title)\n enrols(roll FK, code FK, grade)  PK = (roll, code)",
+    "title": "From ER to tables"
+   },
+   "table": {
+    "head": [
+     "ER element",
+     "Table design"
+    ],
+    "rows": [
+     [
+      "Strong entity",
+      "Table with its key"
+     ],
+     [
+      "1:N relationship",
+      "FK in the N-side table"
+     ],
+     [
+      "M:N relationship",
+      "New table: both FKs as composite PK"
+     ],
+     [
+      "Multivalued attribute",
+      "Separate table"
+     ],
+     [
+      "Weak entity",
+      "Table with owner key + partial key as PK"
+     ],
+     [
+      "Derived attribute",
+      "Usually not stored"
+     ]
+    ]
+   },
+   "trap": "An **M:N** relationship can never be stored with a single foreign key: it always needs its own table.",
+   "remember": "1:N → FK on the many side. M:N → bridge table.",
+   "mistakes": [
+    "Putting the foreign key on the 'one' side of a 1:N relationship.",
+    "Storing a multivalued attribute as a comma list in one column."
+   ],
+   "summary": [
+    "Entities, attributes, relationships, cardinality and participation.",
+    "Mapping rules turn the diagram into tables."
+   ]
+  },
+  "DB08": {
+   "oneLine": "**Joins** combine rows from tables on a matching condition, and **sub-queries** put one query inside another to filter or compute values.",
+   "points": [
+    "**INNER JOIN** keeps only matching pairs.",
+    "**LEFT (OUTER) JOIN** keeps every row of the left table; unmatched right columns become NULL. **RIGHT** is the mirror; **FULL** keeps both.",
+    "**CROSS JOIN** is the Cartesian product; a **self join** joins a table with itself using aliases.",
+    "A **sub-query** can return one value (used with =, >), a list (used with IN, ANY, ALL) or test existence (EXISTS).",
+    "A **correlated sub-query** uses a column of the outer query and is evaluated for each outer row.",
+    "`NOT IN` with a sub-query that returns a NULL gives no rows: prefer NOT EXISTS."
+   ],
+   "code": {
+    "lang": "sql",
+    "source": "SELECT s.name, e.course\nFROM student s LEFT JOIN enroll e ON e.roll = s.roll;\n\n-- students with a CGPA above the average\nSELECT name FROM student WHERE cgpa > (SELECT AVG(cgpa) FROM student);",
+    "output": "+-------+--------+\n| name  | course |\n+-------+--------+\n| Hira  | DB     |\n| Hira  | OS     |\n| Zara  | NULL   |   <- no enrolment, kept by LEFT JOIN\n+-------+--------+",
+    "title": "LEFT JOIN keeps unmatched rows"
+   },
+   "table": {
+    "head": [
+     "Join",
+     "Keeps"
+    ],
+    "rows": [
+     [
+      "INNER",
+      "Only matching rows"
+     ],
+     [
+      "LEFT",
+      "All left rows + matches"
+     ],
+     [
+      "RIGHT",
+      "All right rows + matches"
+     ],
+     [
+      "FULL",
+      "All rows of both"
+     ],
+     [
+      "CROSS",
+      "Every pair (no condition)"
+     ]
+    ]
+   },
+   "trap": "A condition on the right table placed in **WHERE** after a LEFT JOIN removes the NULL rows and turns it into an inner join. Put it in the **ON** clause instead.",
+   "remember": "Want rows with no match? LEFT JOIN … WHERE right.key IS NULL, or NOT EXISTS.",
+   "mistakes": [
+    "Using `= NULL` instead of `IS NULL`.",
+    "Using `=` with a sub-query that returns several rows."
+   ],
+   "summary": [
+    "INNER, LEFT, RIGHT, FULL, CROSS, self.",
+    "Sub-queries: scalar, list (IN/ANY/ALL), EXISTS, correlated."
+   ]
+  },
+  "DB09": {
+   "oneLine": "**Aggregation** turns many rows into one value (COUNT, SUM, AVG, MIN, MAX); **GROUP BY** does it for each group and **HAVING** filters the groups.",
+   "points": [
+    "Aggregate functions **ignore NULLs**, except `COUNT(*)`, which counts rows.",
+    "**GROUP BY** forms one group per distinct value of the grouping columns.",
+    "Every column in SELECT must be **grouped** or **inside an aggregate**.",
+    "**WHERE** filters rows **before** grouping; **HAVING** filters groups **after** grouping.",
+    "Logical order: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY.",
+    "`COUNT(DISTINCT col)` counts different non-NULL values."
+   ],
+   "code": {
+    "lang": "sql",
+    "source": "SELECT dept, COUNT(*) AS staff, AVG(salary) AS avg_pay\nFROM emp\nWHERE active = 1\nGROUP BY dept\nHAVING COUNT(*) >= 3\nORDER BY avg_pay DESC;",
+    "output": "+------+-------+---------+\n| dept | staff | avg_pay |\n+------+-------+---------+\n| CS   |     5 |  92000  |\n| IT   |     3 |  81000  |\n+------+-------+---------+",
+    "title": "Groups with a filter"
+   },
+   "table": {
+    "head": [
+     "Function",
+     "NULLs",
+     "Example"
+    ],
+    "rows": [
+     [
+      "COUNT(*)",
+      "Counted",
+      "Rows in group"
+     ],
+     [
+      "COUNT(col)",
+      "Ignored",
+      "Rows where col is not NULL"
+     ],
+     [
+      "SUM / AVG",
+      "Ignored",
+      "AVG(5, NULL, 7) = 6"
+     ],
+     [
+      "MIN / MAX",
+      "Ignored",
+      "Smallest / largest"
+     ]
+    ]
+   },
+   "trap": "`AVG(marks)` over (60, NULL, 80) is **70**, not 46.7: the NULL row is not counted.",
+   "remember": "WHERE before groups, HAVING after groups.",
+   "mistakes": [
+    "Writing `WHERE COUNT(*) > 3` (aggregates are not allowed in WHERE).",
+    "Selecting a non-grouped column such as name with GROUP BY dept."
+   ],
+   "summary": [
+    "COUNT, SUM, AVG, MIN, MAX.",
+    "GROUP BY forms groups; HAVING filters them.",
+    "NULLs are ignored except by COUNT(*)."
+   ]
+  },
+  "DB10": {
+   "oneLine": "**Concurrency control** lets many transactions run at once while giving the same result as running them one after another (**serializability**).",
+   "points": [
+    "A **transaction** is a unit of work with **ACID** properties: Atomicity, Consistency, Isolation, Durability.",
+    "Problems without control: **lost update**, **dirty read** (reading uncommitted data), **non-repeatable read**, **phantom**.",
+    "A schedule is **conflict serializable** if its **precedence graph** has **no cycle**. Conflicts: two operations on the same item, from different transactions, at least one a write.",
+    "**Two-phase locking (2PL)**: a growing phase (take locks) then a shrinking phase (release). It guarantees conflict serializability. **Strict 2PL** holds write locks until commit.",
+    "Locks: **shared (S)** for reading, **exclusive (X)** for writing; S is compatible with S only.",
+    "2PL can cause **deadlock**; detect with a **wait-for graph** cycle or prevent with timestamps (wait–die, wound–wait)."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "T1: read(A)            A = 100\nT2:        read(A)     A = 100\nT1: A = A - 10; write(A)   -> 90\nT2:        A = A + 20; write(A)  -> 120   (T1's update is lost)",
+    "title": "A lost update"
+   },
+   "table": {
+    "head": [
+     "Isolation level",
+     "Dirty read",
+     "Non-repeatable read",
+     "Phantom"
+    ],
+    "rows": [
+     [
+      "Read uncommitted",
+      "Possible",
+      "Possible",
+      "Possible"
+     ],
+     [
+      "Read committed",
+      "Prevented",
+      "Possible",
+      "Possible"
+     ],
+     [
+      "Repeatable read",
+      "Prevented",
+      "Prevented",
+      "Possible"
+     ],
+     [
+      "Serializable",
+      "Prevented",
+      "Prevented",
+      "Prevented"
+     ]
+    ]
+   },
+   "trap": "Two **reads** of the same item never conflict. Only read–write, write–read and write–write pairs on the same item do.",
+   "remember": "No cycle in the precedence graph = conflict serializable. 2PL = grow, then shrink.",
+   "mistakes": [
+    "Thinking 2PL prevents deadlocks (it does not).",
+    "Calling a dirty read a lost update."
+   ],
+   "summary": [
+    "ACID; anomalies; serializability via precedence graph.",
+    "S/X locks, 2PL and strict 2PL, deadlock handling.",
+    "Isolation levels trade safety for speed."
+   ]
+  },
+  "DB11": {
+   "oneLine": "**Backup and recovery** bring a database back to a correct state after a failure, using **backups** of the data and a **log** of changes.",
+   "points": [
+    "Failures: **transaction failure** (error, deadlock victim), **system crash** (memory lost, disk fine), **media failure** (disk lost).",
+    "**Write-ahead logging (WAL)**: a change's log record is written to stable storage **before** the data page.",
+    "After a crash: **redo** committed transactions whose changes may not be on disk; **undo** uncommitted transactions whose changes may be on disk.",
+    "**Checkpoints** flush pages and note active transactions, so recovery reads only the log after the last checkpoint.",
+    "Backups: **full**, **incremental** (changes since the last backup of any kind), **differential** (changes since the last full).",
+    "Point-in-time recovery = restore a backup, then replay the log up to the chosen moment."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "log:  <T1 start> <T1, A, 100, 90> <T2 start> <T1 commit> <T2, B, 50, 70>   *crash*\nrecovery:  REDO T1 (committed)  -> A = 90\n           UNDO T2 (no commit)  -> B = 50",
+    "title": "Redo the committed, undo the rest"
+   },
+   "table": {
+    "head": [
+     "Backup",
+     "Contains",
+     "Restore needs"
+    ],
+    "rows": [
+     [
+      "Full",
+      "Everything",
+      "Just the full backup"
+     ],
+     [
+      "Differential",
+      "Changes since last full",
+      "Full + latest differential"
+     ],
+     [
+      "Incremental",
+      "Changes since last backup",
+      "Full + every incremental in order"
+     ]
+    ]
+   },
+   "trap": "**Differential** backups grow each day until the next full; **incremental** ones stay small but restore needs **all** of them.",
+   "remember": "WAL: log first, data later. Crash: redo committed, undo uncommitted.",
+   "mistakes": [
+    "Undoing committed transactions after a crash (durability says they must stay).",
+    "Thinking a checkpoint is a backup."
+   ],
+   "summary": [
+    "Failures: transaction, system, media.",
+    "Log + WAL + checkpoints enable redo/undo.",
+    "Full, differential and incremental backups."
+   ]
+  },
+  "DB12": {
+   "oneLine": "An **index** is an extra data structure that finds rows by a column's value quickly, at the cost of space and slower writes.",
+   "points": [
+    "Without an index the DBMS does a **full table scan**: O(n) rows read.",
+    "**B+ tree** indexes keep keys sorted in a balanced tree: good for equality and **range** queries; height grows like log n.",
+    "**Hash** indexes are fast for **equality** only, not ranges.",
+    "**Primary/clustered** index: rows are stored in index order (one per table). **Secondary/non-clustered**: a separate structure pointing to rows (many allowed).",
+    "**Dense** index: an entry for every record. **Sparse**: entries for some (e.g. one per block), needs sorted data.",
+    "A **composite** index on (a, b) helps queries on a, or on a and b, but not on b alone (leftmost prefix)."
+   ],
+   "code": {
+    "lang": "sql",
+    "source": "CREATE INDEX idx_student_city ON student(city);\nEXPLAIN SELECT * FROM student WHERE city = 'Multan';",
+    "output": "type: ref   key: idx_student_city   rows: 42      (instead of scanning 30,000 rows)",
+    "title": "An index turns a scan into a lookup"
+   },
+   "table": {
+    "head": [
+     "Index",
+     "Best for",
+     "Weak at"
+    ],
+    "rows": [
+     [
+      "B+ tree",
+      "Equality and ranges, ORDER BY",
+      "Very high write rates"
+     ],
+     [
+      "Hash",
+      "Equality (=)",
+      "Ranges, sorting"
+     ],
+     [
+      "Clustered",
+      "Range scans on the key",
+      "Only one per table"
+     ],
+     [
+      "Composite (a, b)",
+      "a, or a AND b",
+      "b alone"
+     ]
+    ]
+   },
+   "trap": "An index on `(dept, salary)` does **not** help `WHERE salary > 50000` alone: the leftmost column (dept) is missing.",
+   "remember": "Indexes speed reads and slow writes. B+ tree for ranges, hash for equality.",
+   "mistakes": [
+    "Indexing every column 'just in case'.",
+    "Expecting a hash index to help BETWEEN or ORDER BY."
+   ],
+   "summary": [
+    "Indexes avoid full scans.",
+    "B+ tree vs hash; clustered vs secondary; dense vs sparse.",
+    "Composite indexes follow the leftmost prefix."
+   ]
+  },
+  "DB13": {
+   "oneLine": "**NoSQL** databases drop the fixed relational table model to scale out across many machines and store flexible data: key–value, document, column-family and graph.",
+   "points": [
+    "**Key–value** (e.g. Redis): get/put by key; very fast, simple.",
+    "**Document** (e.g. MongoDB): JSON-like documents with flexible fields; good for nested data.",
+    "**Column-family** (e.g. Cassandra, HBase): rows with many dynamic columns; good for huge write-heavy data.",
+    "**Graph** (e.g. Neo4j): nodes and edges; good for relationships such as social networks and routes.",
+    "**CAP theorem**: under a network **Partition**, a distributed store must choose **Consistency** or **Availability**.",
+    "Many NoSQL systems use **BASE** (basically available, soft state, eventually consistent) instead of strict ACID, and scale **horizontally**."
+   ],
+   "code": {
+    "lang": "text",
+    "source": "// a document in a document store\n{ \"_id\": 101, \"name\": \"Hira\", \"courses\": [ {\"code\": \"DB\", \"grade\": \"A\"}, {\"code\": \"OS\"} ] }\n\ndb.students.find({ \"courses.code\": \"DB\" })",
+    "title": "A flexible document"
+   },
+   "table": {
+    "head": [
+     "Type",
+     "Model",
+     "Good for"
+    ],
+    "rows": [
+     [
+      "Key–value",
+      "key → value",
+      "Caching, sessions"
+     ],
+     [
+      "Document",
+      "JSON documents",
+      "Catalogues, profiles"
+     ],
+     [
+      "Column-family",
+      "Rows with column families",
+      "Logs, time series at scale"
+     ],
+     [
+      "Graph",
+      "Nodes and edges",
+      "Friends, routes, recommendations"
+     ]
+    ]
+   },
+   "trap": "CAP is about behaviour **during a network partition**. Without a partition a system can be both consistent and available.",
+   "remember": "Relationships-heavy → graph. Flexible nested records → document. Simple fast lookups → key–value.",
+   "mistakes": [
+    "Saying NoSQL means 'no SQL ever' (it means 'not only SQL').",
+    "Assuming NoSQL is always faster than a relational DBMS."
+   ],
+   "summary": [
+    "Four families: key–value, document, column-family, graph.",
+    "CAP: choose C or A under partition.",
+    "BASE and horizontal scaling."
+   ]
+  }
+ },
+ "questions": [
+  {
+   "id": "DB01-01",
+   "topic": "DB01",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which problem is typical of file-based systems but reduced by the database approach?",
+   "o": [
+    "Data redundancy and inconsistency",
+    "Use of primary keys",
+    "Storing data on disk",
+    "Need for a query language"
+   ],
+   "a": "A",
+   "why": "Separate files for each program repeat the same data; when one copy changes and others don't, the data becomes inconsistent. A DBMS stores it once."
+  },
+  {
+   "id": "DB01-02",
+   "topic": "DB01",
+   "d": 1,
+   "skill": "understand",
+   "q": "What does the DBMS catalog store?",
+   "o": [
+    "Backup copies of tables",
+    "User passwords only",
+    "The results of recent queries",
+    "Metadata: descriptions of tables, columns, types and constraints"
+   ],
+   "a": "D",
+   "why": "The catalog (data dictionary) holds data about data: the schema, types, constraints and users."
+  },
+  {
+   "id": "DB01-03",
+   "topic": "DB01",
+   "d": 2,
+   "skill": "apply",
+   "q": "A developer runs `GRANT SELECT ON fees TO accounts_clerk;`. Which SQL group is this?",
+   "o": [
+    "TCL",
+    "DML",
+    "DCL",
+    "DDL"
+   ],
+   "a": "C",
+   "why": "GRANT and REVOKE control permissions, so they belong to the Data Control Language."
+  },
+  {
+   "id": "DB01-04",
+   "topic": "DB01",
+   "d": 2,
+   "skill": "apply",
+   "q": "Which statement belongs to DDL?",
+   "o": [
+    "UPDATE marks SET total = 0",
+    "ROLLBACK",
+    "ALTER TABLE marks ADD grade CHAR(2)",
+    "SELECT * FROM marks"
+   ],
+   "a": "C",
+   "why": "ALTER changes the structure of a table, which is data definition."
+  },
+  {
+   "id": "DB01-05",
+   "topic": "DB01",
+   "d": 2,
+   "skill": "understand",
+   "q": "In a 3-tier architecture, where does the business logic usually run?",
+   "o": [
+    "Inside the database files",
+    "Inside the web browser only",
+    "On the network switch",
+    "On the application server, between the client and the database"
+   ],
+   "a": "D",
+   "why": "3-tier = presentation (client), application/business logic (server), and data (DBMS)."
+  },
+  {
+   "id": "DB01-06",
+   "topic": "DB01",
+   "d": 2,
+   "skill": "analyze",
+   "q": "A university keeps student contact details in the admissions file and again in the hostel file. A student changes her phone number at admissions only. What has happened?",
+   "o": [
+    "A violation of entity integrity",
+    "A data inconsistency caused by redundancy",
+    "A deadlock",
+    "A lost update caused by concurrency"
+   ],
+   "a": "B",
+   "why": "The same fact is stored twice and only one copy was updated, so the copies now disagree: inconsistency from redundancy."
+  },
+  {
+   "id": "DB01-07",
+   "topic": "DB01",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A small shop wants several cashiers to update stock at the same time without losing sales, and to recover after power cuts. Which choice fits best?",
+   "o": [
+    "One shared spreadsheet on a USB drive",
+    "A DBMS with transactions and recovery",
+    "A separate text file per cashier, merged each night",
+    "Emailing stock counts to the manager"
+   ],
+   "a": "B",
+   "why": "Only a DBMS gives concurrency control (safe simultaneous updates) and recovery (logs and backups) together."
+  },
+  {
+   "id": "DB01-08",
+   "topic": "DB01",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Which statement about TRUNCATE and DELETE is correct?",
+   "o": [
+    "DELETE removes the table structure; TRUNCATE keeps it",
+    "TRUNCATE can have a WHERE clause; DELETE cannot",
+    "TRUNCATE is DDL and removes all rows; DELETE is DML and can remove selected rows",
+    "Both are DCL statements"
+   ],
+   "a": "C",
+   "why": "TRUNCATE empties the whole table (DDL, minimal logging). DELETE is DML and can use WHERE to remove some rows."
+  },
+  {
+   "id": "DB02-01",
+   "topic": "DB02",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which level of the three-schema architecture describes physical storage such as indexes and file organisation?",
+   "o": [
+    "External",
+    "Logical",
+    "Conceptual",
+    "Internal"
+   ],
+   "a": "D",
+   "why": "The internal (physical) level describes how data is actually stored."
+  },
+  {
+   "id": "DB02-02",
+   "topic": "DB02",
+   "d": 1,
+   "skill": "understand",
+   "q": "A view that shows students only their own courses belongs to which level?",
+   "o": [
+    "External",
+    "Internal",
+    "Hardware",
+    "Physical"
+   ],
+   "a": "A",
+   "why": "User views are the external level."
+  },
+  {
+   "id": "DB02-03",
+   "topic": "DB02",
+   "d": 2,
+   "skill": "apply",
+   "q": "The DBA adds an index on `fees(due_date)` and no program needs to change. This shows:",
+   "o": [
+    "Logical data independence",
+    "Physical data independence",
+    "Normalisation",
+    "Referential integrity"
+   ],
+   "a": "B",
+   "why": "An index is an internal-level change hidden from the conceptual schema: physical independence."
+  },
+  {
+   "id": "DB02-04",
+   "topic": "DB02",
+   "d": 2,
+   "skill": "apply",
+   "q": "A new column `email` is added to the `student` table and existing reports keep working unchanged. This shows:",
+   "o": [
+    "Physical data independence",
+    "Entity integrity",
+    "Concurrency control",
+    "Logical data independence"
+   ],
+   "a": "D",
+   "why": "Changing the conceptual schema without affecting external views or programs is logical data independence."
+  },
+  {
+   "id": "DB02-05",
+   "topic": "DB02",
+   "d": 2,
+   "skill": "understand",
+   "q": "What connects the conceptual and internal levels?",
+   "o": [
+    "A user view",
+    "A mapping maintained by the DBMS",
+    "A foreign key",
+    "A trigger"
+   ],
+   "a": "B",
+   "why": "The conceptual/internal mapping tells the DBMS how conceptual records are stored physically."
+  },
+  {
+   "id": "DB02-06",
+   "topic": "DB02",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why is logical data independence harder to achieve than physical data independence?",
+   "o": [
+    "Because the internal level has no mapping",
+    "Because SQL does not support views",
+    "Because programs and views depend directly on the structure of tables and columns",
+    "Because indexes cannot be changed"
+   ],
+   "a": "C",
+   "why": "Applications refer to tables and columns by name, so conceptual changes (like splitting a table) can break them; storage changes are invisible to them."
+  },
+  {
+   "id": "DB02-07",
+   "topic": "DB02",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A table `employee` is split into `employee` and `employee_salary`. Which action best keeps old reports working?",
+   "o": [
+    "Copy all data into a text file",
+    "Create a view named like the old table that joins the two new tables",
+    "Add a B+ tree index",
+    "Drop the old reports"
+   ],
+   "a": "B",
+   "why": "A view can present the old structure over the new tables, preserving logical data independence for existing programs."
+  },
+  {
+   "id": "DB02-08",
+   "topic": "DB02",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Which change would break physical data independence if programs had to be rewritten?",
+   "o": [
+    "Renaming a column",
+    "Moving a table's files to a faster disk",
+    "Adding a view",
+    "Adding a NOT NULL constraint"
+   ],
+   "a": "B",
+   "why": "Moving files is an internal change. If programs had to change because of it, physical independence would be broken."
+  },
+  {
+   "id": "DB03-01",
+   "topic": "DB03",
+   "d": 1,
+   "skill": "understand",
+   "q": "In the relational model, what is a tuple?",
+   "o": [
+    "A row",
+    "A table",
+    "A domain",
+    "A column"
+   ],
+   "a": "A",
+   "why": "A tuple is a row of a relation."
+  },
+  {
+   "id": "DB03-02",
+   "topic": "DB03",
+   "d": 1,
+   "skill": "apply",
+   "q": "A table has 6 columns and 250 rows. What are its degree and cardinality?",
+   "o": [
+    "Degree 250, cardinality 6",
+    "Degree 6, cardinality 6",
+    "Degree 256, cardinality 1",
+    "Degree 6, cardinality 250"
+   ],
+   "a": "D",
+   "why": "Degree counts attributes (6); cardinality counts tuples (250)."
+  },
+  {
+   "id": "DB03-03",
+   "topic": "DB03",
+   "d": 2,
+   "skill": "understand",
+   "q": "What makes a candidate key different from a superkey?",
+   "o": [
+    "A candidate key always has two attributes",
+    "A candidate key must be numeric",
+    "A candidate key is minimal: no attribute can be removed and keep it unique",
+    "A candidate key can contain NULLs"
+   ],
+   "a": "C",
+   "why": "A candidate key is a minimal superkey."
+  },
+  {
+   "id": "DB03-04",
+   "topic": "DB03",
+   "d": 2,
+   "skill": "apply",
+   "q": "In `STUDENT(roll, cnic, name)`, both roll and cnic are unique. roll is chosen as the primary key. What is cnic?",
+   "o": [
+    "A foreign key",
+    "A non-key attribute",
+    "A composite key",
+    "An alternate key"
+   ],
+   "a": "D",
+   "why": "A candidate key not chosen as primary is an alternate key."
+  },
+  {
+   "id": "DB03-05",
+   "topic": "DB03",
+   "d": 2,
+   "skill": "analyze",
+   "q": "In `ENROLL(roll, course, grade)`, a student can take many courses and a course has many students. What is the primary key?",
+   "o": [
+    "course",
+    "grade",
+    "roll",
+    "{roll, course}"
+   ],
+   "a": "D",
+   "why": "Neither roll nor course alone is unique; the pair identifies one enrolment."
+  },
+  {
+   "id": "DB03-06",
+   "topic": "DB03",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which statement about relations is true?",
+   "o": [
+    "Rows are stored in a fixed meaningful order",
+    "Column order changes the meaning of the relation",
+    "A relation cannot contain two identical tuples",
+    "Each cell can hold a list of values"
+   ],
+   "a": "C",
+   "why": "A relation is a set of tuples, so duplicates are not allowed and order has no meaning."
+  },
+  {
+   "id": "DB03-07",
+   "topic": "DB03",
+   "d": 3,
+   "skill": "analyze",
+   "q": "`EMP(eid, name, manager_id)` where manager_id refers to eid of the same table. What is manager_id?",
+   "o": [
+    "A superkey",
+    "A derived attribute",
+    "A recursive (self-referencing) foreign key",
+    "A candidate key"
+   ],
+   "a": "C",
+   "why": "A foreign key may reference the primary key of the same relation."
+  },
+  {
+   "id": "DB03-08",
+   "topic": "DB03",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "Which attribute set is the best primary key for `BOOK(isbn, title, author, copy_no)` in a library where several copies of the same ISBN exist?",
+   "o": [
+    "{title, author}",
+    "isbn",
+    "title",
+    "{isbn, copy_no}"
+   ],
+   "a": "D",
+   "why": "Copies share an ISBN, so isbn alone repeats; isbn with copy_no is unique and minimal."
+  },
+  {
+   "id": "DB04-01",
+   "topic": "DB04",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which constraint says a primary key value cannot be NULL?",
+   "o": [
+    "Check constraint",
+    "Referential integrity",
+    "Entity integrity",
+    "Domain constraint"
+   ],
+   "a": "C",
+   "why": "Entity integrity: every row must be identifiable, so its primary key cannot be NULL."
+  },
+  {
+   "id": "DB04-02",
+   "topic": "DB04",
+   "d": 1,
+   "skill": "apply",
+   "q": "Inserting a result with `marks = 140` into a column declared `CHECK (marks BETWEEN 0 AND 100)` violates:",
+   "o": [
+    "Entity integrity",
+    "A domain/check constraint",
+    "Referential integrity",
+    "A key constraint"
+   ],
+   "a": "B",
+   "why": "The value is outside the allowed range of the attribute."
+  },
+  {
+   "id": "DB04-03",
+   "topic": "DB04",
+   "d": 2,
+   "skill": "apply",
+   "q": "`result.code` references `course.code`. Inserting a result with a code that is not in `course` violates:",
+   "o": [
+    "Referential integrity",
+    "A key constraint",
+    "Entity integrity",
+    "Normalisation"
+   ],
+   "a": "A",
+   "why": "A foreign key value must match an existing primary key or be NULL."
+  },
+  {
+   "id": "DB04-04",
+   "topic": "DB04",
+   "d": 2,
+   "skill": "analyze",
+   "q": "The foreign key from `enroll` to `student` is declared `ON DELETE CASCADE`. A student row is deleted. What happens?",
+   "o": [
+    "Nothing happens to enroll",
+    "All enroll rows of that student are deleted too",
+    "The enroll rows get NULL roll numbers",
+    "The delete is refused"
+   ],
+   "a": "B",
+   "why": "CASCADE propagates the delete to matching child rows."
+  },
+  {
+   "id": "DB04-05",
+   "topic": "DB04",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which value is allowed in a foreign key column that has no NOT NULL rule?",
+   "o": [
+    "Any value, even if no matching parent exists",
+    "Only the value 0",
+    "NULL",
+    "Only values larger than the primary key"
+   ],
+   "a": "C",
+   "why": "A foreign key may be NULL (meaning 'no related row') unless declared NOT NULL."
+  },
+  {
+   "id": "DB04-06",
+   "topic": "DB04",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Deleting a department fails because employees still refer to it. Which referential action is in effect?",
+   "o": [
+    "SET DEFAULT",
+    "SET NULL",
+    "RESTRICT / NO ACTION",
+    "CASCADE"
+   ],
+   "a": "C",
+   "why": "RESTRICT/NO ACTION refuses to delete a parent while children refer to it."
+  },
+  {
+   "id": "DB04-07",
+   "topic": "DB04",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "When a project is closed, its tasks should stay but show no project. Which action fits the foreign key `task.project_id`?",
+   "o": [
+    "ON DELETE SET NULL",
+    "ON DELETE CASCADE",
+    "ON DELETE RESTRICT",
+    "No foreign key at all"
+   ],
+   "a": "A",
+   "why": "SET NULL keeps the child rows and clears their link to the deleted parent."
+  },
+  {
+   "id": "DB04-08",
+   "topic": "DB04",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Two rows in `student` both have roll = 15 where roll is the primary key. Which constraint is broken?",
+   "o": [
+    "Check constraint",
+    "Domain constraint",
+    "Key (uniqueness) constraint",
+    "Referential integrity"
+   ],
+   "a": "C",
+   "why": "Primary key values must be unique."
+  },
+  {
+   "id": "DB05-01",
+   "topic": "DB05",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which relational algebra operation chooses rows that satisfy a condition?",
+   "o": [
+    "Union ∪",
+    "Projection π",
+    "Rename ρ",
+    "Selection σ"
+   ],
+   "a": "D",
+   "why": "Selection filters tuples; projection chooses attributes."
+  },
+  {
+   "id": "DB05-02",
+   "topic": "DB05",
+   "d": 1,
+   "skill": "apply",
+   "q": "R has 8 rows and S has 5 rows. How many rows does R × S have?",
+   "o": [
+    "40",
+    "5",
+    "13",
+    "8"
+   ],
+   "a": "A",
+   "why": "A Cartesian product pairs every row of R with every row of S: 8 × 5 = 40."
+  },
+  {
+   "id": "DB05-03",
+   "topic": "DB05",
+   "d": 2,
+   "skill": "apply",
+   "q": "Which SQL is equivalent to `π name (σ city='Multan' (STUDENT))`?",
+   "o": [
+    "SELECT * FROM student",
+    "SELECT DISTINCT name FROM student WHERE city='Multan'",
+    "SELECT city FROM student WHERE name='Multan'",
+    "SELECT name, city FROM student"
+   ],
+   "a": "B",
+   "why": "σ becomes WHERE and π becomes the select list; algebra removes duplicates, hence DISTINCT."
+  },
+  {
+   "id": "DB05-04",
+   "topic": "DB05",
+   "d": 2,
+   "skill": "understand",
+   "q": "For R ∪ S to be valid, R and S must be:",
+   "o": [
+    "Joined first",
+    "Sorted",
+    "Of the same cardinality",
+    "Union-compatible: same number of attributes with compatible domains"
+   ],
+   "a": "D",
+   "why": "Set operations need relations of the same 'shape'."
+  },
+  {
+   "id": "DB05-05",
+   "topic": "DB05",
+   "d": 2,
+   "skill": "analyze",
+   "q": "A projection on the column `city` of a 100-row table returns 12 rows. Why?",
+   "o": [
+    "Only 12 rows have non-NULL values",
+    "Projection removes duplicate values",
+    "Projection also selects rows",
+    "The table has 12 columns"
+   ],
+   "a": "B",
+   "why": "Relational projection returns a set, so repeated city names appear once."
+  },
+  {
+   "id": "DB05-06",
+   "topic": "DB05",
+   "d": 2,
+   "skill": "understand",
+   "q": "A join is equivalent to:",
+   "o": [
+    "A Cartesian product followed by a selection",
+    "A union followed by a projection",
+    "A projection followed by a union",
+    "A difference followed by a rename"
+   ],
+   "a": "A",
+   "why": "R ⋈θ S = σθ(R × S)."
+  },
+  {
+   "id": "DB05-07",
+   "topic": "DB05",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Which operation answers 'students who have taken **every** course offered'?",
+   "o": [
+    "Division ÷",
+    "Selection",
+    "Rename",
+    "Union"
+   ],
+   "a": "A",
+   "why": "Division returns the values related to all values of another relation: a 'for all' query."
+  },
+  {
+   "id": "DB05-08",
+   "topic": "DB05",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "To find students enrolled in DB but not in OS, which algebra is correct?",
+   "o": [
+    "π roll(σ course='DB' ∧ course='OS'(ENROLL))",
+    "π roll(ENROLL) × π roll(ENROLL)",
+    "π roll(σ course='DB'(ENROLL)) − π roll(σ course='OS'(ENROLL))",
+    "π roll(σ course='DB'(ENROLL)) ∪ π roll(σ course='OS'(ENROLL))"
+   ],
+   "a": "C",
+   "why": "Set difference removes students who also took OS. The ∧ version can never be true for one row."
+  },
+  {
+   "id": "DB06-01",
+   "topic": "DB06",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which anomaly occurs when you cannot record a new course until a student enrols in it?",
+   "o": [
+    "Deletion anomaly",
+    "Update anomaly",
+    "Insertion anomaly",
+    "Join anomaly"
+   ],
+   "a": "C",
+   "why": "Being unable to insert one fact without another is an insertion anomaly."
+  },
+  {
+   "id": "DB06-02",
+   "topic": "DB06",
+   "d": 1,
+   "skill": "understand",
+   "q": "A table where a cell holds `'DB, OS, CN'` violates which normal form?",
+   "o": [
+    "BCNF",
+    "3NF",
+    "2NF",
+    "1NF"
+   ],
+   "a": "D",
+   "why": "1NF needs atomic values; a list in one cell is a repeating group."
+  },
+  {
+   "id": "DB06-03",
+   "topic": "DB06",
+   "d": 2,
+   "skill": "apply",
+   "q": "In `ENROLL(roll, course, sname, grade)` with key {roll, course}, `roll → sname`. Which normal form is violated?",
+   "o": [
+    "None",
+    "1NF",
+    "3NF only",
+    "2NF"
+   ],
+   "a": "D",
+   "why": "sname depends on part of the composite key: a partial dependency, so not 2NF."
+  },
+  {
+   "id": "DB06-04",
+   "topic": "DB06",
+   "d": 2,
+   "skill": "apply",
+   "q": "`EMP(eid, dept_id, dept_name)` with key eid and `dept_id → dept_name`. What dependency is this, and which form does it break?",
+   "o": [
+    "Transitive; 3NF",
+    "Multivalued; 4NF",
+    "Partial; 2NF",
+    "Trivial; none"
+   ],
+   "a": "A",
+   "why": "eid → dept_id → dept_name, through a non-key: transitive, so not 3NF."
+  },
+  {
+   "id": "DB06-05",
+   "topic": "DB06",
+   "d": 2,
+   "skill": "analyze",
+   "q": "A relation is in 1NF and its primary key is a single attribute. What can you say?",
+   "o": [
+    "It is not in 1NF",
+    "It is in BCNF",
+    "It has a transitive dependency",
+    "It is in 2NF"
+   ],
+   "a": "D",
+   "why": "Partial dependencies need a composite key, so with a single-attribute key it is automatically in 2NF."
+  },
+  {
+   "id": "DB06-06",
+   "topic": "DB06",
+   "d": 2,
+   "skill": "understand",
+   "q": "What does the functional dependency A → B mean?",
+   "o": [
+    "A is a foreign key to B",
+    "A and B are both keys",
+    "B determines A",
+    "If two rows have the same A, they must have the same B"
+   ],
+   "a": "D",
+   "why": "That is the definition of a functional dependency."
+  },
+  {
+   "id": "DB06-07",
+   "topic": "DB06",
+   "d": 3,
+   "skill": "analyze",
+   "q": "R(A, B, C) with FDs A → B and B → A and A → C. Candidate keys are A and B. Is R in BCNF?",
+   "o": [
+    "Only if C is a key",
+    "Yes, every determinant (A and B) is a superkey",
+    "No, because there are two keys",
+    "No, because B → A"
+   ],
+   "a": "B",
+   "why": "Both determinants are candidate keys, so BCNF holds."
+  },
+  {
+   "id": "DB06-08",
+   "topic": "DB06",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "`R(student, subject, teacher)`: each teacher teaches one subject (teacher → subject); key {student, subject}. Best action for BCNF?",
+   "o": [
+    "Decompose into (teacher, subject) and (student, teacher)",
+    "Add an index on teacher",
+    "Merge it with another table",
+    "Leave it: it is in 3NF so it is fine"
+   ],
+   "a": "A",
+   "why": "teacher is a determinant but not a superkey, so decompose on teacher → subject. The split is lossless."
+  },
+  {
+   "id": "DB07-01",
+   "topic": "DB07",
+   "d": 1,
+   "skill": "understand",
+   "q": "In an ER diagram, what does a double rectangle show?",
+   "o": [
+    "A multivalued attribute",
+    "A total relationship",
+    "A derived attribute",
+    "A weak entity"
+   ],
+   "a": "D",
+   "why": "A weak entity has no key of its own and is drawn as a double rectangle."
+  },
+  {
+   "id": "DB07-02",
+   "topic": "DB07",
+   "d": 1,
+   "skill": "understand",
+   "q": "A student can have several phone numbers. In ER terms, phone is:",
+   "o": [
+    "A key attribute",
+    "A multivalued attribute",
+    "A derived attribute",
+    "A weak entity"
+   ],
+   "a": "B",
+   "why": "An attribute that can hold several values for one entity is multivalued."
+  },
+  {
+   "id": "DB07-03",
+   "topic": "DB07",
+   "d": 2,
+   "skill": "apply",
+   "q": "Department 1:N Employee. Where does the foreign key go when mapped to tables?",
+   "o": [
+    "In a new bridge table only",
+    "In employee, pointing to department",
+    "In department, pointing to employee",
+    "In both tables"
+   ],
+   "a": "B",
+   "why": "The many side (employee) carries the foreign key."
+  },
+  {
+   "id": "DB07-04",
+   "topic": "DB07",
+   "d": 2,
+   "skill": "apply",
+   "q": "Student M:N Course with attribute grade. How is it mapped?",
+   "o": [
+    "Add course_code to student",
+    "Add roll to course",
+    "Add grade to student",
+    "Create enrol(roll, code, grade) with PK (roll, code)"
+   ],
+   "a": "D",
+   "why": "M:N needs its own table holding both keys and the relationship's attributes."
+  },
+  {
+   "id": "DB07-05",
+   "topic": "DB07",
+   "d": 2,
+   "skill": "understand",
+   "q": "Age calculated from date of birth is best modelled as:",
+   "o": [
+    "A key attribute",
+    "A derived attribute",
+    "A composite attribute",
+    "A weak entity"
+   ],
+   "a": "B",
+   "why": "Derived attributes are computed from others and are usually not stored."
+  },
+  {
+   "id": "DB07-06",
+   "topic": "DB07",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Every loan must belong to a customer, but a customer may have no loans. Which participation is total?",
+   "o": [
+    "Loan in the relationship",
+    "Neither",
+    "Customer in the relationship",
+    "Both"
+   ],
+   "a": "A",
+   "why": "Each loan must take part (total); customers may not (partial)."
+  },
+  {
+   "id": "DB07-07",
+   "topic": "DB07",
+   "d": 3,
+   "skill": "analyze",
+   "q": "A weak entity Dependent(name, age) is owned by Employee(eid). What is the primary key of the dependent table?",
+   "o": [
+    "name",
+    "(eid, name)",
+    "age",
+    "eid"
+   ],
+   "a": "B",
+   "why": "Owner key plus the partial key (discriminator) identifies a dependent."
+  },
+  {
+   "id": "DB07-08",
+   "topic": "DB07",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A design stores `courses = 'DB,OS,CN'` in the student table to show enrolments. What is the best fix?",
+   "o": [
+    "Create an enrolment table with roll and course code",
+    "Make the column longer",
+    "Add an index on courses",
+    "Store courses in a separate text file"
+   ],
+   "a": "A",
+   "why": "This is an M:N relationship stored as a list; a bridge table fixes it and gives 1NF."
+  },
+  {
+   "id": "DB08-01",
+   "topic": "DB08",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which join returns only rows that have a match in both tables?",
+   "o": [
+    "INNER JOIN",
+    "CROSS JOIN",
+    "FULL OUTER JOIN",
+    "LEFT JOIN"
+   ],
+   "a": "A",
+   "why": "An inner join keeps matching pairs only."
+  },
+  {
+   "id": "DB08-02",
+   "topic": "DB08",
+   "d": 1,
+   "skill": "apply",
+   "q": "`student` has 5 rows, 2 of whom have no enrolments; the others have exactly 1 each. How many rows does `student LEFT JOIN enroll` return?",
+   "o": [
+    "2",
+    "3",
+    "8",
+    "5"
+   ],
+   "a": "D",
+   "why": "3 matched rows plus 2 unmatched students kept with NULLs = 5."
+  },
+  {
+   "id": "DB08-03",
+   "topic": "DB08",
+   "d": 2,
+   "skill": "apply",
+   "q": "Which query lists students who have no enrolment?",
+   "o": [
+    "SELECT name FROM student WHERE roll = NULL",
+    "SELECT name FROM student s JOIN enroll e ON e.roll = s.roll",
+    "SELECT name FROM enroll",
+    "SELECT s.name FROM student s LEFT JOIN enroll e ON e.roll = s.roll WHERE e.roll IS NULL"
+   ],
+   "a": "D",
+   "why": "LEFT JOIN keeps all students; those without a match have NULL in e.roll."
+  },
+  {
+   "id": "DB08-04",
+   "topic": "DB08",
+   "d": 2,
+   "skill": "understand",
+   "q": "Which operator is correct when a sub-query can return many values?",
+   "o": [
+    "=",
+    ">",
+    "IN",
+    "<>"
+   ],
+   "a": "C",
+   "why": "IN compares against a list; = needs a single value."
+  },
+  {
+   "id": "DB08-05",
+   "topic": "DB08",
+   "d": 2,
+   "skill": "analyze",
+   "q": "What makes a sub-query 'correlated'?",
+   "o": [
+    "It refers to a column of the outer query, so it runs for each outer row",
+    "It returns exactly one row",
+    "It appears in the FROM clause",
+    "It uses GROUP BY"
+   ],
+   "a": "A",
+   "why": "A correlated sub-query depends on the current outer row."
+  },
+  {
+   "id": "DB08-06",
+   "topic": "DB08",
+   "d": 3,
+   "skill": "analyze",
+   "q": "`SELECT name FROM emp WHERE dept NOT IN (SELECT dept FROM closed_depts)` returns no rows, although some employees are clearly in open departments. The likely cause:",
+   "o": [
+    "NOT IN is not valid SQL",
+    "closed_depts contains a NULL dept",
+    "emp has no primary key",
+    "The sub-query uses DISTINCT"
+   ],
+   "a": "B",
+   "why": "x NOT IN (…, NULL) is never true, so no rows qualify. NOT EXISTS avoids this."
+  },
+  {
+   "id": "DB08-07",
+   "topic": "DB08",
+   "d": 2,
+   "skill": "apply",
+   "q": "To list each employee with the name of their manager from `emp(eid, name, mgr_id)`, you need:",
+   "o": [
+    "A UNION",
+    "A CROSS JOIN",
+    "A self join with two aliases of emp",
+    "A sub-query in GROUP BY"
+   ],
+   "a": "C",
+   "why": "Join emp e to emp m ON e.mgr_id = m.eid."
+  },
+  {
+   "id": "DB08-08",
+   "topic": "DB08",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A report must show every course, even those with no students, with a count of students. Which is best?",
+   "o": [
+    "course INNER JOIN enroll, COUNT(*)",
+    "course CROSS JOIN enroll",
+    "course LEFT JOIN enroll, COUNT(enroll.roll) grouped by course",
+    "enroll alone with COUNT(*)"
+   ],
+   "a": "C",
+   "why": "LEFT JOIN keeps empty courses; COUNT(column) counts only real matches, giving 0 for them."
+  },
+  {
+   "id": "DB09-01",
+   "topic": "DB09",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which clause filters groups after GROUP BY?",
+   "o": [
+    "WHERE",
+    "ORDER BY",
+    "FROM",
+    "HAVING"
+   ],
+   "a": "D",
+   "why": "HAVING works on groups; WHERE works on rows before grouping."
+  },
+  {
+   "id": "DB09-02",
+   "topic": "DB09",
+   "d": 1,
+   "skill": "apply",
+   "q": "A `marks` column holds 50, NULL, 70, 60. What is `COUNT(marks)`?",
+   "o": [
+    "1",
+    "180",
+    "4",
+    "3"
+   ],
+   "a": "D",
+   "why": "COUNT(column) ignores NULLs: 3 values."
+  },
+  {
+   "id": "DB09-03",
+   "topic": "DB09",
+   "d": 2,
+   "skill": "apply",
+   "q": "Same column (50, NULL, 70, 60). What is `AVG(marks)`?",
+   "o": [
+    "50",
+    "NULL",
+    "60",
+    "45"
+   ],
+   "a": "C",
+   "why": "AVG ignores NULL: (50 + 70 + 60) / 3 = 60."
+  },
+  {
+   "id": "DB09-04",
+   "topic": "DB09",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Why does `SELECT dept, name, COUNT(*) FROM emp GROUP BY dept` fail in standard SQL?",
+   "o": [
+    "GROUP BY must come before FROM",
+    "COUNT needs DISTINCT",
+    "name is neither grouped nor aggregated",
+    "dept is not numeric"
+   ],
+   "a": "C",
+   "why": "Each group has many names, so name must be in GROUP BY or inside an aggregate."
+  },
+  {
+   "id": "DB09-05",
+   "topic": "DB09",
+   "d": 2,
+   "skill": "apply",
+   "q": "Which query lists departments with more than 10 employees?",
+   "o": [
+    "SELECT dept, COUNT(*) > 10 FROM emp",
+    "SELECT dept FROM emp WHERE COUNT(*) > 10",
+    "SELECT dept FROM emp GROUP BY dept HAVING COUNT(*) > 10",
+    "SELECT dept FROM emp ORDER BY COUNT(*) > 10"
+   ],
+   "a": "C",
+   "why": "Group, then filter the groups with HAVING."
+  },
+  {
+   "id": "DB09-06",
+   "topic": "DB09",
+   "d": 2,
+   "skill": "understand",
+   "q": "In which order does SQL logically process these clauses?",
+   "o": [
+    "GROUP BY, WHERE, FROM, SELECT",
+    "SELECT, FROM, WHERE, GROUP BY",
+    "FROM, WHERE, GROUP BY, HAVING, SELECT",
+    "WHERE, FROM, HAVING, GROUP BY"
+   ],
+   "a": "C",
+   "why": "Rows are read (FROM), filtered (WHERE), grouped, groups filtered (HAVING), then columns chosen."
+  },
+  {
+   "id": "DB09-07",
+   "topic": "DB09",
+   "d": 3,
+   "skill": "analyze",
+   "q": "`orders(customer, amount)`: which gives the number of different customers who ordered?",
+   "o": [
+    "COUNT(DISTINCT customer)",
+    "SUM(customer)",
+    "MAX(customer)",
+    "COUNT(*)"
+   ],
+   "a": "A",
+   "why": "COUNT(DISTINCT col) counts different non-NULL values."
+  },
+  {
+   "id": "DB09-08",
+   "topic": "DB09",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "You need the average salary per department, counting only active staff, and showing only departments whose average is above 80,000. Which is right?",
+   "o": [
+    "WHERE active = 1 GROUP BY dept HAVING AVG(salary) > 80000",
+    "HAVING active = 1 WHERE AVG(salary) > 80000",
+    "WHERE AVG(salary) > 80000 AND active = 1 GROUP BY dept",
+    "GROUP BY dept HAVING active = 1 AND AVG(salary) > 80000"
+   ],
+   "a": "A",
+   "why": "Row filter (active) goes in WHERE; the group filter (average) goes in HAVING."
+  },
+  {
+   "id": "DB10-01",
+   "topic": "DB10",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which ACID property ensures that a transaction is all-or-nothing?",
+   "o": [
+    "Isolation",
+    "Atomicity",
+    "Durability",
+    "Consistency"
+   ],
+   "a": "B",
+   "why": "Atomicity: either every operation happens or none does."
+  },
+  {
+   "id": "DB10-02",
+   "topic": "DB10",
+   "d": 1,
+   "skill": "understand",
+   "q": "Reading a value written by a transaction that has not yet committed is a:",
+   "o": [
+    "Lost update",
+    "Phantom",
+    "Dirty read",
+    "Deadlock"
+   ],
+   "a": "C",
+   "why": "Uncommitted data may be rolled back, so reading it is a dirty read."
+  },
+  {
+   "id": "DB10-03",
+   "topic": "DB10",
+   "d": 2,
+   "skill": "apply",
+   "q": "Which pair of operations conflicts?",
+   "o": [
+    "T1 read(X), T2 write(X)",
+    "T1 write(X), T2 read(Y)",
+    "T1 read(X), T2 read(X)",
+    "T1 read(Y), T2 read(Y)"
+   ],
+   "a": "A",
+   "why": "Different transactions, same item, at least one write."
+  },
+  {
+   "id": "DB10-04",
+   "topic": "DB10",
+   "d": 2,
+   "skill": "analyze",
+   "q": "A schedule's precedence graph has edges T1 → T2 and T2 → T1. What can you conclude?",
+   "o": [
+    "It is conflict serializable",
+    "It is not conflict serializable",
+    "It is serial",
+    "It has no conflicts"
+   ],
+   "a": "B",
+   "why": "A cycle in the precedence graph means it is not conflict serializable."
+  },
+  {
+   "id": "DB10-05",
+   "topic": "DB10",
+   "d": 2,
+   "skill": "understand",
+   "q": "In two-phase locking, once a transaction releases any lock it:",
+   "o": [
+    "Must release all locks at once",
+    "Can upgrade S to X",
+    "Cannot acquire any new lock",
+    "Must commit immediately"
+   ],
+   "a": "C",
+   "why": "After the shrinking phase starts, no new locks may be taken."
+  },
+  {
+   "id": "DB10-06",
+   "topic": "DB10",
+   "d": 2,
+   "skill": "apply",
+   "q": "T1 holds a shared lock on row R. T2 requests a shared lock on R. What happens?",
+   "o": [
+    "T2 waits",
+    "T2 gets the lock immediately",
+    "Deadlock",
+    "T1 is aborted"
+   ],
+   "a": "B",
+   "why": "Shared locks are compatible with each other."
+  },
+  {
+   "id": "DB10-07",
+   "topic": "DB10",
+   "d": 3,
+   "skill": "analyze",
+   "q": "T1 holds a lock on A and waits for B; T2 holds B and waits for A. What does the wait-for graph show, and what is the fix?",
+   "o": [
+    "A cycle meaning deadlock; abort one transaction as the victim",
+    "No cycle; wait longer",
+    "A cycle meaning a lost update; use strict 2PL",
+    "No cycle; add an index"
+   ],
+   "a": "A",
+   "why": "A wait-for cycle is a deadlock; the DBMS rolls back a victim to break it."
+  },
+  {
+   "id": "DB10-08",
+   "topic": "DB10",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A banking report must not see rows that appear while it runs (phantoms). Which isolation level is needed?",
+   "o": [
+    "Read committed",
+    "Serializable",
+    "Repeatable read",
+    "Read uncommitted"
+   ],
+   "a": "B",
+   "why": "Only serializable prevents phantoms in the standard levels."
+  },
+  {
+   "id": "DB11-01",
+   "topic": "DB11",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which rule says the log record must reach stable storage before the changed data page?",
+   "o": [
+    "Two-phase locking",
+    "Shadow paging",
+    "Write-ahead logging",
+    "Strict scheduling"
+   ],
+   "a": "C",
+   "why": "WAL makes undo and redo always possible."
+  },
+  {
+   "id": "DB11-02",
+   "topic": "DB11",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which backup contains all changes since the last full backup?",
+   "o": [
+    "Snapshot of logs only",
+    "Mirror",
+    "Differential",
+    "Incremental"
+   ],
+   "a": "C",
+   "why": "Differential = since the last full; incremental = since the last backup of any kind."
+  },
+  {
+   "id": "DB11-03",
+   "topic": "DB11",
+   "d": 2,
+   "skill": "apply",
+   "q": "After a crash, the log shows T1 committed and T2 started but never committed. Recovery should:",
+   "o": [
+    "Redo both",
+    "Undo T1 and redo T2",
+    "Redo T1 and undo T2",
+    "Undo both"
+   ],
+   "a": "C",
+   "why": "Committed work must survive (redo); uncommitted work must disappear (undo)."
+  },
+  {
+   "id": "DB11-04",
+   "topic": "DB11",
+   "d": 2,
+   "skill": "understand",
+   "q": "What is the main purpose of a checkpoint?",
+   "o": [
+    "To lock all tables",
+    "To limit how much of the log must be scanned during recovery",
+    "To make a full backup",
+    "To compress the log"
+   ],
+   "a": "B",
+   "why": "Recovery can start from the last checkpoint rather than the start of the log."
+  },
+  {
+   "id": "DB11-05",
+   "topic": "DB11",
+   "d": 2,
+   "skill": "apply",
+   "q": "Full backup on Sunday, incremental backups Mon–Thu, crash Friday morning. What is needed to restore?",
+   "o": [
+    "Thursday incremental only",
+    "Sunday full only",
+    "Sunday full + Mon, Tue, Wed and Thu incrementals",
+    "Sunday full + Thursday incremental"
+   ],
+   "a": "C",
+   "why": "Each incremental holds changes since the previous backup, so all are needed in order."
+  },
+  {
+   "id": "DB11-06",
+   "topic": "DB11",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Durability means that after a commit:",
+   "o": [
+    "The transaction can still be undone by the DBA",
+    "Other transactions cannot read the data",
+    "The data is backed up offsite",
+    "The changes survive even if the system crashes right after"
+   ],
+   "a": "D",
+   "why": "Once committed, changes are permanent, guaranteed by the log."
+  },
+  {
+   "id": "DB11-07",
+   "topic": "DB11",
+   "d": 3,
+   "skill": "analyze",
+   "q": "A disk holding the data files fails, but the log disk is fine. Which failure is this and what is the recovery?",
+   "o": [
+    "Media failure; restore the last backup and replay the log",
+    "System crash; restart only",
+    "Deadlock; abort a victim",
+    "Transaction failure; roll back one transaction"
+   ],
+   "a": "A",
+   "why": "Losing the disk is a media failure: restore from backup, then redo from the log."
+  },
+  {
+   "id": "DB11-08",
+   "topic": "DB11",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A team needs quick restores with few files, and backups can take longer during the week. Which plan fits best?",
+   "o": [
+    "No backups, just the log",
+    "Monthly full only",
+    "Weekly full plus daily differential",
+    "Only incremental backups every day forever"
+   ],
+   "a": "C",
+   "why": "A restore needs just the full and the latest differential: two files."
+  },
+  {
+   "id": "DB12-01",
+   "topic": "DB12",
+   "d": 1,
+   "skill": "understand",
+   "q": "What is the main cost of adding indexes?",
+   "o": [
+    "Extra storage and slower INSERT/UPDATE/DELETE",
+    "More NULL values",
+    "Loss of primary keys",
+    "Slower SELECTs"
+   ],
+   "a": "A",
+   "why": "Each index must be updated on every write and takes space."
+  },
+  {
+   "id": "DB12-02",
+   "topic": "DB12",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which index type suits `WHERE price BETWEEN 100 AND 500` best?",
+   "o": [
+    "B+ tree",
+    "Hash",
+    "No index can help",
+    "Bitmap of primary keys"
+   ],
+   "a": "A",
+   "why": "B+ trees keep keys sorted, so range scans are efficient."
+  },
+  {
+   "id": "DB12-03",
+   "topic": "DB12",
+   "d": 2,
+   "skill": "apply",
+   "q": "How many clustered indexes can a table have?",
+   "o": [
+    "Any number",
+    "Two",
+    "One",
+    "None"
+   ],
+   "a": "C",
+   "why": "Rows can be physically ordered in only one way."
+  },
+  {
+   "id": "DB12-04",
+   "topic": "DB12",
+   "d": 2,
+   "skill": "analyze",
+   "q": "A composite index exists on `(dept, salary)`. Which query can use it best?",
+   "o": [
+    "WHERE salary = 60000 OR name = 'Ali'",
+    "WHERE dept = 'CS' AND salary > 50000",
+    "WHERE salary > 50000",
+    "WHERE name = 'Ali'"
+   ],
+   "a": "B",
+   "why": "It follows the leftmost prefix: dept first, then salary."
+  },
+  {
+   "id": "DB12-05",
+   "topic": "DB12",
+   "d": 2,
+   "skill": "understand",
+   "q": "A sparse index has:",
+   "o": [
+    "An entry for every record",
+    "Only NULL keys",
+    "Entries for only some records, e.g. one per data block",
+    "No pointers"
+   ],
+   "a": "C",
+   "why": "Sparse indexes need the file to be sorted on the key and store one entry per block."
+  },
+  {
+   "id": "DB12-06",
+   "topic": "DB12",
+   "d": 2,
+   "skill": "apply",
+   "q": "A table of 1,000,000 rows has no index on `email`. A query searches by email. What happens?",
+   "o": [
+    "A binary search on email",
+    "A full table scan",
+    "An error",
+    "A hash lookup"
+   ],
+   "a": "B",
+   "why": "Without an index the DBMS must read every row."
+  },
+  {
+   "id": "DB12-07",
+   "topic": "DB12",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A log table gets thousands of inserts per second and is queried rarely. What is the best indexing choice?",
+   "o": [
+    "Keep indexes to a minimum (perhaps just the key)",
+    "Use only composite indexes",
+    "Add hash and B+ tree indexes on all columns",
+    "Index every column"
+   ],
+   "a": "A",
+   "why": "Each index slows inserts; for write-heavy, read-rare data, fewer indexes are better."
+  },
+  {
+   "id": "DB12-08",
+   "topic": "DB12",
+   "d": 3,
+   "skill": "analyze",
+   "q": "Why does a B+ tree stay fast for millions of keys?",
+   "o": [
+    "It stores keys unsorted",
+    "It is balanced with a high fan-out, so its height stays small",
+    "It uses hashing inside",
+    "It keeps all data in memory"
+   ],
+   "a": "B",
+   "why": "With hundreds of keys per node, a few levels can index millions of rows."
+  },
+  {
+   "id": "DB13-01",
+   "topic": "DB13",
+   "d": 1,
+   "skill": "understand",
+   "q": "Which NoSQL type stores JSON-like records with flexible fields?",
+   "o": [
+    "Document",
+    "Graph",
+    "Column-family",
+    "Key–value"
+   ],
+   "a": "A",
+   "why": "Document stores (like MongoDB) hold flexible, nested documents."
+  },
+  {
+   "id": "DB13-02",
+   "topic": "DB13",
+   "d": 1,
+   "skill": "understand",
+   "q": "In the CAP theorem, what does P stand for?",
+   "o": [
+    "Performance",
+    "Partition tolerance",
+    "Persistence",
+    "Primary key"
+   ],
+   "a": "B",
+   "why": "Partition tolerance: the system keeps working when the network splits."
+  },
+  {
+   "id": "DB13-03",
+   "topic": "DB13",
+   "d": 2,
+   "skill": "apply",
+   "q": "A social app needs 'friends of friends who like the same page' queries. Which store fits best?",
+   "o": [
+    "A plain CSV file",
+    "Key–value",
+    "Column-family",
+    "Graph"
+   ],
+   "a": "D",
+   "why": "Graph databases traverse relationships efficiently."
+  },
+  {
+   "id": "DB13-04",
+   "topic": "DB13",
+   "d": 2,
+   "skill": "apply",
+   "q": "A website stores user session data by session ID and needs very fast reads. Best choice?",
+   "o": [
+    "Relational table with many joins",
+    "Document store with full-text search",
+    "Graph database",
+    "Key–value store"
+   ],
+   "a": "D",
+   "why": "Simple get/put by key is exactly what key–value stores do best."
+  },
+  {
+   "id": "DB13-05",
+   "topic": "DB13",
+   "d": 2,
+   "skill": "understand",
+   "q": "'Eventually consistent' means:",
+   "o": [
+    "Every read always sees the latest write",
+    "Data is lost after a partition",
+    "Replicas may differ for a while but converge if no new updates arrive",
+    "Transactions are never committed"
+   ],
+   "a": "C",
+   "why": "BASE systems accept temporary differences between replicas."
+  },
+  {
+   "id": "DB13-06",
+   "topic": "DB13",
+   "d": 2,
+   "skill": "analyze",
+   "q": "Scaling 'horizontally' means:",
+   "o": [
+    "Adding more columns to a table",
+    "Adding more servers and spreading the data across them",
+    "Using wider indexes",
+    "Buying a bigger single server"
+   ],
+   "a": "B",
+   "why": "Horizontal scaling = more machines; vertical = a bigger machine."
+  },
+  {
+   "id": "DB13-07",
+   "topic": "DB13",
+   "d": 3,
+   "skill": "analyze",
+   "q": "During a network partition, a system keeps answering every request even if some answers may be stale. Under CAP, it has chosen:",
+   "o": [
+    "Neither",
+    "Availability over consistency",
+    "Consistency over availability",
+    "Partition intolerance"
+   ],
+   "a": "B",
+   "why": "Answering always (possibly stale) is choosing availability."
+  },
+  {
+   "id": "DB13-08",
+   "topic": "DB13",
+   "d": 3,
+   "skill": "evaluate",
+   "q": "A bank's account balances need strict multi-row transactions with no stale reads. Which choice fits best?",
+   "o": [
+    "A graph database",
+    "A column-family store with relaxed consistency",
+    "A relational DBMS with ACID transactions",
+    "An eventually consistent key–value store"
+   ],
+   "a": "C",
+   "why": "Money transfers need ACID guarantees, a strength of relational systems."
+  }
+ ]
+}

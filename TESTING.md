@@ -29,6 +29,9 @@ To test it, the HOD creates an account for an inbox you own.
   - Database Systems **23/24 (95.8%)**, can miss **6** of the 7 classes left.
   - Artificial Intelligence **17/24 (70.8%)**, must attend **all 7**.
 - My courses → Database Systems: marks so far **79.7%**, grade **B+**.
+- NSCT prep: 13 courses (10 core + 3 BSCS), each with its topics; Database Systems has a note for every
+  topic and 104 questions (other courses are being added). Practice shows the answer and reason after
+  each question; the mock shows answers only at the end.
 - The student can't open another student's data: change a link to another class or student and you get "not found".
 
 **Teacher (Dr. Sana Mahmood)**

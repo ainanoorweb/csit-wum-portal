@@ -1,0 +1,814 @@
+{
+ "courses": [
+  {
+   "code": "PF",
+   "title": "Programming Fundamentals",
+   "section": "core",
+   "program": null
+  },
+  {
+   "code": "OOP",
+   "title": "Object Oriented Programming",
+   "section": "core",
+   "program": null
+  },
+  {
+   "code": "DB",
+   "title": "Database Systems",
+   "section": "core",
+   "program": null
+  },
+  {
+   "code": "DS",
+   "title": "Data Structures",
+   "section": "core",
+   "program": null
+  },
+  {
+   "code": "IS",
+   "title": "Information Security",
+   "section": "core",
+   "program": null
+  },
+  {
+   "code": "AI",
+   "title": "Artificial Intelligence",
+   "section": "core",
+   "program": null
+  },
+  {
+   "code": "CN",
+   "title": "Computer Networks",
+   "section": "core",
+   "program": null
+  },
+  {
+   "code": "SE",
+   "title": "Software Engineering",
+   "section": "core",
+   "program": null
+  },
+  {
+   "code": "OS",
+   "title": "Operating Systems",
+   "section": "core",
+   "program": null
+  },
+  {
+   "code": "AA",
+   "title": "Analysis of Algorithms",
+   "section": "core",
+   "program": null
+  },
+  {
+   "code": "TA",
+   "title": "Theory of Automata & Formal Languages",
+   "section": "domain",
+   "program": "BSCS"
+  },
+  {
+   "code": "CA",
+   "title": "Computer Architecture",
+   "section": "domain",
+   "program": "BSCS"
+  },
+  {
+   "code": "PDC",
+   "title": "Parallel & Distributed Computing",
+   "section": "domain",
+   "program": "BSCS"
+  },
+  {
+   "code": "WT",
+   "title": "Web Technologies",
+   "section": "domain",
+   "program": "BSIT"
+  },
+  {
+   "code": "DBA",
+   "title": "DB Administration & Management",
+   "section": "domain",
+   "program": "BSIT"
+  },
+  {
+   "code": "SNA",
+   "title": "System & Network Administration",
+   "section": "domain",
+   "program": "BSIT"
+  }
+ ],
+ "topics": {
+  "PF": [
+   {
+    "id": "PF01",
+    "title": "Problem solving, Von Neumann architecture, compilers, linkers and algorithms"
+   },
+   {
+    "id": "PF02",
+    "title": "Basic data types, variables and input/output"
+   },
+   {
+    "id": "PF03",
+    "title": "Arithmetic, comparison and logical operators"
+   },
+   {
+    "id": "PF04",
+    "title": "Conditional statements and their execution flow"
+   },
+   {
+    "id": "PF05",
+    "title": "Repetitive statements and their execution flow"
+   },
+   {
+    "id": "PF06",
+    "title": "Lists, multi-dimensional lists and their memory organization"
+   },
+   {
+    "id": "PF07",
+    "title": "Modular programming, functions and stack rolling/unrolling"
+   },
+   {
+    "id": "PF08",
+    "title": "Strings and string operations"
+   },
+   {
+    "id": "PF09",
+    "title": "Pointers/references, static and dynamic memory allocation"
+   },
+   {
+    "id": "PF10",
+    "title": "File I/O operations"
+   }
+  ],
+  "OOP": [
+   {
+    "id": "OOP01",
+    "title": "Object oriented design: history, advantages and concepts"
+   },
+   {
+    "id": "OOP02",
+    "title": "Classes, objects and data encapsulation"
+   },
+   {
+    "id": "OOP03",
+    "title": "Constructors, destructors and access modifiers"
+   },
+   {
+    "id": "OOP04",
+    "title": "Const vs non-const functions, static data members and functions"
+   },
+   {
+    "id": "OOP05",
+    "title": "Function and operator overloading"
+   },
+   {
+    "id": "OOP06",
+    "title": "Identifying classes and relationships: composition and aggregation"
+   },
+   {
+    "id": "OOP07",
+    "title": "Inheritance and multiple inheritance"
+   },
+   {
+    "id": "OOP08",
+    "title": "Polymorphism, abstract classes and interfaces"
+   },
+   {
+    "id": "OOP09",
+    "title": "Generic programming, function and class templates, standard template library"
+   },
+   {
+    "id": "OOP10",
+    "title": "Object streams and data/object serialization"
+   },
+   {
+    "id": "OOP11",
+    "title": "Exception handling"
+   }
+  ],
+  "DB": [
+   {
+    "id": "DB01",
+    "title": "Database concepts, database approach vs file-based systems, architecture"
+   },
+   {
+    "id": "DB02",
+    "title": "Three-level schema architecture and data independence"
+   },
+   {
+    "id": "DB03",
+    "title": "Relational data model: attributes, schemas, tuples, domains and keys"
+   },
+   {
+    "id": "DB04",
+    "title": "Integrity constraints"
+   },
+   {
+    "id": "DB05",
+    "title": "Relational algebra: selection, projection, Cartesian product and joins"
+   },
+   {
+    "id": "DB06",
+    "title": "Functional dependencies, normalization and normal forms"
+   },
+   {
+    "id": "DB07",
+    "title": "Entity relationship model and ER diagrams"
+   },
+   {
+    "id": "DB08",
+    "title": "SQL: joins and sub-queries"
+   },
+   {
+    "id": "DB09",
+    "title": "SQL: grouping and aggregation"
+   },
+   {
+    "id": "DB10",
+    "title": "Concurrency control"
+   },
+   {
+    "id": "DB11",
+    "title": "Database backup and recovery"
+   },
+   {
+    "id": "DB12",
+    "title": "Indexes"
+   },
+   {
+    "id": "DB13",
+    "title": "NoSQL systems"
+   }
+  ],
+  "DS": [
+   {
+    "id": "DS01",
+    "title": "Abstract data types, complexity analysis and Big Oh notation"
+   },
+   {
+    "id": "DS02",
+    "title": "Stacks (linked list and array implementations)"
+   },
+   {
+    "id": "DS03",
+    "title": "Recursion, analyzing recursive algorithms, divide and conquer"
+   },
+   {
+    "id": "DS04",
+    "title": "Sorting algorithms"
+   },
+   {
+    "id": "DS05",
+    "title": "Queues, deques and priority queues"
+   },
+   {
+    "id": "DS06",
+    "title": "Linked lists, their types and sorted linked lists"
+   },
+   {
+    "id": "DS07",
+    "title": "Searching unsorted arrays and binary search"
+   },
+   {
+    "id": "DS08",
+    "title": "Hashing and indexing: open addressing and chaining"
+   },
+   {
+    "id": "DS09",
+    "title": "Trees, tree traversals and binary search trees"
+   },
+   {
+    "id": "DS10",
+    "title": "Heaps, M-way trees and balanced trees"
+   },
+   {
+    "id": "DS11",
+    "title": "Graphs: BFS, DFS, topological order, shortest path, matrix and list representations"
+   },
+   {
+    "id": "DS12",
+    "title": "Memory management and garbage collection"
+   }
+  ],
+  "IS": [
+   {
+    "id": "IS01",
+    "title": "Information security foundations and security design principles"
+   },
+   {
+    "id": "IS02",
+    "title": "Symmetric and asymmetric cryptography and encryption"
+   },
+   {
+    "id": "IS03",
+    "title": "Hash functions, digital signatures and key management"
+   },
+   {
+    "id": "IS04",
+    "title": "Authentication and access control"
+   },
+   {
+    "id": "IS05",
+    "title": "Software security, vulnerabilities, protections and malware"
+   },
+   {
+    "id": "IS06",
+    "title": "Database security"
+   },
+   {
+    "id": "IS07",
+    "title": "Network security, firewalls and intrusion detection"
+   },
+   {
+    "id": "IS08",
+    "title": "Security policies, policy enforcement and risk assessment"
+   },
+   {
+    "id": "IS09",
+    "title": "Cybercrime, law, ethics, privacy and anonymity of data"
+   }
+  ],
+  "AI": [
+   {
+    "id": "AI01",
+    "title": "Introduction to AI and knowledge-based systems"
+   },
+   {
+    "id": "AI02",
+    "title": "Reasoning and knowledge representation"
+   },
+   {
+    "id": "AI03",
+    "title": "Uninformed search"
+   },
+   {
+    "id": "AI04",
+    "title": "Informed search and heuristics"
+   },
+   {
+    "id": "AI05",
+    "title": "Local search"
+   },
+   {
+    "id": "AI06",
+    "title": "Game playing: min-max and alpha-beta pruning"
+   },
+   {
+    "id": "AI07",
+    "title": "Case studies: General Problem Solver, Eliza, Student, Macsyma"
+   },
+   {
+    "id": "AI08",
+    "title": "Learning from examples and artificial neural networks"
+   },
+   {
+    "id": "AI09",
+    "title": "Natural language processing"
+   },
+   {
+    "id": "AI10",
+    "title": "Recent trends and applications of AI algorithms (Python)"
+   }
+  ],
+  "CN": [
+   {
+    "id": "CN01",
+    "title": "Protocol architecture, networking basics and topologies"
+   },
+   {
+    "id": "CN02",
+    "title": "Layered architecture"
+   },
+   {
+    "id": "CN03",
+    "title": "Physical layer"
+   },
+   {
+    "id": "CN04",
+    "title": "Data link layer, multiple access techniques and MAC addressing"
+   },
+   {
+    "id": "CN05",
+    "title": "Circuit switching and packet switching"
+   },
+   {
+    "id": "CN06",
+    "title": "LAN technologies and wireless networks"
+   },
+   {
+    "id": "CN07",
+    "title": "Networking devices"
+   },
+   {
+    "id": "CN08",
+    "title": "Network layer protocols, IPv4, IPv6 and IP addressing"
+   },
+   {
+    "id": "CN09",
+    "title": "Subnetting and CIDR"
+   },
+   {
+    "id": "CN10",
+    "title": "Routing protocols"
+   },
+   {
+    "id": "CN11",
+    "title": "Transport layer: ports, sockets, connections, flow and congestion control"
+   },
+   {
+    "id": "CN12",
+    "title": "Application layer protocols"
+   },
+   {
+    "id": "CN13",
+    "title": "Latest trends in computer networks"
+   }
+  ],
+  "SE": [
+   {
+    "id": "SE01",
+    "title": "Nature of software and professional software development"
+   },
+   {
+    "id": "SE02",
+    "title": "Software process structure and process models"
+   },
+   {
+    "id": "SE03",
+    "title": "Agile development, agile process models and techniques"
+   },
+   {
+    "id": "SE04",
+    "title": "Requirements engineering, functional and non-functional requirements"
+   },
+   {
+    "id": "SE05",
+    "title": "Context, interaction, structural and behavioral models; model-driven engineering"
+   },
+   {
+    "id": "SE06",
+    "title": "Architectural design"
+   },
+   {
+    "id": "SE07",
+    "title": "Design and implementation, UML diagrams and design patterns"
+   },
+   {
+    "id": "SE08",
+    "title": "Software testing and quality assurance"
+   },
+   {
+    "id": "SE09",
+    "title": "Software evolution"
+   },
+   {
+    "id": "SE10",
+    "title": "Project management and project planning"
+   },
+   {
+    "id": "SE11",
+    "title": "Configuration management"
+   },
+   {
+    "id": "SE12",
+    "title": "Software process improvement"
+   }
+  ],
+  "OS": [
+   {
+    "id": "OS01",
+    "title": "Operating system basics and system calls"
+   },
+   {
+    "id": "OS02",
+    "title": "Process concept and inter-process communication"
+   },
+   {
+    "id": "OS03",
+    "title": "Multithreaded programming, multithreading models and threading issues"
+   },
+   {
+    "id": "OS04",
+    "title": "Process, thread and multiple-processor scheduling"
+   },
+   {
+    "id": "OS05",
+    "title": "Synchronization, critical sections, hardware support and classic problems"
+   },
+   {
+    "id": "OS06",
+    "title": "Deadlocks: detection and recovery"
+   },
+   {
+    "id": "OS07",
+    "title": "Memory management, swapping and contiguous allocation"
+   },
+   {
+    "id": "OS08",
+    "title": "Segmentation and paging"
+   },
+   {
+    "id": "OS09",
+    "title": "Virtual memory, demand paging, thrashing and memory-mapped files"
+   },
+   {
+    "id": "OS10",
+    "title": "File systems, directories and free-space management"
+   },
+   {
+    "id": "OS11",
+    "title": "Disk structure, disk scheduling and swap-space management"
+   },
+   {
+    "id": "OS12",
+    "title": "Protection, security and virtual machines"
+   }
+  ],
+  "AA": [
+   {
+    "id": "AA01",
+    "title": "Role of algorithms; nature and size of input"
+   },
+   {
+    "id": "AA02",
+    "title": "Asymptotic notation: Big-O, little-o, Omega, Theta"
+   },
+   {
+    "id": "AA03",
+    "title": "Recurrence relations"
+   },
+   {
+    "id": "AA04",
+    "title": "Brute force approach"
+   },
+   {
+    "id": "AA05",
+    "title": "Divide and conquer: merge sort and quick sort"
+   },
+   {
+    "id": "AA06",
+    "title": "Greedy approach"
+   },
+   {
+    "id": "AA07",
+    "title": "Dynamic programming and its elements"
+   },
+   {
+    "id": "AA08",
+    "title": "Search trees, heaps and hashing"
+   },
+   {
+    "id": "AA09",
+    "title": "Graph algorithms, shortest paths and sparse graphs"
+   },
+   {
+    "id": "AA10",
+    "title": "String matching"
+   },
+   {
+    "id": "AA11",
+    "title": "Introduction to complexity classes"
+   }
+  ],
+  "TA": [
+   {
+    "id": "TA01",
+    "title": "Language definitions, regular expressions and regular languages"
+   },
+   {
+    "id": "TA02",
+    "title": "Finite automata"
+   },
+   {
+    "id": "TA03",
+    "title": "Pumping lemma and non-regular languages"
+   },
+   {
+    "id": "TA04",
+    "title": "CFGs, derivations, derivation trees and ambiguity"
+   },
+   {
+    "id": "TA05",
+    "title": "Simplifying CFLs, normal forms, parsing and PDAs"
+   },
+   {
+    "id": "TA06",
+    "title": "Decidability and context-sensitive languages"
+   },
+   {
+    "id": "TA07",
+    "title": "Turing machines, Post machines, variations and the universal TM"
+   }
+  ],
+  "CA": [
+   {
+    "id": "CA01",
+    "title": "Performance and energy"
+   },
+   {
+    "id": "CA02",
+    "title": "Instruction set architecture, formats, addressing modes, RISC vs CISC"
+   },
+   {
+    "id": "CA03",
+    "title": "Computer arithmetic: integer and IEEE 754 floating point"
+   },
+   {
+    "id": "CA04",
+    "title": "Single-cycle and multi-cycle datapath and control"
+   },
+   {
+    "id": "CA05",
+    "title": "Pipelining, hazards, forwarding, stalls and branch prediction"
+   },
+   {
+    "id": "CA06",
+    "title": "Memory hierarchy, cache organization, policies and performance"
+   },
+   {
+    "id": "CA07",
+    "title": "Virtual memory, page tables and TLBs"
+   },
+   {
+    "id": "CA08",
+    "title": "Instruction-level parallelism: superscalar and out-of-order execution"
+   },
+   {
+    "id": "CA09",
+    "title": "Data- and thread-level parallelism: SIMD, GPUs, multicore and cache coherence"
+   },
+   {
+    "id": "CA10",
+    "title": "I/O, buses and storage"
+   }
+  ],
+  "PDC": [
+   {
+    "id": "PDC01",
+    "title": "Synchronous/asynchronous computation and programming models"
+   },
+   {
+    "id": "PDC02",
+    "title": "Concurrency control and synchronization"
+   },
+   {
+    "id": "PDC03",
+    "title": "Parallel architectures, MIMD/SIMD and interconnection topologies"
+   },
+   {
+    "id": "PDC04",
+    "title": "GPU architecture and programming"
+   },
+   {
+    "id": "PDC05",
+    "title": "Memory hierarchies and memory consistency models"
+   },
+   {
+    "id": "PDC06",
+    "title": "Message passing (MPI) and multithreaded programming"
+   },
+   {
+    "id": "PDC07",
+    "title": "Parallel algorithms"
+   },
+   {
+    "id": "PDC08",
+    "title": "Performance analysis, scalability, load balancing and scheduling"
+   },
+   {
+    "id": "PDC09",
+    "title": "Fault tolerance, heterogeneity, power and storage systems"
+   },
+   {
+    "id": "PDC10",
+    "title": "Tools: CUDA, OpenMP, MPICH, Hadoop and cloud platforms"
+   }
+  ],
+  "WT": [
+   {
+    "id": "WT01",
+    "title": "Internet and web architecture, HTTP"
+   },
+   {
+    "id": "WT02",
+    "title": "HTML5 and CSS3"
+   },
+   {
+    "id": "WT03",
+    "title": "Responsive design"
+   },
+   {
+    "id": "WT04",
+    "title": "JavaScript and the DOM"
+   },
+   {
+    "id": "WT05",
+    "title": "Client-side frameworks"
+   },
+   {
+    "id": "WT06",
+    "title": "Server-side programming (Node.js or PHP)"
+   },
+   {
+    "id": "WT07",
+    "title": "RESTful services and APIs"
+   },
+   {
+    "id": "WT08",
+    "title": "Database connectivity"
+   },
+   {
+    "id": "WT09",
+    "title": "Sessions and authentication"
+   },
+   {
+    "id": "WT10",
+    "title": "Web security basics"
+   },
+   {
+    "id": "WT11",
+    "title": "Web hosting and deployment"
+   }
+  ],
+  "DBA": [
+   {
+    "id": "DBA01",
+    "title": "DBA roles, DBMS architecture and installation"
+   },
+   {
+    "id": "DBA02",
+    "title": "Storage structures"
+   },
+   {
+    "id": "DBA03",
+    "title": "User and privilege management"
+   },
+   {
+    "id": "DBA04",
+    "title": "Database security and auditing"
+   },
+   {
+    "id": "DBA05",
+    "title": "Backup and recovery strategies"
+   },
+   {
+    "id": "DBA06",
+    "title": "Monitoring and performance tuning"
+   },
+   {
+    "id": "DBA07",
+    "title": "Indexing and query optimization"
+   },
+   {
+    "id": "DBA08",
+    "title": "High availability and replication"
+   },
+   {
+    "id": "DBA09",
+    "title": "Data migration"
+   }
+  ],
+  "SNA": [
+   {
+    "id": "SNA01",
+    "title": "Role of a system administrator; installing Linux and Windows servers"
+   },
+   {
+    "id": "SNA02",
+    "title": "User and group management"
+   },
+   {
+    "id": "SNA03",
+    "title": "File systems and storage"
+   },
+   {
+    "id": "SNA04",
+    "title": "Process and service management"
+   },
+   {
+    "id": "SNA05",
+    "title": "Scripting for automation"
+   },
+   {
+    "id": "SNA06",
+    "title": "Network configuration and services (DNS, DHCP, web, mail)"
+   },
+   {
+    "id": "SNA07",
+    "title": "Directory services"
+   },
+   {
+    "id": "SNA08",
+    "title": "Monitoring and logging"
+   },
+   {
+    "id": "SNA09",
+    "title": "Backup and recovery"
+   },
+   {
+    "id": "SNA10",
+    "title": "Basic system hardening"
+   }
+  ]
+ }
+}

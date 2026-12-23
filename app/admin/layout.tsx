@@ -11,6 +11,7 @@ const NAV = [
   { href: '/admin/import', label: 'Import data' },
   { href: '/admin/projects', label: 'Projects' },
   { href: '/admin/evaluation', label: 'Evaluation' },
+  { href: '/admin/nsct', label: 'NSCT bank' },
   { href: '/admin/alerts', label: 'Email alerts' },
   { href: '/admin/audit', label: 'Audit log' },
 ];
